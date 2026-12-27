@@ -74,7 +74,8 @@
     "pngjs": "^7.0.0",
     "postcss": "^8.5.0",
     "publint": "^0.3.0",
-    "sass": "^1.89.0"
+    "sass": "^1.89.0",
+    "vue": "^3.5.48"
   },
   "scripts": {
     "clean": "node scripts/clean.mjs",
@@ -86,6 +87,7 @@
     "test:visual": "node --test tests/visual.test.mjs",
     "test:consumers": "node --test tests/consumers.test.mjs",
     "docs:screenshots": "node scripts/screenshots.mjs",
+    "screens": "node scripts/screenshots.mjs --all",
     "test": "npm run build && npm run verify && npm run test:unit && npm run test:cascade && npm run test:visual",
     "prepack": "npm run build"
   },

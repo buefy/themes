@@ -5,11 +5,12 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { browserType } from './harness.mjs'
+import { browserType, launchOptions } from './harness.mjs'
 import { root } from './helpers.mjs'
+import { themeNames } from '../scripts/theme-names.mjs'
 
 let browser
-const file = path.join(root, 'playground', 'dist', 'index.html')
+const file = path.join(root, 'playground', 'dist', 'components.html')
 
 function build(theme) {
   const r = spawnSync('node', ['scripts/playground.mjs'], { cwd: root, env: { ...process.env, THEME: theme }, encoding: 'utf8' })
@@ -17,7 +18,7 @@ function build(theme) {
 }
 
 before(async () => {
-  browser = await browserType.launch()
+  browser = await browserType.launch(launchOptions)
 })
 after(async () => {
   await browser?.close()
@@ -173,9 +174,9 @@ test('gallery: closing a notification hides it; tabs switch; demo links do not s
     assert.equal(await first.isVisible(), false)
     assert.equal(await page.locator('.notification').nth(1).isVisible(), true, 'only that notification closes')
 
-    await page.getByRole('link', { name: 'Details' }).click()
-    assert.equal(await page.getByRole('link', { name: 'Details' }).getAttribute('aria-current'), 'page')
-    assert.equal(await page.getByRole('link', { name: 'Overview' }).getAttribute('aria-current'), null)
+    await page.getByRole('link', { name: 'Details', exact: true }).click()
+    assert.equal(await page.getByRole('link', { name: 'Details', exact: true }).getAttribute('aria-current'), 'page')
+    assert.equal(await page.getByRole('link', { name: 'Overview', exact: true }).getAttribute('aria-current'), null)
     assert.equal(await page.locator('.tabs li.is-active a').textContent(), 'Details')
 
     // Playwright scrolls an element into view before clicking, so scroll first and
@@ -232,4 +233,39 @@ test('invalid THEME values fail clearly', () => {
   const r = spawnSync('node', ['scripts/playground.mjs'], { cwd: root, env: { ...process.env, THEME: 'nope' }, encoding: 'utf8' })
   assert.notEqual(r.status, 0)
   assert.match(r.stderr, /THEME must be one of elevated, fluent, glass, all/)
+})
+
+test('app screens: the address picks the view, theme and scheme, and the switchers work', async () => {
+  build('all')
+  const page = await browser.newPage()
+  try {
+    await page.goto(`${pathToFileURL(file.replace('components.html', 'index.html')).href}?view=form&theme=glass&scheme=dark`)
+    await page.waitForFunction(() => window.screenReady === true)
+    assert.equal(await page.locator('h1').textContent(), 'New order')
+    assert.equal(await attr(page, 'data-buefy-theme'), 'glass')
+    assert.equal(await attr(page, 'data-theme'), 'dark')
+    assert.equal((await pressed(page)).glass, 'true')
+    await page.getByRole('button', { name: 'No theme', exact: true }).click()
+    assert.equal(await attr(page, 'data-buefy-theme'), null)
+    await page.getByRole('link', { name: 'overview', exact: true }).click()
+    await page.waitForFunction(() => window.screenReady === true)
+    assert.equal(await page.locator('h1').textContent(), 'Orders')
+  } finally {
+    await page.close()
+  }
+})
+
+test('THEME=all: the sheet shows every theme and plain Buefy in light and dark', async () => {
+  build('all')
+  const page = await browser.newPage()
+  try {
+    await page.goto(pathToFileURL(file.replace('components.html', 'sheet.html')).href)
+    const captions = await page.locator('figcaption').allTextContents()
+    for (const look of ['plain Buefy', ...themeNames]) for (const scheme of ['light', 'dark']) assert.ok(captions.includes(`${look}, ${scheme}`), `${look}, ${scheme}`)
+    const first = page.frameLocator('iframe').first()
+    await first.locator('.navbar').first().waitFor()
+    assert.equal(await first.locator('.p-bar').isVisible(), false, 'no controls inside the sheet')
+  } finally {
+    await page.close()
+  }
 })

@@ -4,6 +4,7 @@ import path from 'node:path'
 import { chromium, firefox } from 'playwright-core'
 import { root } from './helpers.mjs'
 import { galleryHtml } from '../scripts/gallery.mjs'
+import { screenHtml } from '../scripts/screens.mjs'
 
 // Which browser the real-browser tests run in: BROWSER=chromium (default) or
 // firefox. WebKit needs system libraries this project's CI image does not install.
@@ -12,6 +13,10 @@ export const BROWSER = process.env.BROWSER ?? 'chromium'
 const BROWSERS = { chromium, firefox }
 if (!BROWSERS[BROWSER]) throw new Error(`BROWSER must be one of ${Object.keys(BROWSERS).join(', ')}, not "${BROWSER}"`)
 export const browserType = BROWSERS[BROWSER]
+
+// BROWSER_PATH=/usr/bin/chromium uses a browser that is already installed instead
+// of the one Playwright downloads.
+export const launchOptions = process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : {}
 
 // prefers-reduced-transparency can only be emulated through Chromium's DevTools
 // protocol; tests that need it are skipped in other browsers.
@@ -82,7 +87,7 @@ export const MARKUP = `
 
 let browser
 export async function launch() {
-  browser = await browserType.launch()
+  browser = await browserType.launch(launchOptions)
 }
 export async function shutdown() {
   await browser?.close()
@@ -150,6 +155,54 @@ export async function openGallery({
   const { page, context } = await newPage({ os, reducedMotion, forcedColors, reducedTransparency, viewport })
   await page.setContent(galleryHtml({ sheets, htmlAttrs, dir }))
   return { page, close: () => context.close() }
+}
+
+// Fonts differ between machines, and with them the size of everything that holds text.
+// Ahem has fixed, square glyphs, so the layout is the same everywhere. See
+// tests/visual/fonts/README.md.
+const AHEM = readFileSync(path.join(root, 'tests/visual/fonts/Ahem.ttf')).toString('base64')
+export async function useTestFont(page) {
+  await page.addStyleTag({
+    content: `
+      @font-face { font-family: "Ahem"; src: url(data:font/ttf;base64,${AHEM}) format("truetype"); }
+      *, *::before, *::after {
+        font-family: "Ahem" !important;
+        font-kerning: none !important;
+        font-variant-ligatures: none !important;
+        letter-spacing: normal !important;
+      }`
+  })
+  await page.evaluate(() => document.fonts.load('16px Ahem'))
+  await page.evaluate(() => document.fonts.ready)
+  // If the font failed to load, the layout would silently depend on system fonts.
+  const font = await page.evaluate(() => ({
+    loaded: document.fonts.check('16px Ahem'),
+    applied: getComputedStyle(document.querySelector('h1')).fontFamily
+  }))
+  if (!font.loaded || !font.applied.includes('Ahem')) throw new Error(`Ahem must be active for stable screenshots: ${JSON.stringify(font)}`)
+}
+
+// Any HTML in a fresh page.
+export async function openPage(html, { viewport } = {}) {
+  const { page, context } = await newPage({ viewport })
+  await page.setContent(html)
+  return { page, close: () => context.close() }
+}
+
+// A whole app screen, rendered by the installed Buefy (scripts/screens.mjs).
+// view: one of VIEWS. Transitions are off, so overlays are fully open at once.
+export async function openScreen({ theme = null, css = null, os = 'light', view = 'overview', dir = 'ltr', order = 'buefy-first', htmlAttrs = '', viewport = { width: 1280, height: 900 } } = {}) {
+  const { page, context } = await newPage({ os, reducedMotion: 'reduce', forcedColors: 'none', reducedTransparency: false, viewport })
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => ['error', 'warning'].includes(message.type()) && errors.push(message.text()))
+  await page.setContent(screenHtml({ sheets: sheetsFor({ theme, css, order }), view, dir, htmlAttrs }))
+  try {
+    await page.waitForFunction(() => window.screenReady === true, null, { timeout: 15000 })
+  } catch (error) {
+    throw new Error(`the ${view} screen did not get ready: ${errors.join('; ') || error.message}`)
+  }
+  return { page, errors, close: () => context.close() }
 }
 
 // Every computed property of <html> and every element in <body>, plus ::before,
