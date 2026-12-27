@@ -51,6 +51,34 @@ $_colored: ".is-white, .is-black, .is-light, .is-text, .is-primary, .is-link, .i
   }
 }
 
+// Through Bulma's variables, so that an app that sets one gets its color.
+@mixin _dropdown-color($color) {
+  .dropdown {
+    --bulma-dropdown-content-background-color: #{$color};
+  }
+  .datepicker {
+    --bulma-datepicker-background-color: #{$color};
+  }
+}
+
+@mixin _dropdown() {
+  @supports #{$support} {
+    @include _dropdown-color(var(--buefy-material-tint));
+    .dropdown-content {
+      @include _blur();
+    }
+  }
+  @each $query in ("(prefers-reduced-transparency: reduce)", "(forced-colors: active)") {
+    @media #{$query} {
+      @include _dropdown-color(var(--buefy-surface-overlay));
+      .dropdown-content {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
+  }
+}
+
 @mixin _notice($selector, $color) {
   @include _surface($selector, $color, color-mix(in srgb, $color $notice-opacity, transparent), "#{$support} and #{$_color-mix}");
 }
@@ -96,8 +124,7 @@ $_colored: ".is-white, .is-black, .is-light, .is-text, .is-primary, .is-link, .i
 // $name: one of schema.$material-surfaces.
 @mixin surface($name) {
   @if $name == dropdown {
-    // Buefy paints a datepicker with a rule of its own, which weighs more.
-    @include _surface(".dropdown-content, .datepicker .dropdown-content");
+    @include _dropdown();
   } @else if $name == dialog {
     @include _surface(".modal-card");
   } @else if $name == toast {

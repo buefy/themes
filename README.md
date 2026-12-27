@@ -2,7 +2,7 @@
 
 Official themes for [Buefy](https://buefy.org) (Vue 3, built on Bulma v1). They add elevation, restrained materials, purposeful motion and calmer hierarchy, with no changes to your markup and no runtime JavaScript.
 
-> **Status: 0.1.0, not yet published to npm.** All three themes and the multi-theme entry are implemented and tested. See [CHANGELOG.md](CHANGELOG.md) and the [limitations](#limitations).
+> **Status: early (0.x).** Three themes and an entry with all of them. Tokens may change in a minor release; see [CHANGELOG.md](CHANGELOG.md) and the [limitations](#limitations).
 
 ## Usage
 
@@ -20,6 +20,19 @@ import '@buefy/themes/fluent'   // or /elevated, /glass
 ```
 
 **The order matters:** Buefy's CSS first, then the theme, then your own CSS. A theme's selectors weigh no more than Buefy's own, so the last one wins and your CSS needs no tricks.
+
+Watch out for these two. Buefy's CSS then arrives after the theme and takes most of it back, without an error:
+
+- **Buefy's styles come from a component**, for example `@use "buefy/src/scss/buefy"` in the `<style>` of `App.vue`. Import the theme after `App.vue` in your entry file.
+- **A page that is loaded later imports Buefy's CSS** (a lazy route). Import it in the entry file instead, before the theme.
+
+To check, run this in the browser's console, or in a test, on a page that has everything loaded:
+
+```js
+// true: the theme comes after Buefy
+const css = getComputedStyle(document.documentElement)
+css.getPropertyValue('--bulma-focus-offset') === css.getPropertyValue('--buefy-focus-ring-offset')
+```
 
 ### Several themes, switched at runtime
 
@@ -49,6 +62,8 @@ Tests verify that the root entry renders **exactly** like the matching standalon
 
 ### Sass
 
+Needs Sass 1.71 or newer.
+
 ```scss
 @use "pkg:@buefy/themes/fluent";
 ```
@@ -68,7 +83,9 @@ In CSS, set the accent as three numbers. They drive `primary` and `link`, also w
 }
 ```
 
-Tests set 672 accents this way: text on a filled button and links on the page have at least 4.5:1 with all of them. Browsers without the CSS function `pow()` (for example Chrome before 125 and Firefox before 118) use the accent but keep the text colours of the theme's own one.
+The numbers have **no unit**: with `60%` or `256deg`, browsers drop the colour, and buttons become transparent.
+
+Tests set 672 accents this way: text on a filled button and links on the page have at least 4.5:1 with all of them. Browsers without the CSS function `pow()` (for example Chrome before 125 and Firefox before 118) use the accent, with readable text on buttons, but links keep the lightness of the theme's own accent.
 
 In Sass, set it as a colour:
 
@@ -112,7 +129,7 @@ import manifest from '@buefy/themes/manifest' with { type: 'json' }
 | `@buefy/themes/glass` | Frosted transient surfaces over an opaque page: dropdown flyouts, modal cards, neutral toasts and snackbars, plus an opt-in frosted navbar (`<nav class="navbar is-glass">`). Soft diffused shadows and rounder corners. Boxes, cards, tables, inputs and buttons stay opaque, and coloured toasts (`is-success`, `is-link`, …) keep Bulma's exact solid colour, because translucency would shift their meaning and break contrast. Everything has a solid fallback. **Available now.** |
 | `@buefy/themes` | All three themes, inactive until `<html data-buefy-theme="…">` is set. |
 
-CSS sizes (unminified / gzipped): `elevated` 8.7 KB / 1.8 KB, `fluent` 25.5 KB / 3.5 KB, `glass` 14.2 KB / 2.3 KB, all three 50.8 KB / 4.5 KB. Exact figures for each build are in the manifest, and CI enforces a budget (`size-budget.json`) so growth has to be deliberate.
+CSS sizes (unminified / gzipped): `elevated` 11.4 KB / 2.1 KB, `fluent` 27.9 KB / 3.8 KB, `glass` 17.1 KB / 2.7 KB, all three 55.3 KB / 4.9 KB. Exact figures for each build are in the manifest, and CI enforces a budget (`size-budget.json`) so growth has to be deliberate.
 
 ## Screenshots
 
@@ -177,7 +194,7 @@ Bulma's variables (`--bulma-radius`, `--bulma-box-shadow`, …) and ordinary rul
 
 ### Light and dark
 
-Themes follow Bulma's switch: the system setting, `data-theme="light"` or `"dark"`, and `.theme-light` or `.theme-dark`, on `<html>` or on a part of the page. A `data-theme` with a name of your own on `<html>` counts as light, also in a dark system.
+Themes follow Bulma's switch: the system setting, `data-theme="light"` or `"dark"`, and `.theme-light` or `.theme-dark`, on `<html>` or on a part of the page. On `<html>`, `data-theme="auto"` and `"system"` follow the system. Any other name of your own counts as light, also in a dark system.
 
 ## Frosted material and accessibility
 
@@ -189,7 +206,7 @@ What the test suite checks, in light and dark:
 - **axe-core audit** of a component gallery (WCAG 2.0, 2.1 and 2.2, levels A and AA). A theme must add no violation that plain Buefy does not already have. Plain Buefy itself has two contrast issues in the gallery (the default turquoise outlined button on white, and the `is-light` tag in dark mode); the themes neither add nor fix them, except that `fluent` replaces the turquoise.
 - **App screens:** the same contrast check, plus target size, on three whole screens rendered by Buefy.
 - **Visual regression:** screenshots of the gallery for every theme in light and dark, at desktop and mobile width, and right-to-left. Text is rendered transparent so results do not depend on installed fonts.
-- **Reduced motion, reduced transparency and forced colors** are emulated and verified. In forced-colors mode, filled buttons, checked boxes, switches, active items and selected rows stay visible, which plain Buefy does not do.
+- **Reduced motion, reduced transparency and forced colors** are emulated and verified. In forced-colors mode, surfaces keep an edge, and checked boxes, switches, active items and selected rows stay visible, also with versions of Buefy that do not do this themselves.
 
 Custom colours added through Bulma's `$custom-colors` are not part of the standard-colour exclusion list, so verify the contrast of any custom-coloured toast under `glass`.
 
@@ -203,7 +220,7 @@ Run the browser tests in Firefox yourself with `BROWSER=firefox npm run test:cas
 
 ## Limitations
 
-These are known and intentional for 0.1.0:
+These are known and intentional:
 
 - **Only the `fluent` accent is configurable from Sass.** Everything else is customised through the CSS tokens above and Bulma's variables.
 - **Load the theme after Buefy.** Before it, only the tokens apply, and Buefy's own values win over the rest.

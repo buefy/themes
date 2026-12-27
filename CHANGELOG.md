@@ -13,7 +13,7 @@ here.
 - **Sass configuration of the `fluent` accent:** `@use "pkg:@buefy/themes/fluent" with ($accent: …, $accent-dark: …)`, `$accent: none` to keep your own Bulma palette, and `$fluent-accent` / `$fluent-accent-dark` on the root entry. A single `$accent` derives a dark-mode accent that is readable on the dark page, and filled-button text is chosen for contrast.
 - **The `fluent` accent as CSS tokens:** `--buefy-accent-h`, `-s` and `-l` change `primary` and `link` while the app runs. The browser works out readable text colours (`--buefy-accent-on-l`, `--buefy-accent-text-l`).
 - `--buefy-surface-overlay`: the surface of dropdowns and dialogs.
-- Forced-colors mode: filled buttons, checked boxes, switches, active items and selected rows stay visible.
+- Forced-colors mode: checked boxes, switches, active items and selected rows stay visible.
 - README: token reference, how to override a token, screenshots.
 - Playground: three whole app screens rendered by Buefy, and all themes side by side. `npm run screens` writes them as images.
 - A test that measures how much the themes differ from each other and from plain Buefy (`npm run test:difference`).
@@ -21,6 +21,7 @@ here.
 
 ### Fixed
 
+- Full screen dialogs have no round corners that show the page behind them.
 - Dropdown items and side menu items no longer paint an opaque block on a frosted or gray surface.
 - The shadow of a modal card follows its round corners, and the head of a dialog no longer casts a shadow on its body.
 - `fluent`, and `glass` in dark mode: muted text (menu labels, days outside the month) has at least 4.5:1 contrast.
@@ -31,7 +32,7 @@ here.
 - All themes are built by one kit from one map of values each. The looks stay the same. `fluent` and the root entry are smaller, `elevated` and `glass` larger.
 - The foot of a dialog has the same colour as the rest of the dialog in `elevated` and `fluent`.
 - `fluent`: with a custom `$accent`, dark text on it is 6% instead of 3% light, and links use the lightest shade with enough contrast. In dark mode the palette shades (`has-text-primary-30`) are up to 1% lightness darker, two of their text shades up to 6%.
-- A `data-theme` with a name of your own on `<html>` is light in a dark system too. Before, the theme mixed both.
+- A `data-theme` with a name of your own on `<html>`, other than `auto` and `system`, is light in a dark system too. Before, the theme mixed both.
 - A dark or light part of the page has the focus ring offset of the theme.
 - Glass contrast tests now include the toast's element opacity (tests only; no CSS change).
 - The real-browser tests also run in Firefox (`BROWSER=firefox npm run test:cascade`, and a CI job). Visual regression and the `prefers-reduced-transparency` tests remain Chromium-only; WebKit is still untested.

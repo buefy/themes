@@ -2,6 +2,9 @@
 // these tests prove it for every theme, standalone and from the root entry.
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { root } from './helpers.mjs'
 import { launch, shutdown, open, openPage, style, buefyCss, themeCss } from './harness.mjs'
 import { themeNames } from '../scripts/theme-names.mjs'
 
@@ -76,5 +79,48 @@ test('a token also wins from a stylesheet that is loaded first', async () => {
     assert.equal(await style(page, '.box', 'boxShadow'), COMPUTED)
   } finally {
     await close()
+  }
+})
+
+// The items are transparent, and dropdowns can be frosted, only while the app says nothing.
+for (const theme of themeNames) {
+  test(`${theme}: the colors of dropdowns and menus follow Bulma's variables`, async () => {
+    const { page, close } = await openPage(`<!doctype html><html lang="en"><head><style>${buefyCss}</style><style>${themeCss(theme)}</style><style>* { transition: none !important }</style></head><body>
+      <aside class="menu"><ul class="menu-list"><li><a id="menu" href="#m">Item</a></li></ul></aside>
+      <div class="dropdown"><div class="dropdown-content"><a class="dropdown-item" id="item" href="#d">Item</a></div></div></body></html>`)
+    try {
+      const color = (selector) => style(page, selector, 'backgroundColor')
+      const gray = (l) => page.evaluate((l) => ((document.body.style.color = `hsl(var(--bulma-scheme-h), var(--bulma-scheme-s), ${l}%)`), getComputedStyle(document.body).color), l)
+      for (const id of ['#item', '#menu']) assert.equal(await color(id), 'rgba(0, 0, 0, 0)', `${id} at rest`)
+      await page.addStyleTag({ content: '.dropdown { --bulma-dropdown-item-background-l: 80%; --bulma-dropdown-content-background-color: rgb(1, 2, 3) } .menu { --bulma-menu-item-background-l: 70% }' })
+      assert.equal(await color('.dropdown-content'), 'rgb(1, 2, 3)')
+      for (const [id, l] of [['#item', 80], ['#menu', 70]]) {
+        assert.equal(await color(id), await gray(l), id)
+        await page.locator(id).hover()
+        assert.equal(await color(id), await gray(l - 5), `${id} under the pointer`)
+      }
+    } finally {
+      await close()
+    }
+  })
+}
+
+test('the check in the README tells whether the theme comes after Buefy', async () => {
+  const code = readFileSync(path.join(root, 'README.md'), 'utf8').match(/```js\n(\/\/ true: the theme comes after Buefy[^`]+)```/)[1]
+  for (const [label, theme, attrs] of ENTRIES) {
+    for (const [scenario, options] of SCENARIOS) {
+      for (const reducedMotion of ['no-preference', 'reduce']) {
+        const { page, close } = await open({ theme, os: options.os, reducedMotion, htmlAttrs: `${options.htmlAttrs ?? ''} ${attrs}` })
+        try {
+          const check = () => page.evaluate((code) => (0, eval)(`{ ${code} }`), code)
+          assert.equal(await check(), true, `${label}, ${scenario}, ${reducedMotion}`)
+          // Buefy's CSS arrives once more, as with a lazy page.
+          await page.addStyleTag({ content: buefyCss })
+          assert.equal(await check(), false, `${label}, ${scenario}, ${reducedMotion}, wrong order`)
+        } finally {
+          await close()
+        }
+      }
+    }
   }
 })

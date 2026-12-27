@@ -50,6 +50,20 @@ for (const theme of themeNames) {
   })
 }
 
+for (const theme of themeNames) {
+  test(`${theme}: a full screen dialog has square corners`, async () => {
+    const { page, close } = await open({ theme })
+    try {
+      await page.evaluate(() => {
+        document.body.innerHTML = '<div class="modal is-active is-full-screen"><div class="modal-background"></div><div class="animation-content"><div class="modal-card"><header class="modal-card-head">h</header><section class="modal-card-body">b</section></div></div></div>'
+      })
+      assert.equal(await style(page, '.modal-card', 'borderRadius'), '0px')
+    } finally {
+      await close()
+    }
+  })
+}
+
 for (const [name, openPage] of Object.entries({ gallery: () => openGallery({ theme: 'fluent' }), 'app screen': () => openScreen({ theme: 'fluent', view: 'dialog' }) })) {
   test(`${name}: head, body and foot of a dialog touch each other`, async () => {
     const { page, close } = await openPage()

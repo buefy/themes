@@ -72,6 +72,9 @@
   @return $all;
 }
 
+// Names for "no choice". Apps write them on <html> for "follow the system".
+$_undecided: '[data-theme=""], [data-theme=auto], [data-theme=system]';
+
 // <html> only: what no mode sets again.
 @mixin root($names, $weight: true) {
   @include _emit(_root($names), $weight) {
@@ -86,10 +89,10 @@
   }
 }
 
-// Dark by system setting: only while nothing was chosen.
+// Dark by system setting: only while nothing was chosen, or `auto` or `system`.
 @mixin dark-auto($names, $weight: true) {
   @media (prefers-color-scheme: dark) {
-    @include _emit(_root($names, ":not([data-theme], .theme-light)"), $weight) {
+    @include _emit(_root($names, ":not([data-theme]:not(#{$_undecided}), .theme-light)"), $weight) {
       @content;
     }
   }
@@ -103,7 +106,7 @@
 @mixin undo-dark-auto($names, $dark-themes: ()) {
   $known: list.join(_dark-attributes($dark-themes), ("[data-theme=light]", ".theme-light", ".theme-dark"), comma);
   @media (prefers-color-scheme: dark) {
-    #{_root($names, "[data-theme]:not(#{$known})")} {
+    #{_root($names, "[data-theme]:not(#{$known}, #{$_undecided})")} {
       @content;
     }
   }
