@@ -1,0 +1,31 @@
+// An accent on its own: primary and link of Buefy read it, light and dark.
+$ink: 0% !default;
+$text-light: null !default;
+$text-dark: null !default;
+
+@use "../../src/kit/accent";
+@use "../../src/kit/scope";
+
+$light-surface: hsl(0, 0%, 96%);
+$dark-surface: hsl(221, 14%, 14%);
+
+@mixin bulma() {
+  @each $name, $value in accent.bulma-vars() {
+    --bulma-#{$name}: #{$value};
+  }
+}
+
+@include scope.light(null, false) {
+  @include accent.tokens(hsl(209, 85%, 40%), light, $light-surface, $text-light, $ink);
+}
+@include scope.light(null) {
+  --bulma-body-background-color: #{$light-surface};
+  @include bulma();
+}
+@include scope.dark(null, false) {
+  @include accent.tokens(hsl(209, 90%, 61%), dark, $dark-surface, $text-dark, $ink);
+}
+@include scope.dark(null) {
+  --bulma-body-background-color: #{$dark-surface};
+  @include bulma();
+}

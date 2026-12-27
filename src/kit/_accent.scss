@@ -1,0 +1,119 @@
+// The accent: three numbers in, readable colors out.
+//
+//   --buefy-accent-h   0 to 360
+//   --buefy-accent-s   0 to 100
+//   --buefy-accent-l   0 to 100
+//
+// From these the browser works out, with the WCAG formulas of kit/_color.scss:
+//   --buefy-accent-on-l    lightness of text on an accent fill
+//   --buefy-accent-text-l  lightness at which the accent is readable as text
+//                          on the surfaces of the current mode
+// So an app can set the accent while it runs and gets readable text without Sass.
+// Browsers without pow() (before 2023) keep the values that Sass worked out for the
+// look's own accent. An app can also set the two results itself.
+
+@use "sass:map";
+@use "sass:math";
+@use "color";
+
+$support: "(line-height: pow(2, 2))";
+
+// Linear light of one channel, with $u the channel's share of the hue (0 to 1). Without
+// WCAG's straight piece for very dark colors, which makes a difference below 0.001.
+@function _linear($u, $l: var(--_buefy-l)) {
+  $c: "(#{$u} - 0.5) * (1 - max(2 * #{$l} - 1, 1 - 2 * #{$l})) * var(--_buefy-s) + #{$l}";
+  @return "pow((max(#{$c}, 0) + 0.055) / 1.055, 2.4)";
+}
+
+@function _luminance($channel...) {
+  @return "0.2126 * #{_linear(var(--_buefy-r), $channel...)} + 0.7152 * #{_linear(var(--_buefy-g), $channel...)} + 0.0722 * #{_linear(var(--_buefy-b), $channel...)}";
+}
+
+// One channel at 50% lightness, as the browser writes it.
+@function _middle($u) {
+  @return "((#{$u} - 0.5) * var(--_buefy-s) + 0.5)";
+}
+
+// $limit: color.text-limit() of the worst surface of $mode.
+// $bound: accent.text-light or -dark, $ink: accent.ink, see kit/_schema.scss.
+@mixin _compute($mode, $limit, $bound, $ink) {
+  --_buefy-h: calc(var(--buefy-accent-h) / 60);
+  --_buefy-s: calc(var(--buefy-accent-s) / 100);
+  --_buefy-l: calc(var(--buefy-accent-l) / 100);
+  // Share of red, green and blue in the hue.
+  --_buefy-r: clamp(0, max(var(--_buefy-h) - 3, 3 - var(--_buefy-h)) - 1, 1);
+  --_buefy-g: clamp(0, 2 - max(var(--_buefy-h) - 2, 2 - var(--_buefy-h)), 1);
+  --_buefy-b: clamp(0, 2 - max(var(--_buefy-h) - 4, 4 - var(--_buefy-h)), 1);
+  // Luminance of the accent, and of the same hue at 50% lightness.
+  --_buefy-y: calc(#{_luminance()});
+  --_buefy-y50: calc(max(#{_luminance(0.5)}, 0.0001));
+
+  // The factor makes a step of each clamp(): it is 0% or the full value.
+  $white: "clamp(0%, (#{color.$white-below} - var(--_buefy-y)) * 100000%, 100%)";
+  @if $ink == 0% {
+    --buefy-accent-on-l: #{$white};
+  } @else {
+    --buefy-accent-on-l: calc(#{$white} + clamp(0%, (var(--_buefy-y) - #{color.ink-above($ink)}) * 100000%, #{$ink}));
+  }
+
+  $own: "var(--_buefy-l)";
+  @if $mode == light {
+    // Darken until the limit. Below 50% lightness luminance falls with about the square
+    // of the lightness; the square root stays on the safe side.
+    @if $bound {
+      $own: "#{$own}, #{math.div($bound, 100%)}";
+    }
+    --buefy-accent-text-l: calc(min(#{$own}, 0.5, 0.5 * pow(#{$limit} / var(--_buefy-y50), 0.5)) * 100%);
+  } @else {
+    // Lighten until the limit. If 50% lightness is not enough, go towards white; the
+    // weighted mean of the channels gives a safe estimate of how far.
+    @if $bound {
+      $own: "#{$own}, #{math.div($bound, 100%)}";
+    }
+    $goal: 1.055 * math.pow($limit, math.div(1, 2.4)) - 0.055;
+    --_buefy-mean: calc(
+      0.2126 * #{_middle(var(--_buefy-r))} + 0.7152 * #{_middle(var(--_buefy-g))} + 0.0722 * #{_middle(var(--_buefy-b))}
+    );
+    --buefy-accent-text-l: calc(
+      max(
+          #{$own},
+          min(0.5, 0.5 * pow(#{$limit} / var(--_buefy-y50), #{math.div(1, 2.4)})) +
+            max(0, 0.5 * (#{$goal} - var(--_buefy-mean)) / max(1 - var(--_buefy-mean), 0.0001)) *
+            clamp(0, (#{$limit} - var(--_buefy-y50)) * 100000, 1)
+        ) *
+        100%
+    );
+  }
+}
+
+// The tokens of $accent in one mode.
+@mixin tokens($accent, $mode, $surface, $bound: null, $ink: 0%) {
+  $limit: color.text-limit($surface, $mode);
+  $parts: color.parts($accent);
+  @each $name, $value in $parts {
+    --buefy-accent-#{$name}: #{$value};
+  }
+  --buefy-accent-on-l: #{color.on-l($accent, $ink)};
+  --buefy-accent-text-l: #{color.text-l($accent, $mode, $limit, $bound)};
+  @supports #{$support} {
+    @include _compute($mode, $limit, $bound, $ink);
+  }
+}
+
+// Bulma reads its primary and link color from the tokens.
+@function bulma-vars() {
+  $vars: ();
+  @each $name in (primary, link) {
+    $vars: map.merge(
+      $vars,
+      (
+        "#{$name}-h": calc(var(--buefy-accent-h) * 1deg),
+        "#{$name}-s": calc(var(--buefy-accent-s) * 1%),
+        "#{$name}-l": calc(var(--buefy-accent-l) * 1%),
+        "#{$name}-invert-l": var(--buefy-accent-on-l),
+        "#{$name}-on-scheme-l": var(--buefy-accent-text-l)
+      )
+    );
+  }
+  @return $vars;
+}
