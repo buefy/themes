@@ -41,6 +41,10 @@ const write = (file, content) => {
   writeFileSync(target, content)
 }
 
+// The published themes. From the exports map and not from dist/manifest.json, because
+// dist does not exist until `npm pack` has built it.
+const themeNames = () => Object.keys(pkg.exports).map((k) => k.slice(2)).filter((k) => k && !['manifest', 'package.json'].includes(k))
+
 const cssIn = (dir) => {
   const found = []
   const walk = (d) => {
@@ -252,7 +256,7 @@ test('Vite + Vue + Buefy: import "@buefy/themes/fluent" ends up in the built CSS
 test('Vite: import "@buefy/themes" builds the scoped multi-theme CSS', () => {
   must('node', ['build.mjs', 'all'], project)
   const css = cssIn('out/all')
-  for (const name of ['elevated', 'fluent', 'glass']) {
+  for (const name of themeNames()) {
     assert.match(css, new RegExp(`data-buefy-theme=["']?${name}`), `${name} must be present and scoped`)
   }
 })
@@ -275,11 +279,11 @@ test('Sass: @use "pkg:@buefy/themes[/theme]" compiles every entry', () => {
   // ok() rather than match(): a failure would otherwise print the whole stylesheet.
   const has = (name, re, message) => assert.ok(re.test(css[name]), `${name}: ${message}`)
 
-  for (const name of ['elevated', 'fluent', 'glass', 'all']) has(name, /--buefy-elevation-1:/, 'emits tokens')
+  for (const name of [...themeNames(), 'all']) has(name, /--buefy-elevation-1:/, 'emits tokens')
   has('fluent', /--bulma-radius-large:\s*8px/, 'fluent radii')
   has('glass', /backdrop-filter/, 'glass material')
   // Sass output may or may not quote attribute values.
-  for (const name of ['elevated', 'fluent', 'glass']) {
+  for (const name of themeNames()) {
     has('all', new RegExp(`data-buefy-theme="?${name}"?`), `scopes ${name}`)
   }
   assert.ok(!/data-buefy-theme/.test(css.fluent), 'a standalone theme must not be scoped')
@@ -301,7 +305,7 @@ test('Node resolves the exports map and blocks everything else', () => {
   assert.equal(out.unknownSubpath, 'ERR_PACKAGE_PATH_NOT_EXPORTED')
   assert.equal(out.deepSource, 'ERR_PACKAGE_PATH_NOT_EXPORTED', 'private source files are not importable')
   assert.equal(out.manifestJson.name, '@buefy/themes')
-  assert.equal(out.manifestJson.themes.length, 3)
+  assert.equal(out.manifestJson.themes.length, themeNames().length)
   assert.equal(out.packageJson.version, pkg.version)
 })
 

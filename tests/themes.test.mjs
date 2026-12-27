@@ -3,12 +3,10 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { SURFACES, launch, shutdown, open, shadow, style, rootVar } from './harness.mjs'
+import { themeNames } from '../scripts/theme-names.mjs'
 
-const THEMES = [
-  { name: 'elevated', layered: false },
-  { name: 'fluent', layered: true }, // page and cards are different layers
-  { name: 'glass', layered: false } // page content stays opaque on one layer
-]
+// Themes whose page and cards are different layers. In the others both have Bulma's color.
+const LAYERED = ['fluent']
 
 before(launch)
 after(shutdown)
@@ -22,7 +20,8 @@ test('sanity baseline: without a theme Buefy has no modal-card shadow', async ()
   }
 })
 
-for (const { name, layered } of THEMES) {
+for (const name of themeNames) {
+  const layered = LAYERED.includes(name)
   for (const os of ['light', 'dark']) {
     for (const order of ['theme-first', 'buefy-first']) {
       test(`${name}: surfaces use their elevation token (${os} OS, ${order})`, async () => {
@@ -50,7 +49,7 @@ for (const { name, layered } of THEMES) {
         if (layered) {
           assert.notEqual(await pageBg(themed), await cardBg(themed), 'page and card should be different layers')
         } else {
-          // elevated keeps Bulma's own colours exactly
+          // Bulma's own colours exactly
           assert.equal(await pageBg(themed), await pageBg(bare))
           assert.equal(await cardBg(themed), await cardBg(bare))
         }

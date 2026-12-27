@@ -6,12 +6,12 @@ import { readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import postcss from 'postcss'
 import { root } from './helpers.mjs'
+import { themeNames } from '../scripts/theme-names.mjs'
 
 const read = (file) => readFileSync(path.join(root, file), 'utf8')
 const pkg = JSON.parse(read('package.json'))
 const manifest = JSON.parse(read('dist/manifest.json'))
-const THEMES = ['elevated', 'fluent', 'glass']
-const OUTPUTS = [...THEMES, 'all']
+const OUTPUTS = [...themeNames, 'all']
 
 const declared = (css) => {
   const props = new Set()
@@ -52,12 +52,12 @@ test('all.css: nothing is global, every rule is scoped to a theme on <html>', ()
     }
   })
   assert.deepEqual(unscoped, [], 'unscoped selectors would change the page even with no theme selected')
-  assert.deepEqual([...seen].sort(), [...THEMES].sort())
+  assert.deepEqual([...seen].sort(), [...themeNames].sort())
 })
 
 test('all.css contains each theme’s rules exactly once per theme', () => {
   const all = read('dist/all.css')
-  for (const name of THEMES) {
+  for (const name of themeNames) {
     const standalone = postcss.parse(read(`dist/${name}.css`))
     let count = 0
     standalone.walkRules(() => count++)

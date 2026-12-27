@@ -18,6 +18,7 @@ import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
 import { root } from './helpers.mjs'
 import { launch, shutdown, openGallery, useTestFont } from './harness.mjs'
+import { themeNames } from '../scripts/theme-names.mjs'
 
 before(launch)
 after(shutdown)
@@ -36,9 +37,8 @@ const VIEWPORTS = {
   mobile: { width: 390, height: 844 }
 }
 
-const THEMES = ['elevated', 'fluent', 'glass']
 const CASES = [
-  ...THEMES.flatMap((theme) => [
+  ...themeNames.flatMap((theme) => [
     { theme, os: 'light', viewport: 'desktop' },
     { theme, os: 'dark', viewport: 'desktop' },
     { theme, os: 'light', viewport: 'mobile' }

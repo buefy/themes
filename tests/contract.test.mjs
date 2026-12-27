@@ -6,8 +6,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import postcss from 'postcss'
 import { root } from './helpers.mjs'
-
-const THEMES = ['elevated', 'fluent', 'glass', 'all']
+import { themeNames } from '../scripts/theme-names.mjs'
 
 // Rules that add behaviour Buefy never had, so there is nothing upstream to match.
 const ADDITIONS = new Set([
@@ -57,7 +56,7 @@ const upstream = indexBuefy()
 // Strip the specificity host prefix our output adds.
 const stripHost = (sel) => normalize(sel).replace(/^:root:root(\[data-buefy-theme=[^\]]+\])?/, '').trim()
 
-for (const theme of THEMES) {
+for (const theme of [...themeNames, 'all']) {
   test(`${theme}: overrides match the selectors and variables Buefy declares`, () => {
     const css = readFileSync(path.join(root, 'dist', `${theme}.css`), 'utf8')
     const problems = []

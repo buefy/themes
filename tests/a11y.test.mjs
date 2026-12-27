@@ -13,6 +13,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { launch, shutdown, openGallery } from './harness.mjs'
+import { themeNames } from '../scripts/theme-names.mjs'
 
 before(launch)
 after(shutdown)
@@ -21,11 +22,8 @@ const require = createRequire(import.meta.url)
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')
 
 const THEMES = [
-  { label: 'elevated', options: { theme: 'elevated' } },
-  { label: 'fluent', options: { theme: 'fluent' } },
-  { label: 'glass', options: { theme: 'glass' } },
-  { label: 'all (fluent)', options: { theme: 'all', htmlAttrs: 'data-buefy-theme="fluent"' } },
-  { label: 'all (glass)', options: { theme: 'all', htmlAttrs: 'data-buefy-theme="glass"' } }
+  ...themeNames.map((name) => ({ label: name, options: { theme: name } })),
+  ...themeNames.map((name) => ({ label: `all (${name})`, options: { theme: 'all', htmlAttrs: `data-buefy-theme="${name}"` } }))
 ]
 const SCHEMES = ['light', 'dark']
 

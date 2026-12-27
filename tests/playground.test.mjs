@@ -146,7 +146,7 @@ test('keyboard: Tab reaches every switcher button, and Enter and Space both pres
       const label = await page.evaluate(() => (document.activeElement?.dataset?.set ? document.activeElement.textContent.trim() : null))
       if (label) reachable.add(label)
     }
-    assert.deepEqual([...reachable].sort(), ['Dark', 'Light', 'No theme', 'System', 'elevated', 'fluent', 'glass'])
+    assert.deepEqual([...reachable].sort(), ['Dark', 'Light', 'No theme', 'System', ...themeNames].sort())
   } finally {
     await close()
   }

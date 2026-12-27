@@ -8,6 +8,7 @@ import path from 'node:path'
 import * as sass from 'sass'
 import { root } from './helpers.mjs'
 import { launch, shutdown, open, style, contrast } from './harness.mjs'
+import { themeNames } from '../scripts/theme-names.mjs'
 
 before(launch)
 after(shutdown)
@@ -118,9 +119,9 @@ test('root entry: $fluent-accent configures only the fluent scope', async () => 
   } finally {
     await close()
   }
-  // elevated and glass keep Bulma's turquoise primary.
+  // The other themes keep Bulma's turquoise primary.
   const bare = await open({})
-  for (const name of ['elevated', 'glass']) {
+  for (const name of themeNames.filter((n) => n !== 'fluent')) {
     const other = await open({ css: all(`$fluent-accent: ${PURPLE}`), htmlAttrs: `data-buefy-theme="${name}"` })
     try {
       assert.equal(await style(other.page, '#btn-primary', 'backgroundColor'), await style(bare.page, '#btn-primary', 'backgroundColor'), name)

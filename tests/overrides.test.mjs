@@ -4,6 +4,7 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { launch, shutdown, open, style } from './harness.mjs'
+import { themeNames } from '../scripts/theme-names.mjs'
 
 before(launch)
 after(shutdown)
@@ -31,7 +32,7 @@ async function elevation1(selector, options, theme = 'fluent') {
   }
 }
 
-for (const theme of ['elevated', 'fluent', 'glass']) {
+for (const theme of themeNames) {
   for (const [label, options] of SCENARIOS) {
     test(`override: html:root:root:root:root:root wins (${theme}, ${label})`, async () => {
       assert.equal(await elevation1('html:root:root:root:root:root', options, theme), MARK)
