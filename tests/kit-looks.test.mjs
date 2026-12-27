@@ -225,7 +225,8 @@ test('forced colors: every state stays visible', async () => {
   const body = `<button class="button is-primary" id="on1">A</button><button class="button is-small" id="off1">B</button>
     ${check('on2', 'checkbox', true)}${check('off2', 'checkbox')}${check('on3', 'switch', true)}${check('off3', 'switch')}${check('on4', 'radio', true)}${check('off4', 'radio')}
     <div class="dropdown is-active"><div class="dropdown-content"><a class="dropdown-item is-active" id="on5" href="#1">A</a><a class="dropdown-item" id="off5" href="#2">B</a></div></div>
-    <table class="table"><tbody><tr class="is-selected" id="on6"><td id="cell">A</td></tr><tr id="off6"><td>B</td></tr></tbody></table><div class="box">box</div>`
+    <table class="table"><tbody><tr class="is-selected" id="on6"><td id="cell">A</td></tr><tr id="off6"><td>B</td></tr></tbody></table><div class="box">box</div>
+    <i id="pair" style="forced-color-adjust: none; color: HighlightText; background: Highlight">x</i>`
   const lost = async (sheets) => {
     const { page: p, close } = await page(body, sheets, '', { forcedColors: 'active' })
     try {
@@ -234,7 +235,9 @@ test('forced colors: every state stays visible', async () => {
         if ((await style(p, `#on${n}`, 'backgroundColor')) === (await style(p, `#off${n}`, 'backgroundColor'))) result.push(what)
       }
       if ((await style(p, '.box', 'borderTopWidth')) === '0px') result.push('edge of a box')
-      for (const id of ['#on1', '#on5', '#cell']) if (contrast(await style(p, id, 'color'), await style(p, id, 'backgroundColor')) < 3) result.push(`text of ${id}`)
+      // The system's own pair. Its contrast is up to the user: Firefox's stand-in has 2.9:1.
+      const pair = async (id) => `${await style(p, id, 'color')} on ${await style(p, id, 'backgroundColor')}`
+      for (const id of ['#on1', '#on5', '#cell']) if ((await pair(id)) !== (await pair('#pair'))) result.push(`text of ${id}`)
       return result
     } finally {
       await close()
