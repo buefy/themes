@@ -14,6 +14,12 @@ here.
 - README: token reference, how to override a token (`html:root:root:root:root:root`), screenshots.
 - Repository files: `.editorconfig`, issue and pull request templates, `CONTRIBUTING.md`, funding, CodeQL.
 
+### Fixed
+
+- Dropdown items and side menu items no longer paint an opaque block on a frosted or gray surface.
+- The shadow of a modal card follows its round corners, and the head of a dialog no longer casts a shadow on its body.
+- `fluent`, and `glass` in dark mode: muted text (menu labels, days outside the month) has at least 4.5:1 contrast.
+
 ### Changed
 
 - Glass contrast tests now include the toast's element opacity (tests only; no CSS change).

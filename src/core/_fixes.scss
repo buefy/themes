@@ -13,10 +13,35 @@ $shadows: (
   ".switch input[type=checkbox] + .check:before": "elevation-1"
 );
 
+// Items that Bulma paints in the page color even while nothing is going on with
+// them. On a surface of another color (a gray page, a frosted flyout) each of them
+// shows as an opaque block. At rest they let the surface show; hovered, pressed and
+// active items keep their fill.
+$items: ("a.dropdown-item", "button.dropdown-item", ".menu-list a", ".menu-list button");
+$busy: ":hover, :active, .is-active, .is-selected, .is-hovered";
+
 @mixin apply($host) {
   @each $selector, $token in $shadows {
     #{$host} #{$selector} {
       box-shadow: var(--buefy-#{$token});
+    }
+  }
+
+  // Buefy takes the shadow away from the head of a dialog. The .modal-card-head rule
+  // above has the same specificity, so it would bring the shadow back.
+  #{$host} .dialog .modal-card .modal-card-head {
+    box-shadow: none;
+  }
+
+  // Bulma rounds the head and the foot but not the card, which carries our shadow.
+  // Its square corners stick out behind the round ones.
+  #{$host} .modal-card {
+    border-radius: var(--bulma-modal-card-head-radius);
+  }
+
+  @each $item in $items {
+    #{$host} #{$item}:not(#{$busy}) {
+      background-color: transparent;
     }
   }
 }

@@ -86,6 +86,11 @@ $_check-dark: tokens.merge((), $dark);
   --bulma-radius: 0.5rem;
   --bulma-radius-medium: 0.75rem;
   --bulma-radius-large: 1rem;
+
+  // Muted text on a dark flyout measured 4.1:1 with Bulma's 53%.
+  @if $mode == dark {
+    --bulma-text-weak-l: 60%;
+  }
 }
 
 // Component rules that need the doubled-host specificity. These come after the
@@ -97,15 +102,11 @@ $_check-dark: tokens.merge((), $dark);
   }
 
   // The modal card paints its head, body and foot separately, each opaque. Make
-  // them transparent so the frosted .modal-card behind them shows through, and
-  // round the card itself so the frost matches the rounded head and foot.
+  // them transparent so the frosted .modal-card behind them shows through.
   #{$host} .modal {
     --bulma-modal-card-head-background-color: transparent;
     --bulma-modal-card-body-background-color: transparent;
     --bulma-modal-card-foot-background-color: transparent;
-  }
-  #{$host} .modal-card {
-    border-radius: var(--bulma-radius-large);
   }
 }
 

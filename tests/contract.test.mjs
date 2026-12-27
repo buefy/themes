@@ -74,6 +74,7 @@ for (const theme of THEMES) {
         if (ADDITIONS.has(rel)) continue
         // Ignore trailing :not(...) exclusions we add when looking the selector up.
         const base = rel.replace(/(:not\([^)]*\))+$/, '')
+        const known = upstream.bySelector.get(rel) ?? upstream.bySelector.get(base)
         if (SELECTOR_ONLY.has(base)) {
           checked++
           if (!upstream.bySelector.has(base)) problems.push(`${base}: selector no longer exists in Buefy`)
@@ -91,7 +92,7 @@ for (const theme of THEMES) {
           const accepted = ACCEPTED_UPSTREAM[d.prop] ?? [d.prop]
           if (hostLevel) {
             if (!accepted.some((p) => upstream.allProps.has(p))) problems.push(`${rel || ':root'}: ${d.prop} is not declared anywhere in Buefy`)
-          } else if (!accepted.some((p) => upstream.bySelector.get(rel)?.has(p))) {
+          } else if (!accepted.some((p) => known?.has(p))) {
             problems.push(`${rel}: Buefy no longer declares ${d.prop} on this selector`)
           }
         }

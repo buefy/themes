@@ -175,6 +175,13 @@ $dark-page: hsl(0, 0%, 9%);
   --bulma-scheme-s: 0%;
   --bulma-text-s: 0%;
 
+  // Muted text (menu labels, days outside the month). Bulma's lightness is made for
+  // a white page; on the gray page and on dark cards it measured 3.9:1 and 4.0:1.
+  --bulma-text-weak-l: 40%;
+  @if $mode == dark {
+    --bulma-text-weak-l: 60%;
+  }
+
   --bulma-family-primary: #{$font-stack};
 
   // Tighter radii.

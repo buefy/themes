@@ -95,8 +95,8 @@ const sections = `
             <label class="b-checkbox checkbox"><input type="checkbox" checked><span class="check is-primary"></span><span class="control-label">Remember me</span></label>
           </div>
           <div class="field">
-            <label class="b-radio radio"><input type="radio" name="g-radio" checked><span class="check"></span><span class="control-label">Option A</span></label>
-            <label class="b-radio radio"><input type="radio" name="g-radio"><span class="check"></span><span class="control-label">Option B</span></label>
+            <label class="b-radio radio"><input type="radio" name="g-radio" checked><span class="check"></span><span class="control-label">Email</span></label>
+            <label class="b-radio radio"><input type="radio" name="g-radio"><span class="check"></span><span class="control-label">Post</span></label>
           </div>
           <div class="field">
             <label class="switch"><input type="checkbox" checked><span class="check"></span><span class="control-label">Notifications</span></label>
@@ -176,7 +176,7 @@ const sections = `
 
 // Styles that belong to the gallery itself (not to Buefy or a theme).
 const GALLERY_CSS = `
-main section{margin-block:2rem}
+main .container > section{margin-block:2rem}
 main .notification,main .message{margin-block-end:1rem}
 main .g-snackbar{display:inline-flex}
 main .g-modal-card{margin:0;width:100%;max-width:26rem}
