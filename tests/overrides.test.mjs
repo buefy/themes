@@ -115,6 +115,11 @@ test('the check in the README tells whether the theme comes after Buefy', async 
           const check = () => page.evaluate((code) => (0, eval)(`{ ${code} }`), code)
           assert.equal(await check(), true, `${label}, ${scenario}, ${reducedMotion}`)
           // Buefy's CSS arrives once more, as with a lazy page.
+          if (attrs) {
+            await page.evaluate(() => document.documentElement.removeAttribute('data-buefy-theme'))
+            assert.equal(await check(), false, `${label}, no theme chosen`)
+            await page.evaluate((name) => document.documentElement.setAttribute('data-buefy-theme', name), attrs.match(/data-buefy-theme="(\w+)"/)[1])
+          }
           await page.addStyleTag({ content: buefyCss })
           assert.equal(await check(), false, `${label}, ${scenario}, ${reducedMotion}, wrong order`)
         } finally {

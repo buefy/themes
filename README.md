@@ -34,6 +34,8 @@ const css = getComputedStyle(document.documentElement)
 css.getPropertyValue('--bulma-focus-offset') === css.getPropertyValue('--buefy-focus-ring-offset')
 ```
 
+With the root entry, set `data-buefy-theme` on `<html>` first. Without it no theme applies, and the check is always `false`.
+
 ### Several themes, switched at runtime
 
 The root entry bundles all three themes, but every rule is scoped to `<html data-buefy-theme="NAME">`, so importing it changes nothing until you pick one.
@@ -206,7 +208,7 @@ What the test suite checks, in light and dark:
 - **axe-core audit** of a component gallery (WCAG 2.0, 2.1 and 2.2, levels A and AA). A theme must add no violation that plain Buefy does not already have. Plain Buefy itself has two contrast issues in the gallery (the default turquoise outlined button on white, and the `is-light` tag in dark mode); the themes neither add nor fix them, except that `fluent` replaces the turquoise.
 - **App screens:** the same contrast check, plus target size, on three whole screens rendered by Buefy.
 - **Visual regression:** screenshots of the gallery for every theme in light and dark, at desktop and mobile width, and right-to-left. Text is rendered transparent so results do not depend on installed fonts.
-- **Reduced motion, reduced transparency and forced colors** are emulated and verified. In forced-colors mode, surfaces keep an edge, and checked boxes, switches, active items and selected rows stay visible, also with versions of Buefy that do not do this themselves.
+- **Reduced motion, reduced transparency and forced colors** are emulated and verified. In forced-colors mode, surfaces keep an edge, and checked boxes, switches, active items and selected rows stay visible, also with versions of Buefy that do not do this themselves. With Buefy 3.1, progress bars and the selected day of a calendar are still not visible there.
 
 Custom colours added through Bulma's `$custom-colors` are not part of the standard-colour exclusion list, so verify the contrast of any custom-coloured toast under `glass`.
 
