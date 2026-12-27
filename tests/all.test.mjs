@@ -2,7 +2,7 @@
 // <html data-buefy-theme="NAME"> is set, and then render EXACTLY like importing
 // that theme's standalone entry. Compared on every computed property of every
 // element (and ::before), so any drift between the two outputs fails here.
-import { test, before, after } from 'node:test'
+import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { launch, shutdown, open, snapshot, diffSnapshots, style, canEmulateReducedTransparency } from './harness.mjs'
 
@@ -36,21 +36,24 @@ async function snap(options) {
   }
 }
 
-for (const [label, mode] of MODES) {
-  test(`all.css is inert without the attribute (${label})`, async () => {
-    const bare = await snap(withAttrs(mode))
-    const all = await snap({ ...withAttrs(mode), theme: 'all' })
-    assert.deepEqual(diffSnapshots(bare, all), [])
-  })
-
-  for (const theme of THEMES) {
-    test(`all.css [data-buefy-theme=${theme}] renders exactly like the standalone ${theme} entry (${label})`, async () => {
-      const standalone = await snap({ ...withAttrs(mode), theme })
-      const scoped = await snap({ ...withAttrs(mode, `data-buefy-theme="${theme}"`), theme: 'all' })
-      assert.deepEqual(diffSnapshots(standalone, scoped), [])
+// The slowest comparisons. They share nothing, so three run at a time.
+describe('root entry and standalone entries', { concurrency: 3 }, () => {
+  for (const [label, mode] of MODES) {
+    test(`all.css is inert without the attribute (${label})`, async () => {
+      const bare = await snap(withAttrs(mode))
+      const all = await snap({ ...withAttrs(mode), theme: 'all' })
+      assert.deepEqual(diffSnapshots(bare, all), [])
     })
+
+    for (const theme of THEMES) {
+      test(`all.css [data-buefy-theme=${theme}] renders exactly like the standalone ${theme} entry (${label})`, async () => {
+        const standalone = await snap({ ...withAttrs(mode), theme })
+        const scoped = await snap({ ...withAttrs(mode, `data-buefy-theme="${theme}"`), theme: 'all' })
+        assert.deepEqual(diffSnapshots(standalone, scoped), [])
+      })
+    }
   }
-}
+})
 
 test('sanity: every theme really differs from plain Buefy (so the equality tests are not vacuous)', async () => {
   const bare = await snap({})
@@ -63,10 +66,10 @@ test('sanity: every theme really differs from plain Buefy (so the equality tests
   assert.ok(diffSnapshots(a, b, Infinity).length > 20)
 })
 
-test('all.css matches standalone regardless of stylesheet order', async () => {
+test('all.css matches standalone when the themes are loaded before Buefy too', async () => {
   for (const theme of THEMES) {
-    const standalone = await snap({ theme, order: 'buefy-first' })
-    const scoped = await snap({ theme: 'all', order: 'buefy-first', htmlAttrs: `data-buefy-theme="${theme}"` })
+    const standalone = await snap({ theme, order: 'theme-first' })
+    const scoped = await snap({ theme: 'all', order: 'theme-first', htmlAttrs: `data-buefy-theme="${theme}"` })
     assert.deepEqual(diffSnapshots(standalone, scoped), [], theme)
   }
 })

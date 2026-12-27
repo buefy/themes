@@ -93,7 +93,8 @@ export async function shutdown() {
   await browser?.close()
 }
 
-// The stylesheets for a page, in cascade order.
+// The stylesheets for a page, in cascade order. Buefy comes first, as the README shows
+// it. order: 'theme-first' is only for the tests that check the other way round.
 function sheetsFor({ theme, css, order }) {
   const themeSheet = css ?? (theme ? themeCss(theme) : null)
   if (!themeSheet) return [buefyCss]
@@ -116,7 +117,7 @@ async function newPage({ os, reducedMotion, forcedColors, reducedTransparency, v
   return { page, context }
 }
 
-// theme:     'elevated' | 'fluent' | 'glass' | 'all' | null (Buefy only)
+// theme:     a name from the manifest | 'all' | null (Buefy only)
 // css:       overrides the theme stylesheet text (e.g. to simulate missing features)
 // htmlAttrs: extra attributes on <html>, e.g. 'data-buefy-theme="fluent"'
 // bodyAttrs: extra attributes on <body>
@@ -124,7 +125,7 @@ export async function open({
   theme = null,
   css = null,
   os = 'light',
-  order = 'theme-first',
+  order = 'buefy-first',
   reducedMotion = 'no-preference',
   forcedColors = 'none',
   reducedTransparency = false,
@@ -145,13 +146,14 @@ export async function openGallery({
   theme = null,
   os = 'light',
   dir = 'ltr',
+  order = 'buefy-first',
   htmlAttrs = '',
   viewport = { width: 1280, height: 900 },
   reducedMotion = 'no-preference',
   forcedColors = 'none',
   reducedTransparency = false
 } = {}) {
-  const sheets = sheetsFor({ theme, css: null, order: 'theme-first' })
+  const sheets = sheetsFor({ theme, css: null, order })
   const { page, context } = await newPage({ os, reducedMotion, forcedColors, reducedTransparency, viewport })
   await page.setContent(galleryHtml({ sheets, htmlAttrs, dir }))
   return { page, close: () => context.close() }
@@ -207,11 +209,13 @@ export async function openScreen({ theme = null, css = null, os = 'light', view 
 
 // Every computed property of <html> and every element in <body>, plus ::before,
 // after any running transitions have finished (a runtime theme switch animates).
+// The result travels as one string: Playwright needs ten times as long to pass on
+// 200,000 single values.
 export async function snapshot(page) {
   await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))))
-  return page.evaluate(() => {
+  const json = await page.evaluate(() => {
     const elements = [document.documentElement, ...document.body.querySelectorAll('*')]
-    return elements.map((el) => {
+    const result = elements.map((el) => {
       const props = {}
       for (const pseudo of [null, '::before']) {
         const cs = getComputedStyle(el, pseudo)
@@ -219,7 +223,9 @@ export async function snapshot(page) {
       }
       return { label: el.id ? `#${el.id}` : el.className ? `.${String(el.className).split(' ')[0]}` : el.tagName, props }
     })
+    return JSON.stringify(result)
   })
+  return JSON.parse(json)
 }
 
 // Human-readable list of every property that differs between two snapshots.
