@@ -200,6 +200,7 @@ npm test         # build, exports check, size budget, publint, unit + contract +
 npm run test:consumers  # pack the tarball, install it into a fresh project, use it from Vite/Sass/TS/Node (needs network)
 npm run playground  # after a build: open playground/dist/index.html (THEME=fluent|glass|all)
 npm run screens  # after a build: every theme and plain Buefy, every screen, as PNG files in playground/dist/screens
+npm run test:contract  # after a build: do the variables and selectors the themes use exist in the installed Buefy (or in BUEFY_DIR)
 npm run test:difference  # after a build: how much the themes differ from each other, in numbers
 ```
 
