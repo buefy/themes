@@ -215,6 +215,9 @@ $_statuses: (info, success, warning, danger);
   @if map.get($look, motion, standard) {
     $vars: map.set($vars, "easing", var(--buefy-motion-ease-standard));
   }
+  @if _accent($look, light) {
+    $vars: map.merge($vars, accent.shade-vars(_accent($look, light)));
+  }
   @return _stated($vars);
 }
 

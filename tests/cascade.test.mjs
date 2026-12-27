@@ -1,74 +1,52 @@
-// Real-browser cascade test: computes --buefy-material-tint (a marker token)
-// across OS colour scheme, forced themes, nested subtrees and import order
-// relative to Buefy's own CSS.
+// Light and dark: every way to choose a mode gives the values of that mode, on <html>
+// and in a part of the page, for each published theme, standalone and from the root entry.
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import path from 'node:path'
-import { browserType, launchOptions } from './harness.mjs'
-import { compileFixture, root } from './helpers.mjs'
+import { launch, openPage, buefyCss, shutdown, themeCss } from './harness.mjs'
+import { themeNames } from '../scripts/theme-names.mjs'
 
-const buefyCss = readFileSync(path.join(root, 'node_modules/buefy/dist/css/buefy.css'), 'utf8')
-const read = (el) => el.ownerDocument.defaultView.getComputedStyle(el).getPropertyValue('--buefy-material-tint').trim()
+before(launch)
+after(shutdown)
 
-let browser
-before(async () => { browser = await browserType.launch(launchOptions) })
-after(async () => { await browser?.close() })
-
-async function probe({ css, os, html = '', sub = '' }, order) {
-  const sheets = order === 'theme-first' ? [css, buefyCss] : [buefyCss, css]
-  const context = await browser.newContext({ colorScheme: os })
-  const page = await context.newPage()
-  await page.setContent(
-    `<!doctype html><html ${html}><head>${sheets.map((s) => `<style>${s}</style>`).join('')}</head>` +
-      `<body><div id="sub" ${sub}></div></body></html>`
-  )
-  const result = await page.evaluate(
-    ([fn]) => {
-      const read = new Function('el', `return (${fn})(el)`)
-      return { root: read(document.documentElement), sub: read(document.getElementById('sub')) }
-    },
-    [read.toString()]
-  )
-  await context.close()
-  return result
-}
-
-const standalone = compileFixture('standalone')
-const scoped = compileFixture('scoped')
-
-const standaloneCases = [
-  ['light OS, no attributes', { os: 'light' }, 'L', 'L'],
-  ['dark OS, no attributes', { os: 'dark' }, 'D', 'D'],
-  ['light OS, html data-theme=dark', { os: 'light', html: 'data-theme="dark"' }, 'D', 'D'],
-  ['dark OS, html data-theme=light', { os: 'dark', html: 'data-theme="light"' }, 'L', 'L'],
-  ['light OS, html.theme-dark', { os: 'light', html: 'class="theme-dark"' }, 'D', 'D'],
-  ['dark OS, html.theme-light', { os: 'dark', html: 'class="theme-light"' }, 'L', 'L'],
-  ['light OS, dark subtree', { os: 'light', sub: 'data-theme="dark"' }, 'L', 'D'],
-  ['dark OS, light subtree', { os: 'dark', sub: 'data-theme="light"' }, 'D', 'L'],
-  ['light OS, .theme-dark subtree', { os: 'light', sub: 'class="theme-dark"' }, 'L', 'D'],
-  ['dark OS, .theme-light subtree', { os: 'dark', sub: 'class="theme-light"' }, 'D', 'L']
+// Attributes on <html>, attributes on the part, and the mode of each: per system setting.
+const CASES = [
+  ['light', '', '', 'light', 'light'],
+  ['dark', '', '', 'dark', 'dark'],
+  ['light', 'data-theme="dark"', '', 'dark', 'dark'],
+  ['dark', 'data-theme="light"', '', 'light', 'light'],
+  ['light', 'class="theme-dark"', '', 'dark', 'dark'],
+  ['dark', 'class="theme-light"', '', 'light', 'light'],
+  ['light', '', 'data-theme="dark"', 'light', 'dark'],
+  ['dark', '', 'data-theme="light"', 'dark', 'light'],
+  ['light', '', 'class="theme-dark"', 'light', 'dark'],
+  ['dark', '', 'class="theme-light"', 'dark', 'light'],
+  ['light', 'data-theme="dark"', 'data-theme="light"', 'dark', 'light']
 ]
 
-const scopedCases = [
-  ['no data-buefy-theme: inactive', { os: 'light' }, '', ''],
-  ['theme a, light OS', { os: 'light', html: 'data-buefy-theme="a"' }, 'A-L', 'A-L'],
-  ['theme a, dark OS', { os: 'dark', html: 'data-buefy-theme="a"' }, 'A-D', 'A-D'],
-  ['theme b, light OS', { os: 'light', html: 'data-buefy-theme="b"' }, 'B-L', 'B-L'],
-  ['theme b, forced dark on light OS', { os: 'light', html: 'data-buefy-theme="b" data-theme="dark"' }, 'B-D', 'B-D'],
-  ['theme b, forced light on dark OS', { os: 'dark', html: 'data-buefy-theme="b" data-theme="light"' }, 'B-L', 'B-L'],
-  ['theme a, dark subtree on light OS', { os: 'light', html: 'data-buefy-theme="a"', sub: 'data-theme="dark"' }, 'A-L', 'A-D']
-]
+// One token of the theme, one variable of Bulma that every mode has, and what they do.
+const read = (page) =>
+  page.evaluate(() =>
+    [document.documentElement, document.getElementById('part')].map((el) => {
+      const box = el.querySelector(':scope > .box, :scope > body > .box')
+      return [getComputedStyle(el).getPropertyValue('--buefy-focus-ring-color'), getComputedStyle(box).boxShadow, getComputedStyle(box).backgroundColor, getComputedStyle(box).color].join(' | ')
+    })
+  )
 
-for (const order of ['theme-first', 'buefy-first']) {
-  for (const [name, opts, root_, sub_] of standaloneCases) {
-    test(`standalone, ${order}: ${name}`, async () => {
-      assert.deepEqual(await probe({ css: standalone, ...opts }, order), { root: root_, sub: sub_ })
-    })
-  }
-  for (const [name, opts, root_, sub_] of scopedCases) {
-    test(`scoped, ${order}: ${name}`, async () => {
-      assert.deepEqual(await probe({ css: scoped, ...opts }, order), { root: root_, sub: sub_ })
-    })
-  }
+for (const [entry, css, host] of [...themeNames.map((name) => [name, themeCss(name), '']), ...themeNames.map((name) => [`${name} from the root entry`, themeCss('all'), `data-buefy-theme="${name}"`])]) {
+  test(`${entry}: light and dark, chosen by the system, an attribute or a class`, async () => {
+    const look = async ([os, html, part]) => {
+      const { page, close } = await openPage(
+        `<!doctype html><html lang="en" ${host} ${html}><head><style>${buefyCss}</style><style>${css}</style></head><body><div class="box"></div><div id="part" ${part}><div class="box"></div></div></body></html>`,
+        { os }
+      )
+      try {
+        return await read(page)
+      } finally {
+        await close()
+      }
+    }
+    const modes = { light: (await look(CASES[0]))[0], dark: (await look(CASES[1]))[0] }
+    assert.notEqual(modes.light, modes.dark)
+    for (const c of CASES) assert.deepEqual(await look(c), [modes[c[3]], modes[c[4]]], c.slice(0, 3).join(', '))
+  })
 }

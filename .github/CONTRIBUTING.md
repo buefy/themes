@@ -25,7 +25,7 @@ We're fine with contributors using AI tools (Copilot, ChatGPT, Claude, etc.) to 
 - If you changed packaging, also run `npm run test:consumers` (needs network).
 - **Do not commit `dist/`**; it is built on demand and ignored by git.
 - Include **screenshots** for visual changes. If the change is intentional, regenerate the baselines with `UPDATE_VISUAL=1 npm run test:visual` and review the images in the diff.
-- If you add, rename or remove a `--buefy-*` token, update the schema in `src/core/_tokens.scss`, the README token table and `CHANGELOG.md`. Tokens are the public API.
+- If you add, rename or remove a `--buefy-*` token, update `$tokens` in `src/kit/_schema.scss`, the README token table and `CHANGELOG.md`. Tokens are the public API.
 - If you add a new feature, open a suggestion issue first and get it agreed before working on it.
 
 ## Principles
@@ -36,7 +36,7 @@ Themes only restyle. They must not change markup, class names or behavior, and m
 
 ### 2. Tokens in, Bulma variables out
 
-A theme supplies values for the public `--buefy-*` tokens. `src/core/_mapping.scss` binds those tokens to the `--bulma-*` variables components read, on the same selectors Buefy uses. Prefer a token over a one-off rule; when a value is hardcoded upstream and no variable can reach it, add it to `src/core/_fixes.scss` with a comment so it can be removed when upstream changes.
+A theme is a map of values (`src/looks/`). The kit turns it into public `--buefy-*` tokens and binds those to the `--bulma-*` variables components read, on the same selectors Buefy uses (`$component-vars` in `src/kit/_theme.scss`). Prefer a key of the look and a variable over a rule; when a value is hardcoded upstream and no variable can reach it, add a row to `$rules` in the same file with a comment so it can be removed when upstream changes. A new key needs an entry in `src/kit/_schema.scss` and in the looks of `tests/fixtures/_looks.scss`.
 
 ### 3. Accessible by default
 
@@ -51,7 +51,7 @@ There is no runtime JavaScript, and each CSS file has a size budget in `size-bud
 
 ### 5. Both entries stay identical
 
-Every theme exposes one `output($name: null)` mixin that the standalone entry and the root (`data-buefy-theme`) entry both call. Do not write separate rules for the two entries.
+`kit.theme()` builds the standalone entry and `kit.themes()` the root (`data-buefy-theme`) entry, from the same look. Do not write separate rules for the two entries, and do not make a selector heavier than Buefy's own: put conditions in `:where()`.
 
 ## Sass styleguide
 
@@ -82,8 +82,8 @@ npm run docs:screenshots   # regenerate docs/images for the README
 
 | Path | What |
 |---|---|
-| `src/core/` | token schema, scoping, mapping, fixes, motion, focus, material |
-| `src/themes/<name>/` | token values for one theme and its `output()` mixin |
+| `src/kit/` | turns a look into CSS: schema, scoping, mapping, accent, material, forced colors |
+| `src/looks/` | one file per theme: its values |
 | `src/entries/` | one file per public subpath |
 | `scripts/` | build, size check, exports check, component gallery, app screens, playground, screenshots |
 | `tests/` | unit, contract, real-browser, accessibility, visual and consumer tests |

@@ -65,14 +65,6 @@ test('sanity: every theme really differs from plain Buefy (so the equality tests
   }
 })
 
-test('all.css matches standalone when the themes are loaded before Buefy too', async () => {
-  for (const theme of themeNames) {
-    const standalone = await snap({ theme, order: 'theme-first' })
-    const scoped = await snap({ theme: 'all', order: 'theme-first', htmlAttrs: `data-buefy-theme="${theme}"` })
-    assert.deepEqual(diffSnapshots(standalone, scoped), [], theme)
-  }
-})
-
 test('switching the attribute at runtime re-themes the page, and removing it restores plain Buefy', async () => {
   const expected = {
     bare: await snap({}),

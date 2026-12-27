@@ -13,7 +13,7 @@ Fixes #
 
 - [ ] `npm test` passes (include the output of `npm run test:consumers` if you changed packaging)
 - [ ] For visual changes: screenshots attached, and `UPDATE_VISUAL=1 npm run test:visual` baselines reviewed
-- [ ] For a new or changed `--buefy-*` token: `src/core/_tokens.scss`, the README token table and `CHANGELOG.md` updated
+- [ ] For a new or changed `--buefy-*` token: `src/kit/_schema.scss`, the README token table and `CHANGELOG.md` updated
 
 ## AI Disclosure
 

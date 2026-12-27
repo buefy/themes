@@ -12,10 +12,15 @@
 $fluent-accent: null !default;
 $fluent-accent-dark: null !default;
 
-@use "../themes/elevated";
-@use "../themes/fluent";
-@use "../themes/glass";
+@use "../kit";
+@use "../looks/elevated";
+@use "../looks/fluent";
+@use "../looks/glass";
 
-@include elevated.output("elevated");
-@include fluent.output("fluent", $accent: $fluent-accent, $accent-dark: $fluent-accent-dark);
-@include glass.output("glass");
+@include kit.themes(
+  (
+    "elevated": elevated.$look,
+    "fluent": kit.configure(fluent.$look, $fluent-accent, $fluent-accent-dark, "fluent"),
+    "glass": glass.$look
+  )
+);

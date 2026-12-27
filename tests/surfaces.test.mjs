@@ -29,16 +29,14 @@ for (const theme of themeNames) {
     })
   }
 
-  for (const order of ['theme-first', 'buefy-first']) {
-    test(`${theme}: the head of a dialog casts no shadow on its body (${order})`, async () => {
-      const { page, close } = await openScreen({ theme, view: 'dialog', order })
-      try {
-        assert.equal(await style(page, '.dialog .modal-card-head', 'boxShadow'), 'none')
-      } finally {
-        await close()
-      }
-    })
-  }
+  test(`${theme}: the head of a dialog casts no shadow on its body`, async () => {
+    const { page, close } = await openScreen({ theme, view: 'dialog' })
+    try {
+      assert.equal(await style(page, '.dialog .modal-card-head', 'boxShadow'), 'none')
+    } finally {
+      await close()
+    }
+  })
 
   test(`${theme}: the shadow of a modal card follows its round corners`, async () => {
     const { page, close } = await open({ theme })

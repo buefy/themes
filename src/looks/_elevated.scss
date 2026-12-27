@@ -1,0 +1,38 @@
+// elevated: a conservative upgrade. Keeps Bulma's colors and adds a scale of two-layer
+// shadows, calmer motion and a visible focus ring. The shadows follow Fluent's key and
+// ambient light (inspired by, not copied from).
+
+$look: (
+  palette: (
+    // Page and cards are one layer, in Bulma's own colors.
+    light: (page: var(--bulma-scheme-main), surface: var(--bulma-scheme-main)),
+    dark: (page: var(--bulma-scheme-main), surface: var(--bulma-scheme-main))
+  ),
+  depth: (
+    light: (
+      1: (0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.14)),
+      2: (0 0 2px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.14)),
+      3: (0 0 2px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.14)),
+      4: (0 0 8px rgba(0, 0, 0, 0.12), 0 14px 28px rgba(0, 0, 0, 0.14))
+    ),
+    dark: (
+      1: (0 0 2px rgba(0, 0, 0, 0.24), 0 1px 2px rgba(0, 0, 0, 0.28)),
+      2: (0 0 2px rgba(0, 0, 0, 0.24), 0 4px 8px rgba(0, 0, 0, 0.28)),
+      3: (0 0 2px rgba(0, 0, 0, 0.24), 0 8px 16px rgba(0, 0, 0, 0.28)),
+      4: (0 0 8px rgba(0, 0, 0, 0.24), 0 14px 28px rgba(0, 0, 0, 0.28))
+    )
+  ),
+  states: (
+    focus-width: 2px,
+    focus-gap: 2px,
+    focus-color: (light: hsl(221, 100%, 40%), dark: hsl(221, 100%, 75%))
+  ),
+  motion: (
+    fast: 100ms,
+    normal: 150ms,
+    slow: 250ms,
+    standard: cubic-bezier(0.33, 0, 0.67, 1),
+    enter: cubic-bezier(0.1, 0.9, 0.2, 1),
+    leave: cubic-bezier(0.9, 0.1, 1, 0.2)
+  )
+);

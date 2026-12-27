@@ -1,5 +1,5 @@
 // Behaviour every theme must share: surfaces use elevation tokens, motion and
-// focus follow tokens, and the theme wins regardless of stylesheet order.
+// focus follow tokens, in light and dark.
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { SURFACES, launch, shutdown, open, shadow, style, rootVar } from './harness.mjs'
@@ -23,22 +23,20 @@ test('sanity baseline: without a theme Buefy has no modal-card shadow', async ()
 for (const name of themeNames) {
   const layered = LAYERED.includes(name)
   for (const os of ['light', 'dark']) {
-    for (const order of ['theme-first', 'buefy-first']) {
-      test(`${name}: surfaces use their elevation token (${os} OS, ${order})`, async () => {
-        const { page, close } = await open({ theme: name, os, order })
-        try {
-          const failures = []
-          for (const [selector, pseudo, level] of SURFACES) {
-            const expected = await shadow(page, `#probe-${level}`)
-            const actual = await shadow(page, selector, pseudo)
-            if (actual !== expected) failures.push(`${selector}${pseudo}: expected elevation-${level} (${expected}), got ${actual}`)
-          }
-          assert.deepEqual(failures, [])
-        } finally {
-          await close()
+    test(`${name}: surfaces use their elevation token (${os} OS)`, async () => {
+      const { page, close } = await open({ theme: name, os })
+      try {
+        const failures = []
+        for (const [selector, pseudo, level] of SURFACES) {
+          const expected = await shadow(page, `#probe-${level}`)
+          const actual = await shadow(page, selector, pseudo)
+          if (actual !== expected) failures.push(`${selector}${pseudo}: expected elevation-${level} (${expected}), got ${actual}`)
         }
-      })
-    }
+        assert.deepEqual(failures, [])
+      } finally {
+        await close()
+      }
+    })
 
     test(`${name}: page and card layering (${os} OS)`, async () => {
       const bare = await open({ os })

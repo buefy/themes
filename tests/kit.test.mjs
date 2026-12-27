@@ -145,3 +145,14 @@ test('color: a look can ask for a darker text shade in light mode and a lighter 
   assert.equal(at('dark', '80%'), '80%')
   assert.notEqual(at('dark', '10%'), '10%')
 })
+
+test("the shades of an accent are those Bulma's Sass builds", () => {
+  for (const color of ['hsl(209, 85%, 40%)', 'hsl(209, 90%, 61%)', '#7957d5', '#ffb900', '#107c10', '#767676', '#d13438']) {
+    const bulma = compileSass(`@use "bulma/sass/utilities/css-variables" as cv; a { @include cv.generate-color-palette("x", ${color}); }`)
+    const declared = Object.fromEntries([...bulma.matchAll(/--bulma-x-(\d+(?:-invert)?-l): ([^;]+);/g)].map((m) => [m[1], m[2]]))
+    const value = (name) => parseFloat(declared[name].replace(/var\(--bulma-x-([\d-]+l)\)/, (_, other) => declared[other]))
+    const shades = [...evaluateSass(`color.shades(${color})`, '@use "src/kit/color";').matchAll(/"(\d+)": \(([\d.]+)%, ([\d.]+)%\)/g)]
+    assert.equal(shades.length, 21)
+    for (const [, name, l, invert] of shades) assert.deepEqual([+l, +invert], [value(`${name}-l`), value(`${name}-invert-l`)], `${color}, shade ${name}`)
+  }
+})

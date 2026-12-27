@@ -54,26 +54,25 @@ await writeFile(path.join(dist, 'css.d.ts'), 'export {}\n')
 
 // --- manifest ---------------------------------------------------------------
 
-// The token schema is read from the Sass source itself, so the manifest cannot
-// drift from what the build actually validates.
+// The tokens are read from the Sass source itself, so the manifest cannot drift from what
+// the kit emits. The kit knows more tokens than the published themes use; only those that
+// a theme sets are public.
 const tokens = []
-sass.compileString('@use "src/core/tokens"; $_: capture(tokens.$schema);', {
+const used = new Set((await readFile(path.join(dist, 'all.css'), 'utf8')).match(/--buefy-[\w-]+(?=\s*:)/g))
+sass.compileString('@use "src/kit"; $_: capture(kit.$tokens);', {
   ...sassOptions,
   loadPaths: [root, ...sassOptions.loadPaths],
   functions: {
     'capture($map)': (args) => {
       for (const [key, value] of args[0].assertMap('map').contents) {
-        tokens.push({
-          name: key.assertString().text,
-          property: `--buefy-${key.assertString().text}`,
-          description: value.assertString().text
-        })
+        const name = key.assertString().text
+        if (used.has(`--buefy-${name}`)) tokens.push({ name, property: `--buefy-${name}`, description: value.assertString().text })
       }
       return sass.sassNull
     }
   }
 })
-if (!tokens.length) throw new Error('could not read the token schema from src/core/_tokens.scss')
+if (!tokens.length) throw new Error('could not read the tokens from src/kit/_schema.scss')
 
 const THEMES = [
   {
@@ -84,7 +83,7 @@ const THEMES = [
   {
     name: 'fluent',
     summary:
-      'Calm, precise productivity-app feel: neutral two-layer surfaces, generated blue accent, system font stack, tighter radii, hairline strokes, decelerate-in motion and frosted dropdown flyouts.'
+      'Calm, precise productivity-app feel: neutral two-layer surfaces, a blue accent that an app can change at runtime, system font stack, tighter radii, hairline strokes, decelerate-in motion and frosted dropdown flyouts.'
   },
   {
     name: 'glass',
@@ -98,7 +97,7 @@ const manifest = {
   version: pkg.version,
   requires: {
     buefy: pkg.peerDependencies.buefy,
-    bulma: `${pkg.peerDependencies.bulma} (only for the Sass route)`
+    bulma: `${pkg.peerDependencies.bulma} (optional, not imported)`
   },
   activation: {
     standalone:

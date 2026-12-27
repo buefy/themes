@@ -1,4 +1,5 @@
 // Entry for @buefy/themes/elevated
-@use "../themes/elevated";
+@use "../kit";
+@use "../looks/elevated";
 
-@include elevated.output();
+@include kit.theme(elevated.$look);

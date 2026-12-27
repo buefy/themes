@@ -12,7 +12,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import postcss from 'postcss'
-import { compileSass, root, splitSelectors } from './helpers.mjs'
+import { compileSass, root, splitSelectors, stripWhere } from './helpers.mjs'
 import { themeNames } from '../scripts/theme-names.mjs'
 
 // Rules that add behaviour Buefy never had, so there is nothing upstream to match.
@@ -93,16 +93,9 @@ const readVars = (css) => new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((
 const upstream = indexBuefy()
 console.log(`# contract with buefy ${version}`)
 
-// Our selector without the parts that only say where the theme applies: the doubled
-// :root of the first structure, and every :where() of the kit.
+// Our selector without the parts that only say where the theme applies.
 function stripHost(selector) {
-  let result = normalize(selector).replace(/^:root:root(\[data-buefy-theme=[^\]]+\])?/, '')
-  for (let at; (at = result.search(/:where\(/)) >= 0; ) {
-    let end = at + 7
-    for (let depth = 1; depth; end++) depth += { '(': 1, ')': -1 }[result[end]] ?? 0
-    result = result.slice(0, at) + result.slice(end)
-  }
-  return result.replace(/^(:root|\[data-buefy-theme\])/, '').trim()
+  return stripWhere(normalize(selector)).replace(/^(:root|\[data-buefy-theme\])/, '').trim()
 }
 
 // The theme host and its light/dark variants all set Bulma's root variables again.

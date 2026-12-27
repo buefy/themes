@@ -4,13 +4,6 @@ import * as sass from 'sass'
 
 export const root = fileURLToPath(new URL('..', import.meta.url))
 
-export function compileFixture(name) {
-  return sass.compile(path.join(root, 'tests', 'fixtures', `${name}.scss`), {
-    style: 'expanded',
-    quietDeps: true
-  }).css
-}
-
 // Compiles Sass source text that can use the files of this package: @use "src/kit/color".
 export function compileSass(source, functions = {}) {
   return sass.compileString(source, { style: 'expanded', quietDeps: true, loadPaths: [root, path.join(root, 'node_modules')], importers: [new sass.NodePackageImporter(root)], functions }).css
@@ -65,4 +58,15 @@ export function splitSelectors(list) {
     else parts[parts.length - 1] += c
   }
   return parts.map((s) => s.trim())
+}
+
+// The selector without its :where() parts, which add conditions but no weight.
+export function stripWhere(selector) {
+  let result = selector
+  for (let at; (at = result.search(/:where\(/)) >= 0; ) {
+    let end = at + 7
+    for (let depth = 1; depth; end++) depth += { '(': 1, ')': -1 }[result[end]] ?? 0
+    result = result.slice(0, at) + result.slice(end)
+  }
+  return result.trim()
 }

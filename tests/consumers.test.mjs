@@ -160,7 +160,7 @@ console.log(JSON.stringify(out))
 }
 const code = (specifier) => { try { import.meta.resolve(specifier); return 'resolved' } catch (e) { return e.code } }
 out.unknownSubpath = code('@buefy/themes/nope')
-out.deepSource = code('@buefy/themes/src/core/_tokens.scss')
+out.deepSource = code('@buefy/themes/src/kit/_schema.scss')
 out.manifestJson = (await import('@buefy/themes/manifest', { with: { type: 'json' } })).default
 out.packageJson = (await import('@buefy/themes/package.json', { with: { type: 'json' } })).default
 console.log(JSON.stringify(out))
@@ -224,7 +224,8 @@ test('the tarball contains what is needed and nothing else', () => {
     'dist/css.d.ts',
     'src/entries/_all.scss',
     'src/entries/_fluent.scss',
-    'src/core/_tokens.scss'
+    'src/kit/_schema.scss',
+    'src/looks/_fluent.scss'
   ]) {
     assert.ok(has(required), `missing from tarball: ${required}`)
   }
@@ -289,12 +290,12 @@ test('Sass: @use "pkg:@buefy/themes[/theme]" compiles every entry', () => {
   assert.ok(!/data-buefy-theme/.test(css.fluent), 'a standalone theme must not be scoped')
 
   // Configuration passes through the public pkg: entries from the installed tarball.
-  has('fluentCustom', /--bulma-primary-h:\s*256deg/, '$accent reaches the palette (purple hue)')
-  assert.ok(!/--bulma-primary-h:\s*209deg/.test(css.fluentCustom), 'default blue must not be emitted when configured')
-  assert.ok(!/--bulma-primary-h:/.test(css.fluentNone), '$accent: none emits no palette')
+  has('fluentCustom', /--buefy-accent-h:\s*256/, '$accent reaches the tokens (purple hue)')
+  assert.ok(!/--buefy-accent-h:\s*209/.test(css.fluentCustom), 'default blue must not be emitted when configured')
+  assert.ok(!/--bulma-primary-h:|--buefy-accent-h:/.test(css.fluentNone), '$accent: none emits no accent')
   has('fluentNone', /--bulma-radius-large:\s*8px/, 'the rest of the theme still applies with $accent: none')
-  has('allCustom', /data-buefy-theme="?fluent"?[^{]*{[^}]*--bulma-primary-h:\s*256deg/, '$fluent-accent configures the fluent scope')
-  assert.ok(!/--bulma-primary-h:\s*209deg/.test(css.allCustom), 'default blue must not be emitted when configured')
+  has('allCustom', /data-buefy-theme="?fluent"?[^{]*{[^}]*--buefy-accent-h:\s*256/, '$fluent-accent configures the fluent scope')
+  assert.ok(!/--buefy-accent-h:\s*209/.test(css.allCustom), 'default blue must not be emitted when configured')
 })
 
 test('Node resolves the exports map and blocks everything else', () => {

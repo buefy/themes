@@ -19,6 +19,8 @@ import 'buefy/dist/css/buefy.css'
 import '@buefy/themes/fluent'   // or /elevated, /glass
 ```
 
+**The order matters:** Buefy's CSS first, then the theme, then your own CSS. A theme's selectors weigh no more than Buefy's own, so the last one wins and your CSS needs no tricks.
+
 ### Several themes, switched at runtime
 
 The root entry bundles all three themes, but every rule is scoped to `<html data-buefy-theme="NAME">`, so importing it changes nothing until you pick one.
@@ -51,11 +53,24 @@ Tests verify that the root entry renders **exactly** like the matching standalon
 @use "pkg:@buefy/themes/fluent";
 ```
 
-The Sass route imports Bulma's mixins, so it needs `bulma` installed (an optional peer dependency).
-
 #### Configuring the accent
 
-`fluent` generates its blue accent with Bulma's own palette mixins at build time, so the accent is a Sass setting rather than a CSS variable (changing only a lightness in CSS would leave Bulma's derived shades and text colours stale).
+In CSS, set the accent as three numbers. They drive `primary` and `link`, also while the app runs, and the browser works out readable text colours from them:
+
+```css
+:root {
+  --buefy-accent-h: 256;   /* hue, 0 to 360 */
+  --buefy-accent-s: 60;    /* saturation, 0 to 100 */
+  --buefy-accent-l: 59;    /* lightness, 0 to 100 */
+}
+[data-theme="dark"] {
+  --buefy-accent-l: 78;    /* usually lighter in dark mode; repeat it in @media (prefers-color-scheme: dark) */
+}
+```
+
+Tests set 672 accents this way: text on a filled button and links on the page have at least 4.5:1 with all of them. Browsers without the CSS function `pow()` (for example Chrome before 125 and Firefox before 118) use the accent but keep the text colours of the theme's own one.
+
+In Sass, set it as a colour:
 
 ```scss
 // your own brand colour; the dark-mode accent is derived automatically
@@ -73,10 +88,12 @@ The Sass route imports Bulma's mixins, so it needs `bulma` installed (an optiona
 
 | Variable | Meaning |
 |---|---|
-| `$accent` | A colour, or `none` to skip palette generation. Default: Fluent blue (`#0f6cbd`). It drives `primary` and `link`. |
+| `$accent` | A colour, or `none` to keep your own `primary` and `link`. Default: Fluent blue (`#0f6cbd`). It drives `primary` and `link`. |
 | `$accent-dark` | A colour for dark mode. Default: Fluent's dark blue (`#479ef5`), or, when only `$accent` is set, `$accent` lightened until it reaches 4.5:1 against the dark page. |
 
-When you set `$accent`, the text on filled buttons is chosen as white or near-black, whichever has more contrast. This is tested for a spread of nine brand colours in both light and dark. One thing is **not** checked for you: in light mode, outlined and text buttons draw with the accent itself on a white page, so a very light accent (a yellow, say) can fall below 4.5:1 there. Pick a darker `$accent` in that case. Passing something that is not a colour fails the build with a message saying so.
+Links use a shade of the accent that has 4.5:1 on the page. One thing is **not** checked for you: in light mode, outlined buttons draw with the accent itself on a white page, so a very light accent (a yellow, say) can fall below 4.5:1 there. Pick a darker `$accent` in that case. Passing something that is not a colour fails the build with a message saying so.
+
+The lighter and darker shades of the palette (`has-text-primary-30`, `is-primary is-light`) take their lightness from the Sass accent and their hue from the tokens.
 
 `elevated` and `glass` have no accent setting; they keep Bulma's colours.
 
@@ -91,11 +108,11 @@ import manifest from '@buefy/themes/manifest' with { type: 'json' }
 | Subpath | Look |
 |---|---|
 | `@buefy/themes/elevated` | Conservative upgrade: keeps Bulma colours, adds a consistent four-level elevation scale, calmer motion, reduced-motion support and a visible focus ring. **Available now.** |
-| `@buefy/themes/fluent` | Calm, precise, productivity-app feel: neutral two-layer surfaces, a generated blue accent, system font stack, tighter radii, hairline strokes, decelerate-in motion and acrylic-style frosted dropdown flyouts (solid fallback for reduced transparency, forced colours and older browsers). **Available now.** |
+| `@buefy/themes/fluent` | Calm, precise, productivity-app feel: neutral two-layer surfaces, a blue accent, system font stack, tighter radii, hairline strokes, decelerate-in motion and acrylic-style frosted dropdown flyouts (solid fallback for reduced transparency, forced colours and older browsers). **Available now.** |
 | `@buefy/themes/glass` | Frosted transient surfaces over an opaque page: dropdown flyouts, modal cards, neutral toasts and snackbars, plus an opt-in frosted navbar (`<nav class="navbar is-glass">`). Soft diffused shadows and rounder corners. Boxes, cards, tables, inputs and buttons stay opaque, and coloured toasts (`is-success`, `is-link`, …) keep Bulma's exact solid colour, because translucency would shift their meaning and break contrast. Everything has a solid fallback. **Available now.** |
 | `@buefy/themes` | All three themes, inactive until `<html data-buefy-theme="…">` is set. |
 
-CSS sizes (unminified / gzipped): `elevated` 5.5 KB / 1.0 KB, `fluent` 54.8 KB / 4.9 KB, `glass` 11.8 KB / 1.6 KB, all three 76.2 KB / 6.6 KB. Exact figures for each build are in the manifest, and CI enforces a budget (`size-budget.json`) so growth has to be deliberate. `fluent` is the largest because it generates a complete colour palette for both light and dark.
+CSS sizes (unminified / gzipped): `elevated` 8.7 KB / 1.8 KB, `fluent` 25.5 KB / 3.5 KB, `glass` 14.2 KB / 2.3 KB, all three 50.8 KB / 4.5 KB. Exact figures for each build are in the manifest, and CI enforces a budget (`size-budget.json`) so growth has to be deliberate.
 
 ## Screenshots
 
@@ -133,22 +150,34 @@ Every theme is a set of values for these public custom properties, and they are 
 | `--buefy-material-tint` | Surface tint laid over the blurred backdrop |
 | `--buefy-material-border` | Hairline edge colour for material surfaces |
 | `--buefy-surface-page` | Page background (the layer everything sits on) |
-| `--buefy-surface-raised` | Cards, boxes, dropdowns, modal cards: the layer above the page |
+| `--buefy-surface-raised` | Cards and boxes: the layer above the page |
+| `--buefy-surface-overlay` | Dropdowns and dialogs. Follows `surface-raised` unless it is set |
+| `--buefy-accent-h` | Accent hue, 0 to 360, without a unit |
+| `--buefy-accent-s` | Accent saturation, 0 to 100, without a unit |
+| `--buefy-accent-l` | Accent lightness, 0 to 100, without a unit |
+| `--buefy-accent-on-l` | Lightness of text on an accent fill, worked out from the accent |
+| `--buefy-accent-text-l` | Lightness of the accent as text, worked out from the accent |
 
-Not every theme uses every token (`elevated` does not set the `material-*` tokens, for example), and not every component reads every token.
+Not every theme uses every token (only `fluent` has an accent, and `elevated` does not set the `material-*` tokens), and not every component reads every token.
 
 ### Overriding a token
 
-A theme sets its tokens with deliberately high specificity, so that it wins over Buefy's own CSS whatever the stylesheet order. That means a plain `:root { … }` rule in your app does **not** override it, and `:root:root { … }` only works in light mode. Use this selector, which beats every light, dark and `data-buefy-theme` variant of every entry:
+Set it on `:root`, in any stylesheet:
 
 ```css
-html:root:root:root:root:root {
+:root {
   --buefy-elevation-2: 0 6px 20px rgb(0 0 0 / 0.18);
   --buefy-motion-duration-normal: 120ms;
 }
 ```
 
-This is tested for all three themes and the root entry, in light, dark and forced light/dark. An override applies to both colour schemes, so set the dark value yourself under `html[data-theme="dark"]:root:root:root:root:root` (and an `@media (prefers-color-scheme: dark)` block) if the two should differ. A forced-dark or forced-light subtree (`data-theme` on an inner element) sets its own tokens and is not reached by a root override.
+This is tested for all three themes and the root entry, in light, dark and forced light/dark. An override applies to both colour schemes, so set the dark value yourself under `[data-theme="dark"]` (and an `@media (prefers-color-scheme: dark)` block) if the two should differ. A forced-dark or forced-light subtree (`data-theme` on an inner element) sets its own tokens and is not reached by a root override.
+
+Bulma's variables (`--bulma-radius`, `--bulma-box-shadow`, …) and ordinary rules for Buefy's classes win over the theme too, with the selectors Buefy uses, when they come after the theme. The selector that 0.1.0 needed (`html:root:root:root:root:root`) still works.
+
+### Light and dark
+
+Themes follow Bulma's switch: the system setting, `data-theme="light"` or `"dark"`, and `.theme-light` or `.theme-dark`, on `<html>` or on a part of the page. A `data-theme` with a name of your own on `<html>` counts as light, also in a dark system.
 
 ## Frosted material and accessibility
 
@@ -160,7 +189,7 @@ What the test suite checks, in light and dark:
 - **axe-core audit** of a component gallery (WCAG 2.0, 2.1 and 2.2, levels A and AA). A theme must add no violation that plain Buefy does not already have. Plain Buefy itself has two contrast issues in the gallery (the default turquoise outlined button on white, and the `is-light` tag in dark mode); the themes neither add nor fix them, except that `fluent` replaces the turquoise.
 - **App screens:** the same contrast check, plus target size, on three whole screens rendered by Buefy.
 - **Visual regression:** screenshots of the gallery for every theme in light and dark, at desktop and mobile width, and right-to-left. Text is rendered transparent so results do not depend on installed fonts.
-- **Reduced motion, reduced transparency and forced colors** are emulated and verified.
+- **Reduced motion, reduced transparency and forced colors** are emulated and verified. In forced-colors mode, filled buttons, checked boxes, switches, active items and selected rows stay visible, which plain Buefy does not do.
 
 Custom colours added through Bulma's `$custom-colors` are not part of the standard-colour exclusion list, so verify the contrast of any custom-coloured toast under `glass`.
 
@@ -176,10 +205,11 @@ Run the browser tests in Firefox yourself with `BROWSER=firefox npm run test:cas
 
 These are known and intentional for 0.1.0:
 
-- **Only the `fluent` accent is configurable from Sass.** Everything else is customised through the CSS tokens above. There is no Sass setting for fonts, radii or the glass tint yet.
+- **Only the `fluent` accent is configurable from Sass.** Everything else is customised through the CSS tokens above and Bulma's variables.
+- **Load the theme after Buefy.** Before it, only the tokens apply, and Buefy's own values win over the rest.
 - **One standalone theme per page.** Do not import two standalone entries. Use the root entry to switch.
 - **The theme attribute belongs on `<html>`.** Themes are page-wide, not per subtree. Light/dark does work per subtree.
-- **Custom colours** (Bulma's `$custom-colors`) are not themed by `fluent`'s generated palette, and `glass` may frost a custom-coloured toast that has not been checked for contrast.
+- **Custom colours** (Bulma's `$custom-colors`) are not themed by `fluent`, and `glass` may frost a custom-coloured toast that has not been checked for contrast.
 - **Not themed:** the shadow on Buefy's mobile table cards (it is set inside a media query), the carousel's slide easing, and Bulma's named grey shades, which stay blue-grey under `fluent`.
 - **Plain Buefy's own contrast issues remain.** The audit only fails on issues a theme adds; see the accessibility section.
 - **Not tested:** Safari/WebKit, Nuxt itself (the SSR build is tested with Vite), and any bundler other than Vite.
@@ -214,9 +244,15 @@ Visual baselines live in `tests/visual/baseline/`. After an intentional visual c
 
 ### How a theme is built
 
-A theme only supplies values for the public `--buefy-*` tokens (`src/core/_tokens.scss`). `src/core/_mapping.scss` binds those tokens to the `--bulma-*` variables components read, on the same selectors Buefy uses so they win in the cascade. `tests/contract.test.mjs` fails if a selector or variable we override disappears from the installed Buefy.
+A theme is a look: one Sass map with values (`src/looks/_<name>.scss`). The kit (`src/kit/`) turns it into CSS:
 
-Each theme (`src/themes/<name>/_index.scss`) exposes one `output($name: null)` mixin. The standalone entry calls it with no name; the root entry calls it with the theme name, which scopes every rule under `<html data-buefy-theme="NAME">`. Because both entries share that one mixin, they cannot drift apart.
+- `_schema.scss`: the keys a look can have, and the public tokens. A key that is not set leaves Buefy as it is; an unknown key stops the build.
+- `_theme.scss`: `kit.theme($look)` sets the tokens per mode, binds them to the `--bulma-*` variables that components read, and adds rules only where Buefy has no variable. `kit.themes()` does it for several looks under `<html data-buefy-theme="NAME">` and shares the rules they have in common.
+- `_scope.scss`: the selectors. Conditions are in `:where()`, so no selector is heavier than Buefy's own, and tokens have no weight at all.
+- `_accent.scss`, `_color.scss`: readable text colours, in CSS and in Sass.
+- `_material.scss`, `_forced.scss`: frosted surfaces and forced colors.
+
+Both entries use the same mixins, so they cannot drift apart. `tests/contract.test.mjs` fails if a selector or variable the kit uses disappears from the installed Buefy, and `tests/kit-keys.test.mjs` if a key of a look has no visible effect. The kit is not exported yet.
 
 ### Releasing
 

@@ -14,7 +14,9 @@ const fixture = (settings = '') => compileSass(`@use "tests/fixtures/accent"${se
 const openAccent = (css, mode) =>
   openPage(`<!doctype html><html lang="en" data-theme="${mode}"><head><style>${buefyCss}</style><style>${css}</style>
     <style>* { transition: none !important }</style></head>
-    <body><button class="button is-primary" id="fill">Save</button> <a href="#x" id="link">link</a></body></html>`)
+    <body><button class="button is-primary" id="fill">Save</button> <a href="#x" id="link">link</a>
+    <button class="button is-primary is-light" id="light">Save</button> <button class="button is-link is-dark" id="dark">Save</button>
+    <i id="rgb" style="color: rgb(var(--bulma-primary-rgb))"></i></body></html>`)
 
 // Text on the fill, and the link on the page, for every accent of the grid.
 const measure = (page) =>
@@ -26,7 +28,7 @@ const measure = (page) =>
       for (const s of [0, 30, 60, 100])
         for (const l of [10, 25, 40, 50, 60, 75, 90]) {
           for (const [name, value] of Object.entries({ h, s, l })) root.style.setProperty(`--buefy-accent-${name}`, value)
-          rows.push({ accent: `${h} ${s} ${l}`, text: css('fill', 'color'), fill: css('fill', 'backgroundColor'), link: css('link', 'color'), page: getComputedStyle(root).backgroundColor })
+          rows.push({ accent: `${h} ${s} ${l}`, text: css('fill', 'color'), fill: css('fill', 'backgroundColor'), link: css('link', 'color'), page: getComputedStyle(root).backgroundColor, light: [css('light', 'color'), css('light', 'backgroundColor')], dark: [css('dark', 'color'), css('dark', 'backgroundColor')], rgb: css('rgb', 'color') })
         }
     return rows
   })
@@ -39,16 +41,20 @@ for (const mode of ['light', 'dark']) {
         const rows = await measure(page)
         assert.equal(rows.length, 672)
         assert.ok(new Set(rows.map((r) => r.fill)).size > 500, 'the accent must reach the button')
-        const lowest = { fill: 99, link: 99 }
+        const lowest = { fill: 99, link: 99, light: 99, dark: 99 }
         const failures = []
         for (const row of rows) {
-          const ratios = { fill: contrast(row.text, row.fill), link: contrast(row.link, row.page) }
+          const ratios = { fill: contrast(row.text, row.fill), link: contrast(row.link, row.page), light: contrast(...row.light), dark: contrast(...row.dark) }
+          const [a, b] = [row.rgb, row.fill].map((c) => c.match(/[\d.]+/g).map(Number))
+          if (a.some((v, i) => Math.abs(v - b[i]) > 1)) failures.push(`--bulma-primary-rgb of ${row.accent}: ${row.rgb}, not ${row.fill}`)
           for (const [what, ratio] of Object.entries(ratios)) {
             lowest[what] = Math.min(lowest[what], ratio)
-            if (ratio < 4.5) failures.push(`${what} of ${row.accent}: ${ratio.toFixed(2)}`)
+            // The shades belong to the accent of the look. Text on is-dark can fall to 4:1 when
+            // an app sets a far darker hue while it runs.
+            if (ratio < (what === 'dark' ? 4 : 4.5)) failures.push(`${what} of ${row.accent}: ${ratio.toFixed(2)}`)
           }
         }
-        console.log(`# ${mode}${label}: text on fill at least ${lowest.fill.toFixed(2)}:1, link at least ${lowest.link.toFixed(2)}:1`)
+        console.log(`# ${mode}${label}: text on fill at least ${lowest.fill.toFixed(2)}:1, link at least ${lowest.link.toFixed(2)}:1, is-light ${lowest.light.toFixed(2)}:1, is-dark ${lowest.dark.toFixed(2)}:1`)
         assert.deepEqual(failures, [])
       } finally {
         await close()

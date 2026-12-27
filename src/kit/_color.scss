@@ -121,3 +121,61 @@ $white-below: 0.179;
   }
   @return $c;
 }
+
+// Bulma's own luminance: channels squared, not to the power of 2.4.
+@function _bulma-luminance($c) {
+  $y: 0;
+  @each $channel, $share in ("red": 0.2126, "green": 0.7152, "blue": 0.0722) {
+    $value: math.div(color.channel($c, $channel, $space: rgb), 255);
+    @if $value < 0.03928 {
+      $value: math.div($value, 12.92);
+    } @else {
+      $value: math.pow(math.div($value + 0.055, 1.055), 2);
+    }
+    $y: $y + $share * $value;
+  }
+  @return $y;
+}
+
+// Bulma's 21 shades of a color, as its Sass would build them from $c:
+// ("00": (lightness, lightness of text on it), "05": …, "100": …). $c is one of them.
+@function shades($c) {
+  $l: math.round(math.div(color.channel($c, "lightness", $space: hsl), 1%));
+  $offset: $l % 5;
+  @if $offset > 2 {
+    $offset: $offset - 5;
+  }
+  $steps: ();
+  $light: ();
+  @for $i from 0 through 20 {
+    $name: "#{$i * 5}";
+    @if $i < 2 {
+      $name: "0#{$name}";
+    }
+    $step: math.clamp(0, $i * 5 + $offset, 100) * 1%;
+    $steps: map.set($steps, $name, $step);
+    $light: map.set($light, $name, _bulma-luminance(color.change($c, $lightness: $step, $space: hsl)));
+  }
+  $result: ();
+  @each $name, $step in $steps {
+    $y: map.get($light, $name);
+    $darker: null;
+    $lighter: null;
+    @each $other-name, $other in $steps {
+      $z: map.get($light, $other-name);
+      @if math.div(math.max($y, $z) + 0.05, math.min($y, $z) + 0.05) > 7 {
+        @if $other < $step {
+          $darker: $other;
+        } @else if not $lighter {
+          $lighter: $other;
+        }
+      }
+    }
+    $last: map.get($steps, "100");
+    @if $y > 0.55 {
+      $last: map.get($steps, "00");
+    }
+    $result: map.set($result, $name, ($step, $lighter or $darker or $last));
+  }
+  @return $result;
+}

@@ -96,12 +96,10 @@ export async function shutdown() {
   await browser?.close()
 }
 
-// The stylesheets for a page, in cascade order. Buefy comes first, as the README shows
-// it. order: 'theme-first' is only for the tests that check the other way round.
-function sheetsFor({ theme, css, order }) {
+// The stylesheets for a page, in cascade order: Buefy first, as the README asks.
+function sheetsFor({ theme, css }) {
   const themeSheet = css ?? (theme ? themeCss(theme) : null)
-  if (!themeSheet) return [buefyCss]
-  return order === 'theme-first' ? [themeSheet, buefyCss] : [buefyCss, themeSheet]
+  return themeSheet ? [buefyCss, themeSheet] : [buefyCss]
 }
 
 // A fresh browser context + page with the requested user preferences emulated.
@@ -128,14 +126,13 @@ export async function open({
   theme = null,
   css = null,
   os = 'light',
-  order = 'buefy-first',
   reducedMotion = 'no-preference',
   forcedColors = 'none',
   reducedTransparency = false,
   htmlAttrs = '',
   bodyAttrs = ''
 } = {}) {
-  const sheets = sheetsFor({ theme, css, order })
+  const sheets = sheetsFor({ theme, css })
   const { page, context } = await newPage({ os, reducedMotion, forcedColors, reducedTransparency })
   await page.setContent(
     `<!doctype html><html lang="en" ${htmlAttrs}><head>${sheets.map((s) => `<style>${s}</style>`).join('')}</head><body ${bodyAttrs}>${MARKUP}</body></html>`
@@ -149,14 +146,13 @@ export async function openGallery({
   theme = null,
   os = 'light',
   dir = 'ltr',
-  order = 'buefy-first',
   htmlAttrs = '',
   viewport = { width: 1280, height: 900 },
   reducedMotion = 'no-preference',
   forcedColors = 'none',
   reducedTransparency = false
 } = {}) {
-  const sheets = sheetsFor({ theme, css: null, order })
+  const sheets = sheetsFor({ theme, css: null })
   const { page, context } = await newPage({ os, reducedMotion, forcedColors, reducedTransparency, viewport })
   await page.setContent(galleryHtml({ sheets, htmlAttrs, dir }))
   return { page, close: () => context.close() }
@@ -196,12 +192,12 @@ export async function openPage(html, { os = 'light', forcedColors = 'none', view
 
 // A whole app screen, rendered by the installed Buefy (scripts/screens.mjs).
 // view: one of VIEWS. Transitions are off, so overlays are fully open at once.
-export async function openScreen({ theme = null, css = null, os = 'light', view = 'overview', dir = 'ltr', order = 'buefy-first', htmlAttrs = '', viewport = { width: 1280, height: 900 } } = {}) {
+export async function openScreen({ theme = null, css = null, os = 'light', view = 'overview', dir = 'ltr', htmlAttrs = '', viewport = { width: 1280, height: 900 } } = {}) {
   const { page, context } = await newPage({ os, reducedMotion: 'reduce', forcedColors: 'none', reducedTransparency: false, viewport })
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => ['error', 'warning'].includes(message.type()) && errors.push(message.text()))
-  await page.setContent(screenHtml({ sheets: sheetsFor({ theme, css, order }), view, dir, htmlAttrs }))
+  await page.setContent(screenHtml({ sheets: sheetsFor({ theme, css }), view, dir, htmlAttrs }))
   try {
     await page.waitForFunction(() => window.screenReady === true, null, { timeout: 15000 })
   } catch (error) {

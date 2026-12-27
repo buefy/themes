@@ -13,9 +13,8 @@ after(shutdown)
 
 const OS = ['light', 'dark']
 
-// The accents are defined in src/themes/fluent/_index.scss: $accent in light and
-// a lighter $accent-dark in dark mode (so outlined/text buttons stay legible on
-// a dark page). Resolve them through the browser so rounding matches exactly.
+// The accents are defined in src/looks/_fluent.scss: a lighter one in dark mode, so
+// outlined and text buttons stay legible on a dark page. Resolve them through the browser so rounding matches exactly.
 const ACCENT = { light: 'hsl(209, 85%, 40%)', dark: 'hsl(209, 90%, 61%)' }
 async function accentRgb(page, os) {
   return page.evaluate((hsl) => {
@@ -170,11 +169,11 @@ test('material fallbacks exist in the shipped CSS (static check)', () => {
   const css = readFileSync(path.join(root, 'dist/fluent.css'), 'utf8')
   const tree = postcss.parse(css)
   const flyout = (atRule) => {
-    let found
+    const found = []
     atRule.walkRules((rule) => {
-      if (rule.selectors.some((s) => s.endsWith('.dropdown-content'))) found = rule
+      if (rule.selectors.some((s) => s.endsWith('.dropdown-content'))) found.push(rule.toString())
     })
-    return found
+    return found.join('\n')
   }
   const at = (name, re) => {
     let match
@@ -194,6 +193,6 @@ test('material fallbacks exist in the shipped CSS (static check)', () => {
   for (const [name, re] of [['media', /prefers-reduced-transparency:\s*reduce/], ['media', /forced-colors:\s*active/]]) {
     const rule = at(name, re)
     assert.ok(rule, `missing @media for ${re}`)
-    assert.match(flyout(rule).toString(), /backdrop-filter:\s*none/)
+    assert.match(flyout(rule), /backdrop-filter:\s*none/)
   }
 })

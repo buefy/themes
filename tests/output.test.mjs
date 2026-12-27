@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import postcss from 'postcss'
-import { root } from './helpers.mjs'
+import { root, specificity, splitSelectors, stripWhere } from './helpers.mjs'
 import { themeNames } from '../scripts/theme-names.mjs'
 
 const read = (file) => readFileSync(path.join(root, file), 'utf8')
@@ -15,13 +15,13 @@ const OUTPUTS = [...themeNames, 'all']
 
 const declared = (css) => {
   const props = new Set()
-  postcss.parse(css).walkDecls(/^--buefy-/, (d) => props.add(d.prop))
+  postcss.parse(css).walkDecls(/^--_?buefy-/, (d) => props.add(d.prop))
   return props
 }
 const referenced = (css) => {
   const props = new Set()
   postcss.parse(css).walkDecls((d) => {
-    for (const m of d.value.matchAll(/var\((--buefy-[\w-]+)/g)) props.add(m[1])
+    for (const m of d.value.matchAll(/var\((--_?buefy-[\w-]+)/g)) props.add(m[1])
   })
   return props
 }
@@ -35,39 +35,56 @@ for (const name of OUTPUTS) {
 
   test(`${name}: only schema tokens are ever declared`, () => {
     const allowed = new Set(manifest.tokens.map((t) => t.property))
-    const unknown = [...declared(read(`dist/${name}.css`))].filter((p) => !allowed.has(p))
+    const unknown = [...declared(read(`dist/${name}.css`))].filter((p) => !p.startsWith('--_') && !allowed.has(p))
     assert.deepEqual(unknown, [])
   })
 }
 
+const HOST = /:root(?::is\(((?:\[data-buefy-theme="?\w+"?\],? ?)+)\)|(\[data-buefy-theme="?\w+"?\]))/g
+
 test('all.css: nothing is global, every rule is scoped to a theme on <html>', () => {
-  const tree = postcss.parse(read('dist/all.css'))
   const unscoped = []
   const seen = new Set()
-  tree.walkRules((rule) => {
-    for (const selector of rule.selectors) {
-      const m = selector.match(/^:root:root\[data-buefy-theme="?(\w+)"?\]/)
-      if (m) seen.add(m[1])
-      else unscoped.push(selector)
+  postcss.parse(read('dist/all.css')).walkRules((rule) => {
+    for (const selector of splitSelectors(rule.selector)) {
+      const hosts = [...selector.matchAll(HOST)]
+      if (!hosts.length) unscoped.push(selector)
+      for (const host of hosts) for (const [, name] of host[0].matchAll(/data-buefy-theme="?(\w+)/g)) seen.add(name)
     }
   })
   assert.deepEqual(unscoped, [], 'unscoped selectors would change the page even with no theme selected')
   assert.deepEqual([...seen].sort(), [...themeNames].sort())
 })
 
-test('all.css contains each theme’s rules exactly once per theme', () => {
-  const all = read('dist/all.css')
-  for (const name of themeNames) {
-    const standalone = postcss.parse(read(`dist/${name}.css`))
+test('the rules of the components are in all.css once, not once per theme', () => {
+  const rules = (name) => {
     let count = 0
-    standalone.walkRules(() => count++)
-    let scoped = 0
-    postcss.parse(all).walkRules((rule) => {
-      if (rule.selectors.every((s) => s.includes(`data-buefy-theme="${name}"`) || s.includes(`data-buefy-theme=${name}`))) scoped++
+    postcss.parse(read(`dist/${name}.css`)).walkRules((rule) => {
+      if (/--buefy-surface-raised\)/.test(rule.toString()) && /\.box/.test(rule.selector)) count++
     })
-    assert.equal(scoped, count, `${name}: rule count differs between standalone and all.css`)
+    return count
   }
+  assert.equal(rules('elevated'), 1)
+  assert.equal(rules('all'), 1)
 })
+
+// An app overrides a theme with ordinary selectors only while the theme adds no weight.
+for (const name of OUTPUTS) {
+  test(`${name}: no selector is heavier than Bulma's own, and nothing is !important`, () => {
+    const problems = []
+    postcss.parse(read(`dist/${name}.css`)).walkDecls((d) => {
+      if (d.important) problems.push(`${d.prop}: !important`)
+      for (const selector of splitSelectors(d.parent.selector)) {
+        const weight = specificity(selector)
+        if (/^--_?buefy-/.test(d.prop) && weight.some(Boolean)) problems.push(`${selector}: a token must have no weight`)
+        // Rules for <html> weigh as much as Bulma's :root. tests/contract.test.mjs checks
+        // that every other selector is one of Buefy's, apart from its :where() parts.
+        if (/^(:root|\[data-|\.theme-)/.test(stripWhere(selector)) && weight[1] > 1) problems.push(`${selector}: heavier than :root`)
+      }
+    })
+    assert.deepEqual([...new Set(problems)], [])
+  })
+}
 
 test('manifest: themes match the package exports and the files on disk', () => {
   assert.equal(manifest.name, pkg.name)
@@ -95,13 +112,13 @@ test('manifest: themes match the package exports and the files on disk', () => {
 })
 
 test('manifest: token list is the schema, and the richest theme sets every token', () => {
-  assert.ok(manifest.tokens.length >= 19)
+  assert.ok(manifest.tokens.length >= 25)
   for (const token of manifest.tokens) {
     assert.match(token.property, /^--buefy-/)
     assert.equal(token.property, `--buefy-${token.name}`)
     assert.ok(token.description.length > 5, `${token.name} needs a description`)
   }
-  // fluent and glass set the full schema, so no token is documented but unused.
+  // fluent sets all of them, so no token is documented but unused.
   const fluent = declared(read('dist/fluent.css'))
   const unused = manifest.tokens.map((t) => t.property).filter((p) => !fluent.has(p))
   assert.deepEqual(unused, [])

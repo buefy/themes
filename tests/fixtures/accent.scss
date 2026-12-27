@@ -9,8 +9,8 @@ $text-dark: null !default;
 $light-surface: hsl(0, 0%, 96%);
 $dark-surface: hsl(221, 14%, 14%);
 
-@mixin bulma() {
-  @each $name, $value in accent.bulma-vars() {
+@mixin bulma($vars: accent.bulma-vars()) {
+  @each $name, $value in $vars {
     --bulma-#{$name}: #{$value};
   }
 }
@@ -21,6 +21,7 @@ $dark-surface: hsl(221, 14%, 14%);
 @include scope.light(null) {
   --bulma-body-background-color: #{$light-surface};
   @include bulma();
+  @include bulma(accent.shade-vars(hsl(209, 85%, 40%)));
 }
 @include scope.dark(null, false) {
   @include accent.tokens(hsl(209, 90%, 61%), dark, $dark-surface, $text-dark, $ink);
