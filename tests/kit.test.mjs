@@ -3,7 +3,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import postcss from 'postcss'
-import { compileSass, evaluateSass, specificity, splitSelectors } from './helpers.mjs'
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import * as sass from 'sass'
+import * as sassOldest from 'sass-oldest'
+import { compileSass, evaluateSass, root, specificity, splitSelectors } from './helpers.mjs'
+import { checkThemePlaces } from '../scripts/theme-places.mjs'
+import { themeNames } from '../scripts/theme-names.mjs'
 import { contrast, luminance, parseRgb } from './color.mjs'
 
 // --- schema -------------------------------------------------------------------
@@ -37,10 +44,23 @@ for (const [name, look, message] of [
   ['unknown kind', '(palette: (outlined: dotted))', /"palette\.outlined" must be one of/],
   ['unknown surface', '(material: (surfaces: (box,)))', /"material\.surfaces" knows/],
   ['token in one mode only', '(depth: (light: (1: none)))', /"depth\.light\.1" and "depth\.dark\.1" need a value both/],
+  ['a color for a corner', '(shape: (control: red))', /"shape\.control" must be a length, not red/],
+  ['a corner without a unit', '(shape: (control: 5))', /"shape\.control" must be a length/],
+  ['a time without a unit', '(motion: (fast: 5))', /"motion\.fast" must be a time, not 5/],
+  ['a length for a time', '(motion: (slow: 5px))', /"motion\.slow" must be a time/],
+  ['a number for a curve', '(motion: (enter: 1))', /"motion\.enter" must be an easing/],
+  ['a number for a surface', '(palette: (light: (page: 90%), dark: (page: 10%)))', /"palette\.light\.page" must be a color/],
+  ['an accent in percent', '(accent: (light: 60%))', /"accent\.light" must be a color/],
+  ['one wrong item in a list', '(density: (cell-padding: 1rem 5))', /"density\.cell-padding" must be a length/],
   ['neutral grays without a neutral', '(palette: (grays: neutral))', /needs a color in "palette\.neutral"/]
 ]) {
   test(`schema: ${name} stops the build`, () => assert.throws(() => resolve(look, 'shape'), message))
 }
+
+test('schema: variables, calculations, 0 and keywords are fine', () => {
+  const look = '(shape: (control: var(--x), small: 0, item: calc(1px + 1em), tag: 50%), type: (heading-tracking: normal), palette: (light: (page: var(--bulma-background), border: currentcolor), dark: (page: color-mix(in srgb, red, blue))), motion: (fast: 0.1s, enter: steps(3)))'
+  assert.equal(resolve(look, 'shape, small'), '0')
+})
 
 // --- scope --------------------------------------------------------------------
 
@@ -154,5 +174,36 @@ test("the shades of an accent are those Bulma's Sass builds", () => {
     const shades = [...evaluateSass(`color.shades(${color})`, '@use "src/kit/color";').matchAll(/"(\d+)": \(([\d.]+)%, ([\d.]+)%\)/g)]
     assert.equal(shades.length, 21)
     for (const [, name, l, invert] of shades) assert.deepEqual([+l, +invert], [value(`${name}-l`), value(`${name}-invert-l`)], `${color}, shade ${name}`)
+  }
+})
+
+test('the oldest supported Sass builds every entry, without warnings', () => {
+  const loadPaths = [root, path.join(root, 'node_modules')]
+  const entries = ['elevated', 'fluent', 'glass', 'all', 'fluent" with ($accent: #7957d5, $accent-dark: #b39cf0', 'fluent" with ($accent: #ffb900']
+  for (const entry of entries) {
+    const source = `@use "src/entries/${entry.includes('(') ? `${entry})` : `${entry}"`};`
+    const warnings = []
+    const [old, current] = [sassOldest, sass].map((s) => s.compileString(source, { loadPaths, logger: { warn: (message) => warnings.push(message) } }).css)
+    assert.deepEqual(warnings, [])
+    // Rounding differs a little between versions; the declarations must not.
+    const shape = (css) => css.replace(/[\d.]+/g, '0')
+    assert.equal(shape(old), shape(current), entry)
+  }
+})
+
+test('a theme that is missing in one of its places stops the build', () => {
+  const copy = mkdtempSync(path.join(tmpdir(), 'buefy-themes-places-'))
+  try {
+    cpSync(path.join(root, 'src'), path.join(copy, 'src'), { recursive: true })
+    for (const file of ['package.json', 'size-budget.json']) cpSync(path.join(root, file), path.join(copy, file))
+    checkThemePlaces(copy, themeNames)
+    writeFileSync(path.join(copy, 'src/entries/_paper.scss'), '')
+    assert.throws(() => checkThemePlaces(copy, themeNames), (error) => {
+      assert.equal(error.message.match(/theme "paper" is missing/g).length, 5)
+      for (const place of ['src/looks/_NAME.scss', 'src/entries/_all.scss', 'scripts/build.mjs', 'package.json', 'size-budget.json', 'Adding a theme']) assert.ok(error.message.includes(place), place)
+      return true
+    })
+  } finally {
+    rmSync(copy, { recursive: true })
   }
 })

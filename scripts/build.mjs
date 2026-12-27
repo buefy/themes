@@ -6,6 +6,7 @@ import { gzipSync } from 'node:zlib'
 import path from 'node:path'
 import * as sass from 'sass'
 import { transform } from 'lightningcss'
+import { checkThemePlaces } from './theme-places.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = path.join(root, 'dist')
@@ -15,13 +16,27 @@ const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'))
 const v = (major, minor = 0) => (major << 16) | (minor << 8)
 const targets = { chrome: v(100), edge: v(100), firefox: v(100), safari: v(15, 4) }
 
-// entry file -> output name
-const entries = {
-  _all: 'all',
-  _elevated: 'elevated',
-  _fluent: 'fluent',
-  _glass: 'glass'
-}
+// What the manifest says about each theme. Everything else is built from this list.
+const THEMES = [
+  {
+    name: 'elevated',
+    summary:
+      "Conservative upgrade: keeps Bulma's colours and adds a four-level elevation scale, calmer motion, reduced-motion support and a visible focus ring."
+  },
+  {
+    name: 'fluent',
+    summary:
+      'Calm, precise productivity-app feel: neutral two-layer surfaces, a blue accent that an app can change at runtime, system font stack, tighter radii, hairline strokes, decelerate-in motion and frosted dropdown flyouts.'
+  },
+  {
+    name: 'glass',
+    summary:
+      'Frosted transient surfaces over an opaque page: dropdown flyouts, modal cards, neutral toasts and snackbars, and an opt-in frosted navbar. Soft shadows, rounder corners.'
+  }
+]
+checkThemePlaces(root, THEMES.map((theme) => theme.name))
+
+const entries = ['all', ...THEMES.map((theme) => theme.name)]
 
 const sassOptions = {
   loadPaths: [path.join(root, 'node_modules')],
@@ -35,8 +50,8 @@ await rm(dist, { recursive: true, force: true })
 await mkdir(dist, { recursive: true })
 
 const sizes = {}
-for (const [file, name] of Object.entries(entries)) {
-  const result = sass.compile(path.join(root, 'src', 'entries', `${file}.scss`), sassOptions)
+for (const name of entries) {
+  const result = sass.compile(path.join(root, 'src', 'entries', `_${name}.scss`), sassOptions)
   const { code } = transform({
     filename: `${name}.css`,
     code: Buffer.from(result.css),
@@ -74,24 +89,6 @@ sass.compileString('@use "src/kit"; $_: capture(kit.$tokens);', {
 })
 if (!tokens.length) throw new Error('could not read the tokens from src/kit/_schema.scss')
 
-const THEMES = [
-  {
-    name: 'elevated',
-    summary:
-      "Conservative upgrade: keeps Bulma's colours and adds a four-level elevation scale, calmer motion, reduced-motion support and a visible focus ring."
-  },
-  {
-    name: 'fluent',
-    summary:
-      'Calm, precise productivity-app feel: neutral two-layer surfaces, a blue accent that an app can change at runtime, system font stack, tighter radii, hairline strokes, decelerate-in motion and frosted dropdown flyouts.'
-  },
-  {
-    name: 'glass',
-    summary:
-      'Frosted transient surfaces over an opaque page: dropdown flyouts, modal cards, neutral toasts and snackbars, and an opt-in frosted navbar. Soft shadows, rounder corners.'
-  }
-]
-
 const manifest = {
   name: pkg.name,
   version: pkg.version,
@@ -101,16 +98,16 @@ const manifest = {
   },
   activation: {
     standalone:
-      'Import ONE theme entry (e.g. import "@buefy/themes/fluent"). It applies to the whole document immediately. Do not import more than one standalone entry.',
+      'Import ONE theme entry (e.g. import "@buefy/themes/fluent"). It applies to the whole document immediately. Import it AFTER Buefy\'s CSS, or it has almost no effect. Do not import more than one standalone entry.',
     multiTheme: {
       import: pkg.name,
       attribute: 'data-buefy-theme',
       element: 'html',
       values: THEMES.map((t) => t.name),
-      note: 'Inactive until the attribute is set on <html>. Change it at runtime to switch themes; remove it to return to plain Buefy.'
+      note: 'Import it after Buefy\'s CSS. Inactive until the attribute is set on <html>. Change it at runtime to switch themes; remove it to return to plain Buefy.'
     },
     lightDark:
-      "Themes follow Bulma's light/dark switching: prefers-color-scheme, [data-theme=light|dark], .theme-light/.theme-dark, including nested subtrees. The theme axis is independent of the light/dark axis."
+      "Themes follow Bulma's light/dark switching: prefers-color-scheme, [data-theme=light|dark], .theme-light/.theme-dark, including nested subtrees. On <html>, data-theme=auto or system follows the system and any other name is light. The theme axis is independent of the light/dark axis."
   },
   themes: THEMES.map((theme) => ({
     ...theme,
@@ -140,7 +137,8 @@ const manifest = {
     contrast:
       'Text contrast of frosted surfaces is tested at WCAG AA (4.5:1) over worst-case pure black and white backdrops, in light and dark. Coloured toasts (is-success, is-link, ...) are never frosted.',
     fallbacks: 'Frosted surfaces fall back to solid without backdrop-filter, under prefers-reduced-transparency, and in forced-colors mode.',
-    motion: 'prefers-reduced-motion collapses transition and animation durations.'
+    motion: 'prefers-reduced-motion collapses transition and animation durations.',
+    forcedColors: 'In forced-colors mode, surfaces have an edge and checked, active and selected things use the system\'s selection colors.'
   },
   license: pkg.license,
   disclaimer:
@@ -149,4 +147,4 @@ const manifest = {
 
 await writeFile(path.join(dist, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n')
 
-console.log(`built ${Object.keys(entries).length} entries -> ${pathToFileURL(dist).pathname}`)
+console.log(`built ${entries.length} entries -> ${pathToFileURL(dist).pathname}`)

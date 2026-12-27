@@ -8,7 +8,9 @@
 
 @use "sass:list";
 @use "sass:map";
+@use "sass:math";
 @use "sass:meta";
+@use "sass:string";
 
 // The keys of one mode. A surface is a color, or a reference to a color of Bulma
 // (`var(--bulma-background)`), which then keeps following the app's own Bulma settings.
@@ -121,6 +123,27 @@ $kinds: (
   "palette.outlined": (fill, text)
 );
 
+// What the other keys take. `var()`, `calc()` and other CSS functions pass everywhere, and
+// lists are checked item by item. Keys that are not here take anything.
+$_types: (
+  color: (
+    "palette.neutral", "accent.light", "accent.dark", "states.focus-color.light", "states.focus-color.dark",
+    "depth.light.scrim", "depth.dark.scrim", "material.light.tint", "material.light.border", "material.dark.tint",
+    "material.dark.border"
+  ),
+  percentage: ("accent.text-light", "accent.text-dark", "accent.ink"),
+  length: (
+    "type.size", "type.heading-tracking", "type.caps-size", "type.caps-tracking", "density.control-height",
+    "density.control-padding", "density.button-padding", "density.cell-padding", "density.surface-padding",
+    "density.item-padding", "density.block-gap", "density.coarse-control-height", "shape.small", "shape.control",
+    "shape.medium", "shape.surface", "shape.dropdown", "shape.dialog", "shape.item", "shape.tag",
+    "borders.control-width", "borders.button-width", "material.blur", "states.focus-width", "states.focus-gap"
+  ),
+  time: ("motion.fast", "motion.normal", "motion.slow"),
+  easing: ("motion.standard", "motion.enter", "motion.leave"),
+  number: ("material.saturate", "states.pressed-scale")
+);
+
 // Surfaces that can be translucent. navbar-opt-in: only with the class is-glass.
 $material-surfaces: (dropdown, dialog, toast, snackbar, navbar-opt-in);
 
@@ -181,6 +204,60 @@ $_paired: (
   material: (tint, border)
 );
 
+$_articles: (color: a, percentage: a, length: a, time: a, easing: an, number: a);
+
+@function _type-of-key($path) {
+  @each $mode in (light, dark) {
+    $start: "palette.#{$mode}.";
+    @if string.index($path, $start) == 1 and $path != "#{$start}wash" {
+      @return color;
+    }
+  }
+  @each $type, $paths in $_types {
+    @if list.index($paths, $path) {
+      @return $type;
+    }
+  }
+  @return null;
+}
+
+@function _fits($value, $type) {
+  $is: meta.type-of($value);
+  @if $is == list {
+    @each $item in $value {
+      @if not _fits($item, $type) {
+        @return false;
+      }
+    }
+    @return list.length($value) > 0;
+  }
+  @if $value == null or $is == calculation or ($is == string and string.index($value, "(")) {
+    @return true;
+  }
+  @if $type == color {
+    @return $is == color or list.index((accent, text, currentcolor, none), $value) != null;
+  }
+  @if $type == easing {
+    @return $is == string;
+  }
+  @if $is == string {
+    @return $type == length and list.index((normal, inherit), $value) != null;
+  }
+  @if $is != number {
+    @return false;
+  }
+  @if $type == number {
+    @return math.is-unitless($value);
+  }
+  @if $type == percentage {
+    @return math.unit($value) == "%";
+  }
+  @if $type == time {
+    @return list.index(("ms", "s"), math.unit($value)) != null;
+  }
+  @return $value == 0 or not list.index(("", "ms", "s", "deg", "turn", "rad", "dpi", "fr"), math.unit($value));
+}
+
 @function _merge($base, $over, $path) {
   @each $key, $value in $over {
     @if not map.has-key($base, $key) {
@@ -198,6 +275,10 @@ $_paired: (
     $allowed: map.get($kinds, "#{$path}#{$key}");
     @if $allowed and not list.index($allowed, $value) {
       @error '"#{$path}#{$key}" must be one of #{$allowed}, not #{meta.inspect($value)}';
+    }
+    $type: _type-of-key("#{$path}#{$key}");
+    @if $type and not _fits($value, $type) {
+      @error '"#{$path}#{$key}" must be #{map.get($_articles, $type)} #{$type}, not #{meta.inspect($value)}';
     }
     $base: map.merge($base, ($key: $value));
   }

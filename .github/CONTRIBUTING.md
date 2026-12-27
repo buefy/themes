@@ -38,6 +38,19 @@ Themes only restyle. They must not change markup, class names or behavior, and m
 
 A theme is a map of values (`src/looks/`). The kit turns it into public `--buefy-*` tokens and binds those to the `--bulma-*` variables components read, on the same selectors Buefy uses (`$component-vars` in `src/kit/_theme.scss`). Prefer a key of the look and a variable over a rule; when a value is hardcoded upstream and no variable can reach it, add a row to `$rules` in the same file with a comment so it can be removed when upstream changes. A new key needs an entry in `src/kit/_schema.scss` and in the looks of `tests/fixtures/_looks.scss`.
 
+#### Adding a theme
+
+A theme has a place in each of these. The build stops and names the ones that are missing.
+
+1. `src/looks/_NAME.scss`: its values
+2. `src/entries/_NAME.scss`: its entry
+3. `src/entries/_all.scss`: the root entry
+4. `THEMES` in `scripts/build.mjs`: its summary for the manifest
+5. `exports` in `package.json`
+6. `size-budget.json`
+
+Then describe it in the README (subpath table, sizes, screenshots) and run `UPDATE_VISUAL=1 npm run test:visual`, `npm run docs:screenshots` and `npm run test:difference`.
+
 ### 3. Accessible by default
 
 - Text contrast of at least 4.5:1 and focus rings of at least 3:1, in light and dark.

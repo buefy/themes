@@ -5,8 +5,41 @@
 // runs gets the same treatment. The results here are what browsers without pow() use.
 
 @use "sass:color";
+@use "sass:list";
 @use "sass:map";
 @use "sass:math";
+@use "sass:meta";
+
+// Sass 1.79 brought color spaces and deprecated the functions before them. Older versions
+// know only the old ones. Everything else in this file goes through these.
+$_spaces: meta.function-exists("to-space", "color");
+$_rgb: ("red", "green", "blue");
+
+@function _channel($c, $name) {
+  @if not $_spaces {
+    @return meta.call(meta.get-function($name, $module: "color"), $c);
+  }
+  $space: hsl;
+  @if list.index($_rgb, $name) {
+    $space: rgb;
+  }
+  @return meta.call(meta.get-function("channel", $module: "color"), $c, $name, $space: $space);
+}
+
+@function _is-missing($c, $name) {
+  @return $_spaces and meta.call(meta.get-function("is-missing", $module: "color"), $c, $name);
+}
+
+@function _hsl($c) {
+  @if not $_spaces {
+    @return $c;
+  }
+  @return meta.call(meta.get-function("to-space", $module: "color"), $c, hsl);
+}
+
+@function with-lightness($c, $lightness) {
+  @return color.change(_hsl($c), $lightness: $lightness);
+}
 
 // WCAG: the contrast that text needs is 4.5. A little more, because browsers round
 // colors to 256 steps per channel.
@@ -19,15 +52,15 @@ $white-below: 0.179;
 // (h, s, l) as plain numbers: degrees, percent, percent. The hue of a gray stays if it
 // was written (hsl(221, 0%, 50%)), because the kit mixes it with another saturation.
 @function parts($c) {
-  $c: color.to-space($c, hsl);
+  $c: _hsl($c);
   $h: 0deg;
-  @if not color.is-missing($c, "hue") {
-    $h: color.channel($c, "hue", $space: hsl);
+  @if not _is-missing($c, "hue") {
+    $h: _channel($c, "hue");
   }
   @return (
     h: _tenth(math.div($h, 1deg)),
-    s: _tenth(math.div(color.channel($c, "saturation", $space: hsl), 1%)),
-    l: _tenth(math.div(color.channel($c, "lightness", $space: hsl), 1%))
+    s: _tenth(math.div(_channel($c, "saturation"), 1%)),
+    l: _tenth(math.div(_channel($c, "lightness"), 1%))
   );
 }
 
@@ -46,8 +79,8 @@ $white-below: 0.179;
 // WCAG 2 relative luminance. Not Bulma's bulmaColorLuminance(), which is another
 // formula: with it, #0f6cbd got dark button text at 3.7:1 where white gives 5.6:1.
 @function luminance($c) {
-  @return 0.2126 * _linear(color.channel($c, "red", $space: rgb)) + 0.7152 *
-    _linear(color.channel($c, "green", $space: rgb)) + 0.0722 * _linear(color.channel($c, "blue", $space: rgb));
+  @return 0.2126 * _linear(_channel($c, "red")) + 0.7152 *
+    _linear(_channel($c, "green")) + 0.0722 * _linear(_channel($c, "blue"));
 }
 
 @function contrast($a, $b) {
@@ -88,7 +121,7 @@ $white-below: 0.179;
 // kit/_schema.scss.
 @function text-l($c, $mode, $limit, $bound: null) {
   $l: math.div(map.get(parts($c), l), 100);
-  $mid: color.change($c, $lightness: 50%, $space: hsl);
+  $mid: with-lightness($c, 50%);
   $y50: math.max(luminance($mid), 0.0001);
   @if $mode == light {
     // Below 50% lightness luminance falls with about the square of the lightness.
@@ -101,8 +134,8 @@ $white-below: 0.179;
     // 50% is not enough: go towards white. The weighted mean of the channels gives a
     // safe estimate of how far.
     $mean: math.div(
-      0.2126 * color.channel($mid, "red", $space: rgb) + 0.7152 * color.channel($mid, "green", $space: rgb) + 0.0722 *
-        color.channel($mid, "blue", $space: rgb),
+      0.2126 * _channel($mid, "red") + 0.7152 * _channel($mid, "green") + 0.0722 *
+        _channel($mid, "blue"),
       255
     );
     $goal: 1.055 * math.pow($limit, math.div(1, 2.4)) - 0.055;
@@ -117,7 +150,7 @@ $white-below: 0.179;
     @if contrast($c, $background) >= $min {
       @return $c;
     }
-    $c: color.adjust($c, $lightness: 2%, $space: hsl);
+    $c: color.adjust(_hsl($c), $lightness: 2%);
   }
   @return $c;
 }
@@ -126,7 +159,7 @@ $white-below: 0.179;
 @function _bulma-luminance($c) {
   $y: 0;
   @each $channel, $share in ("red": 0.2126, "green": 0.7152, "blue": 0.0722) {
-    $value: math.div(color.channel($c, $channel, $space: rgb), 255);
+    $value: math.div(_channel($c, $channel), 255);
     @if $value < 0.03928 {
       $value: math.div($value, 12.92);
     } @else {
@@ -140,7 +173,7 @@ $white-below: 0.179;
 // Bulma's 21 shades of a color, as its Sass would build them from $c:
 // ("00": (lightness, lightness of text on it), "05": …, "100": …). $c is one of them.
 @function shades($c) {
-  $l: math.round(math.div(color.channel($c, "lightness", $space: hsl), 1%));
+  $l: math.round(math.div(_channel($c, "lightness"), 1%));
   $offset: $l % 5;
   @if $offset > 2 {
     $offset: $offset - 5;
@@ -154,7 +187,7 @@ $white-below: 0.179;
     }
     $step: math.clamp(0, $i * 5 + $offset, 100) * 1%;
     $steps: map.set($steps, $name, $step);
-    $light: map.set($light, $name, _bulma-luminance(color.change($c, $lightness: $step, $space: hsl)));
+    $light: map.set($light, $name, _bulma-luminance(with-lightness($c, $step)));
   }
   $result: ();
   @each $name, $step in $steps {
