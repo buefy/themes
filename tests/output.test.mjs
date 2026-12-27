@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import postcss from 'postcss'
-import { root, specificity, splitSelectors, stripWhere } from './helpers.mjs'
+import { compileSass, root, specificity, splitSelectors, stripWhere } from './helpers.mjs'
 import { themeNames } from '../scripts/theme-names.mjs'
 
 const read = (file) => readFileSync(path.join(root, file), 'utf8')
@@ -18,10 +18,11 @@ const declared = (css) => {
   postcss.parse(css).walkDecls(/^--_?buefy-/, (d) => props.add(d.prop))
   return props
 }
+// Tokens that a rule reads without a fallback.
 const referenced = (css) => {
   const props = new Set()
   postcss.parse(css).walkDecls((d) => {
-    for (const m of d.value.matchAll(/var\((--_?buefy-[\w-]+)/g)) props.add(m[1])
+    for (const m of d.value.matchAll(/var\((--_?buefy-[\w-]+)\s*\)/g)) props.add(m[1])
   })
   return props
 }
@@ -39,6 +40,12 @@ for (const name of OUTPUTS) {
     assert.deepEqual(unknown, [])
   })
 }
+
+test('a look may leave out what its rules have a fallback for', () => {
+  const css = compileSass('@use "src/kit"; @include kit.theme((states: (focus-width: 3px, focus-color: (light: red, dark: blue))));')
+  assert.match(css, /var\(--buefy-focus-ring-offset, 1px\)/)
+  assert.deepEqual([...referenced(css)].filter((p) => !declared(css).has(p)), [])
+})
 
 const HOST = /:root(?::is\(((?:\[data-buefy-theme="?\w+"?\],? ?)+)\)|(\[data-buefy-theme="?\w+"?\]))/g
 
