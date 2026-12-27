@@ -1,0 +1,123 @@
+// Color math at build time: WCAG luminance and contrast, and the two lightness
+// values that a Bulma color needs to be readable.
+//
+// kit/_accent.scss has the same formulas in CSS, so that a color set while the app
+// runs gets the same treatment. The results here are what browsers without pow() use.
+
+@use "sass:color";
+@use "sass:map";
+@use "sass:math";
+
+// WCAG: the contrast that text needs is 4.5. A little more, because browsers round
+// colors to 256 steps per channel.
+$text-ratio: 4.6;
+
+// Below this luminance white text has more contrast than black, above it black. Both
+// have 4.58:1 at this point, so one of the two is always readable.
+$white-below: 0.179;
+
+// (h, s, l) as plain numbers: degrees, percent, percent. The hue of a gray stays if it
+// was written (hsl(221, 0%, 50%)), because the kit mixes it with another saturation.
+@function parts($c) {
+  $c: color.to-space($c, hsl);
+  $h: 0deg;
+  @if not color.is-missing($c, "hue") {
+    $h: color.channel($c, "hue", $space: hsl);
+  }
+  @return (
+    h: _tenth(math.div($h, 1deg)),
+    s: _tenth(math.div(color.channel($c, "saturation", $space: hsl), 1%)),
+    l: _tenth(math.div(color.channel($c, "lightness", $space: hsl), 1%))
+  );
+}
+
+@function _tenth($n) {
+  @return math.div(math.round($n * 10), 10);
+}
+
+@function _linear($value) {
+  $s: math.div($value, 255);
+  @if $s <= 0.04045 {
+    @return math.div($s, 12.92);
+  }
+  @return math.pow(math.div($s + 0.055, 1.055), 2.4);
+}
+
+// WCAG 2 relative luminance. Not Bulma's bulmaColorLuminance(), which is another
+// formula: with it, #0f6cbd got dark button text at 3.7:1 where white gives 5.6:1.
+@function luminance($c) {
+  @return 0.2126 * _linear(color.channel($c, "red", $space: rgb)) + 0.7152 *
+    _linear(color.channel($c, "green", $space: rgb)) + 0.0722 * _linear(color.channel($c, "blue", $space: rgb));
+}
+
+@function contrast($a, $b) {
+  $l1: luminance($a);
+  $l2: luminance($b);
+  @return math.div(math.max($l1, $l2) + 0.05, math.min($l1, $l2) + 0.05);
+}
+
+// Luminance a fill needs so that dark text of lightness $ink is readable on it. Yellow
+// is the brightest hue, so the result holds for every hue.
+@function ink-above($ink) {
+  @return $text-ratio * (luminance(hsl(60, 100%, $ink)) + 0.05) - 0.05;
+}
+
+// Lightness of the text on a fill of color $c: white, $ink where it is readable, or black.
+@function on-l($c, $ink: 0%) {
+  $y: luminance($c);
+  @if $y < $white-below {
+    @return 100%;
+  }
+  @if $y > ink-above($ink) {
+    @return $ink;
+  }
+  @return 0%;
+}
+
+// The luminance limit for text on $surface: the highest in light mode, the lowest in
+// dark mode. Pass the surface with the least contrast of that mode.
+@function text-limit($surface, $mode) {
+  $y: luminance($surface);
+  @if $mode == light {
+    @return math.div($y + 0.05, $text-ratio) - 0.05;
+  }
+  @return $text-ratio * ($y + 0.05) - 0.05;
+}
+
+// Lightness at which color $c is readable as text. $bound: see accent.text-light in
+// kit/_schema.scss.
+@function text-l($c, $mode, $limit, $bound: null) {
+  $l: math.div(map.get(parts($c), l), 100);
+  $mid: color.change($c, $lightness: 50%, $space: hsl);
+  $y50: math.max(luminance($mid), 0.0001);
+  @if $mode == light {
+    // Below 50% lightness luminance falls with about the square of the lightness.
+    $l: math.min($l, 0.5, 0.5 * math.pow(math.div($limit, $y50), 0.5));
+    @return math.min(math.floor(100 * $l + 0.001) * 1%, $bound or 100%);
+  }
+  @if $y50 >= $limit {
+    $l: math.max($l, 0.5 * math.pow(math.div($limit, $y50), math.div(1, 2.4)));
+  } @else {
+    // 50% is not enough: go towards white. The weighted mean of the channels gives a
+    // safe estimate of how far.
+    $mean: math.div(
+      0.2126 * color.channel($mid, "red", $space: rgb) + 0.7152 * color.channel($mid, "green", $space: rgb) + 0.0722 *
+        color.channel($mid, "blue", $space: rgb),
+      255
+    );
+    $goal: 1.055 * math.pow($limit, math.div(1, 2.4)) - 0.055;
+    $l: math.max($l, 0.5 + math.div(0.5 * ($goal - $mean), 1 - $mean));
+  }
+  @return math.max(math.ceil(100 * $l - 0.001) * 1%, $bound or 0%);
+}
+
+// Lightens $c in small steps until it has $min contrast against $background.
+@function lighten-until-readable($c, $background, $min: $text-ratio) {
+  @for $i from 1 through 50 {
+    @if contrast($c, $background) >= $min {
+      @return $c;
+    }
+    $c: color.adjust($c, $lightness: 2%, $space: hsl);
+  }
+  @return $c;
+}

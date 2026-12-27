@@ -1,0 +1,231 @@
+// What a look may say. One map, ten topics. An unknown topic or key stops the
+// build, so a typo never ships and the list below is the whole API.
+//
+// null means: the look has no opinion, and Buefy's own value stays. The kit then
+// emits nothing for that key, so a look that says nothing changes nothing.
+//
+// A look file is data. A key never takes a selector.
+
+@use "sass:list";
+@use "sass:map";
+@use "sass:meta";
+
+// The keys of one mode. A surface is a color, or a reference to a color of Bulma
+// (`var(--bulma-background)`), which then keeps following the app's own Bulma settings.
+$_mode: (
+  page: null,          // behind everything
+  surface: null,       // box, card
+  overlay: null,       // dropdown, dialog; without a value: the same as `surface`
+  sunken: null,        // tracks, strips
+  text-strong: null,
+  text: null,
+  text-weak: null,     // menu labels, days outside the month
+  divider: null,       // line between rows
+  border: null,        // edge of a control
+  info: null,
+  success: null,
+  warning: null,
+  danger: null,
+  wash: null           // an image over the page color
+);
+
+$_accent: (
+  light: null,         // a color
+  dark: null,          // a color; null derives it from `light`
+  // The accent as text (links) is worked out by contrast. These limit the result:
+  // in light mode the text is never lighter than text-light, in dark mode never
+  // darker than text-dark. Lightness only, for example 35%.
+  text-light: null,
+  text-dark: null,
+  // Lightness of dark text on an accent fill where it reads well; black elsewhere.
+  ink: 0%
+);
+
+$defaults: (
+  palette: (
+    neutral: null,     // a color; its hue and saturation go to every gray and to text
+    grays: bulma,      // the named grays (--bulma-grey-light ...): Bulma's blue-grays, or `neutral`
+    outlined: fill,    // text of outlined buttons: the fill color, or the shade made for `text`
+    light: $_mode,
+    dark: $_mode
+  ),
+  // `none` as the whole value: the app's own primary and link stay.
+  accent: none,
+  type: (
+    family: null,
+    code: null,
+    size: null,        // font size of <html>: scales every rem, also the app's own
+    line-height: null,
+    numeric: null,     // font-variant-numeric
+    heading-weight: null,
+    heading-tracking: null,
+    label-weight: null,
+    button-weight: null,
+    caps-transform: null, // the small caps style: menu label, table head, .heading
+    caps-size: null,
+    caps-weight: null,
+    caps-tracking: null
+  ),
+  density: (
+    control-height: null,
+    control-padding: null,
+    button-padding: null,
+    cell-padding: null,
+    surface-padding: null,
+    item-padding: null,
+    block-gap: null,
+    coarse-control-height: null // control height for touch
+  ),
+  shape: (
+    small: null,
+    control: null,
+    medium: null,      // without a value: the same as `control`
+    surface: null,
+    dropdown: null,
+    dialog: null,
+    item: null,
+    tag: null
+  ),
+  borders: (
+    surface: null,     // a whole border value
+    control-width: null,
+    button-width: null
+  ),
+  // Shadows. 1: box, card. 2: dropdown, datepicker, tooltip. 3: toast, snackbar.
+  // 4: dialog, sidebar. scrim: the color behind a dialog.
+  depth: (
+    light: (1: null, 2: null, 3: null, 4: null, scrim: null),
+    dark: (1: null, 2: null, 3: null, 4: null, scrim: null)
+  ),
+  // Translucent surfaces, see kit/_material.scss.
+  material: (
+    surfaces: (),
+    blur: null,
+    saturate: null,
+    light: (tint: null, border: null),
+    dark: (tint: null, border: null)
+  ),
+  // focus-color per mode: a color, `accent` or `text`.
+  states: (
+    focus-width: null,
+    focus-gap: null,
+    focus-color: (light: null, dark: null),
+    pressed-scale: null
+  ),
+  motion: (fast: null, normal: null, slow: null, standard: null, enter: null, leave: null)
+);
+
+// Keys that take one of a few names.
+$kinds: (
+  "palette.grays": (bulma, neutral),
+  "palette.outlined": (fill, text)
+);
+
+// Surfaces that can be translucent. navbar-opt-in: only with the class is-glass.
+$material-surfaces: (dropdown, dialog, toast, snackbar, navbar-opt-in);
+
+// The public tokens. Each is a CSS variable --buefy-<name> that an app can set. A
+// token exists where Bulma has no single variable for the idea.
+$tokens: (
+  "elevation-1": "Resting surfaces: box, card",
+  "elevation-2": "Raised surfaces: navbar, dropdown, datepicker, tooltip",
+  "elevation-3": "Transient notices: toast, snackbar, notification",
+  "elevation-4": "Overlays: modal, dialog, sidebar",
+  "motion-duration-fast": "Hover and press feedback",
+  "motion-duration-normal": "Most state changes",
+  "motion-duration-slow": "Entrances of large surfaces",
+  "motion-ease-standard": "Default curve",
+  "motion-ease-decelerate": "Elements entering",
+  "motion-ease-accelerate": "Elements leaving",
+  "focus-ring-width": "Focus ring thickness",
+  "focus-ring-offset": "Gap between element and focus ring",
+  "focus-ring-color": "Focus ring colour",
+  "material-blur": "Backdrop blur radius for frosted surfaces",
+  "material-saturate": "Backdrop saturation multiplier",
+  "material-tint": "Surface tint laid over the blurred backdrop",
+  "material-border": "Hairline edge colour for material surfaces",
+  "surface-page": "Page background (the layer everything sits on)",
+  "surface-raised": "Cards and boxes: the layer above the page",
+  "surface-overlay": "Dropdowns and dialogs. Follows surface-raised unless it is set",
+  "surface-sunken": "Tracks and strips: the layer below a card",
+  "page-image": "Image over the page color; none switches it off",
+  "divider": "Line between rows",
+  "border-surface": "Edge of a surface, a whole border value",
+  "scrim": "Color behind a dialog",
+  "accent-h": "Accent hue, 0 to 360, without a unit",
+  "accent-s": "Accent saturation, 0 to 100, without a unit",
+  "accent-l": "Accent lightness, 0 to 100, without a unit",
+  "accent-on-l": "Lightness of text on an accent fill. Worked out from the accent",
+  "accent-text-l": "Lightness of the accent as text. Worked out from the accent",
+  "radius-item": "Corners of dropdown and menu items",
+  "radius-tag": "Corners of tags",
+  "radius-dropdown": "Corners of dropdowns",
+  "radius-dialog": "Corners of dialogs",
+  "heading-weight": "Font weight of titles",
+  "heading-tracking": "Letter spacing of titles",
+  "label-weight": "Font weight of field labels",
+  "caps-transform": "Small caps style: text-transform",
+  "caps-size": "Small caps style: font size",
+  "caps-weight": "Small caps style: font weight",
+  "caps-tracking": "Small caps style: letter spacing",
+  "numeric": "font-variant-numeric of the page",
+  "item-padding": "Padding of dropdown items",
+  "pressed-scale": "Scale of a pressed button"
+);
+
+// Keys that become a token with a rule reading it. A value in one mode only would
+// leave that rule with an undefined variable in the other.
+$_paired: (
+  palette: (page, surface, overlay, sunken, divider, wash),
+  depth: (1, 2, 3, 4, scrim),
+  material: (tint, border)
+);
+
+@function _merge($base, $over, $path) {
+  @each $key, $value in $over {
+    @if not map.has-key($base, $key) {
+      @error 'Unknown key "#{$path}#{$key}" in a look. Known here: #{map.keys($base)}';
+    }
+    $b: map.get($base, $key);
+    @if "#{$path}#{$key}" == "accent" and meta.type-of($b) != map {
+      $b: $_accent;
+    }
+    @if meta.type-of($b) == map and meta.type-of($value) == map {
+      $value: _merge($b, $value, "#{$path}#{$key}.");
+    } @else if meta.type-of($b) == map and list.length($b) > 0 and "#{$path}#{$key}" != "accent" {
+      @error '"#{$path}#{$key}" must be a map, not #{meta.inspect($value)}';
+    }
+    $allowed: map.get($kinds, "#{$path}#{$key}");
+    @if $allowed and not list.index($allowed, $value) {
+      @error '"#{$path}#{$key}" must be one of #{$allowed}, not #{meta.inspect($value)}';
+    }
+    $base: map.merge($base, ($key: $value));
+  }
+  @return $base;
+}
+
+@function _check($look) {
+  @each $topic, $keys in $_paired {
+    @each $key in $keys {
+      $light: map.get($look, $topic, light, $key);
+      $dark: map.get($look, $topic, dark, $key);
+      @if ($light == null) != ($dark == null) {
+        @error '"#{$topic}.light.#{$key}" and "#{$topic}.dark.#{$key}" need a value both, or neither';
+      }
+    }
+  }
+  @each $surface in map.get($look, material, surfaces) {
+    @if not list.index($material-surfaces, $surface) {
+      @error '"material.surfaces" knows #{$material-surfaces}, not #{meta.inspect($surface)}';
+    }
+  }
+  @if map.get($look, palette, grays) == neutral and not map.get($look, palette, neutral) {
+    @error '"palette.grays: neutral" needs a color in "palette.neutral"';
+  }
+  @return $look;
+}
+
+// A complete look: $look over $base (the defaults, or another look to start from).
+@function resolve($look, $base: $defaults) {
+  @return _check(_merge($base, $look, ""));
+}

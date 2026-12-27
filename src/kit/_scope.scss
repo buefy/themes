@@ -1,0 +1,139 @@
+// Where a look applies.
+//
+// The rule of this file: a look adds no specificity. Every selector weighs exactly as
+// much as the Bulma or Buefy rule it stands next to (:root, .button,
+// [data-theme=dark]). The scope <html data-buefy-theme="NAME"> is always inside
+// :where(). So:
+//   - a look wins over Buefy because it is loaded after Buefy;
+//   - an app wins over a look with ordinary selectors, loaded after the look;
+//   - the standalone and the scoped output cascade the same way.
+// Tokens (--buefy-*) have no specificity at all ($weight: false), so an app rule
+// sets them wherever it is loaded.
+//
+// Bulma switches light and dark in four ways, which also apply to a part of the page:
+//   1. :root                                          light, the default
+//   2. @media (prefers-color-scheme: dark) { :root }
+//   3. [data-theme=light], .theme-light               sets every variable again
+//   4. [data-theme=dark], .theme-dark                 sets only what dark changes
+
+@use "sass:list";
+
+// $names in this file: null (standalone, the whole document), one name, or a list.
+@function _html($names) {
+  @if not $names {
+    @return ":root";
+  }
+  $alternatives: ();
+  @each $name in $names {
+    $alternatives: list.append($alternatives, '[data-buefy-theme="#{$name}"]', comma);
+  }
+  @return ":root:is(#{$alternatives})";
+}
+
+// The <html> element of the scope. Weighs like :root.
+@function _root($names, $condition: "") {
+  @if $names {
+    @return "[data-buefy-theme]:where(#{_html($names)}#{$condition})";
+  }
+  @if $condition == "" {
+    @return ":root";
+  }
+  @return ":root:where(#{$condition})";
+}
+
+// An element with $simple: <html> itself or anything in it. Weighs like $simple.
+@function _any($names, $simple, $condition: "") {
+  @if $names {
+    @return "#{$simple}:where(#{_html($names)}#{$condition}, #{_html($names)} *#{$condition})";
+  }
+  @if $condition == "" {
+    @return $simple;
+  }
+  @return "#{$simple}:where(#{$condition})";
+}
+
+@mixin _emit($selectors, $weight) {
+  @if $weight {
+    #{$selectors} {
+      @content;
+    }
+  } @else {
+    :where(#{$selectors}) {
+      @content;
+    }
+  }
+}
+
+@function _dark-attributes($dark-themes) {
+  $all: ("[data-theme=dark]",);
+  @each $name in $dark-themes {
+    $all: list.append($all, '[data-theme="#{$name}"]', comma);
+  }
+  @return $all;
+}
+
+// <html> only: what no mode sets again.
+@mixin root($names, $weight: true) {
+  @include _emit(_root($names), $weight) {
+    @content;
+  }
+}
+
+// Light, and everything that Bulma sets again on a light part of the page.
+@mixin light($names, $weight: true) {
+  @include _emit((_root($names), _any($names, "[data-theme=light]"), _any($names, ".theme-light")), $weight) {
+    @content;
+  }
+}
+
+// Dark by system setting: only while nothing was chosen.
+@mixin dark-auto($names, $weight: true) {
+  @media (prefers-color-scheme: dark) {
+    @include _emit(_root($names, ":not([data-theme], .theme-light)"), $weight) {
+      @content;
+    }
+  }
+}
+
+// A theme of the app's own (data-theme="ocean"). Bulma does not know the name and
+// leaves such an element in the mode of its surroundings. A look has no way to know
+// what the app means either, so it is light, whatever the system says. The app
+// names its dark themes ($dark-themes), or adds the class theme-dark.
+@mixin own-theme($names, $weight: true, $dark-themes: ()) {
+  $known: list.join(_dark-attributes($dark-themes), ("[data-theme=light]", ".theme-light", ".theme-dark"), comma);
+  @include _emit(_any($names, "[data-theme]", ":not(#{$known})"), $weight) {
+    @content;
+  }
+}
+
+// Dark by choice, on <html> or on a part of the page.
+@mixin dark($names, $weight: true) {
+  @include _emit((_any($names, "[data-theme=dark]"), _any($names, ".theme-dark")), $weight) {
+    @content;
+  }
+}
+
+// The app's own dark themes. Unlike the two above, Bulma sets nothing here.
+@mixin own-dark($names, $weight: true, $dark-themes: ()) {
+  $selectors: ();
+  @each $name in $dark-themes {
+    $selectors: list.append($selectors, _any($names, '[data-theme="#{$name}"]'), comma);
+  }
+  @if list.length($selectors) > 0 {
+    @include _emit($selectors, $weight) {
+      @content;
+    }
+  }
+}
+
+// Rules for components. `.box { }` inside becomes `.box` or `:where(<scope>) .box`.
+// For <html> itself use root(): here it would look for an <html> inside <html>.
+@mixin within($names) {
+  @if $names {
+    :where(#{_html($names)}) {
+      @content;
+    }
+  } @else {
+    @content;
+  }
+}
