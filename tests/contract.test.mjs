@@ -29,6 +29,8 @@ const ADDITIONS = new Set([
 const ANY = ['*']
 const SELECTOR_ONLY = {
   '.modal-card': ANY,
+  // Buefy makes it fill the screen; the corners come from the theme.
+  '.modal.is-full-screen > .animation-content > .modal-card': ['border-radius'],
   '.dropdown-content': ANY,
   // Notices set `background:` (shorthand); we set background-color + backdrop-filter.
   '.notices .toast': ANY,
@@ -82,9 +84,8 @@ function indexBuefy() {
       props.forEach((p) => bySelector.get(key).add(p))
     }
   })
-  // Without :hover and the like, for rules that only need the element to exist.
-  const selectors = new Set([...bySelector.keys()].flatMap((s) => [s, s.replace(/:(checked|hover|focus|before)\b/g, '')]))
-  return { css, bySelector, allProps, selectors, read: readVars(css) }
+  const classes = new Set([...bySelector.keys()].flatMap((s) => s.match(/\.[a-z][\w-]*/gi) ?? []))
+  return { css, bySelector, allProps, classes, read: readVars(css) }
 }
 
 // Names of all variables that a stylesheet reads.
@@ -127,8 +128,8 @@ for (const [theme, css] of Object.entries(SHEETS)) {
         const known = upstream.bySelector.get(rel) ?? upstream.bySelector.get(base)
         checked++
         if (rule.parent.params?.includes('forced-colors')) {
-          // System colors have no counterpart in Buefy. The elements must exist.
-          if (!upstream.selectors.has(base.replace(/:is\([^)]*\)/, ''))) problems.push(`${base}: selector no longer exists in Buefy`)
+          // System colors and states have no counterpart in Buefy. The classes must exist.
+          for (const [name] of base.matchAll(/\.[\w-]+/g)) if (!upstream.classes.has(name)) problems.push(`${base}: ${name} no longer exists in Buefy`)
           continue
         }
         const only = SELECTOR_ONLY[base] ?? []

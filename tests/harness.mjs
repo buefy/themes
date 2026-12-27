@@ -25,7 +25,8 @@ export const launchOptions = process.env.BROWSER_PATH ? { executablePath: proces
 // protocol; tests that need it are skipped in other browsers.
 export const canEmulateReducedTransparency = BROWSER === 'chromium'
 
-export const buefyCss = readFileSync(path.join(root, 'node_modules/buefy/dist/css/buefy.css'), 'utf8')
+// BUEFY_DIR=/path/to/buefy takes the CSS of another version, as in tests/contract.test.mjs.
+export const buefyCss = readFileSync(path.join(process.env.BUEFY_DIR ?? path.join(root, 'node_modules/buefy'), 'dist/css/buefy.css'), 'utf8')
 export const themeCss = (name) => readFileSync(path.join(root, 'dist', `${name}.css`), 'utf8')
 
 // [selector of the element to read, pseudo-element or '', expected elevation level]

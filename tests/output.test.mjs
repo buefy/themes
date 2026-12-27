@@ -73,7 +73,9 @@ for (const name of OUTPUTS) {
   test(`${name}: no selector is heavier than Bulma's own, and nothing is !important`, () => {
     const problems = []
     postcss.parse(read(`dist/${name}.css`)).walkDecls((d) => {
-      if (d.important) problems.push(`${d.prop}: !important`)
+      // In contrast modes nothing may put an unreadable color back, see src/kit/_forced.scss.
+      const forced = d.parent.parent.params?.includes('forced-colors')
+      if (d.important && !forced) problems.push(`${d.prop}: !important`)
       for (const selector of splitSelectors(d.parent.selector)) {
         const weight = specificity(selector)
         if (/^--_?buefy-/.test(d.prop) && weight.some(Boolean)) problems.push(`${selector}: a token must have no weight`)

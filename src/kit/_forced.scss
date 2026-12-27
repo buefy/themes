@@ -1,79 +1,119 @@
 // Forced colors (Windows contrast themes), once for every look.
 //
-// The browser replaces the colors and removes shadows and background images, so a state
-// that Buefy shows with a fill only disappears: a filled button looks like text, a
-// checked box like an empty one. A color written as a system color stays. But Chromium
-// also paints a plate in the page color behind text, and HighlightText on that plate can
-// be unreadable. So an element filled with Highlight opts out with
-// forced-color-adjust: none, and every color on it is a system color.
+// The browser replaces the colors and removes shadows and background images, so what is
+// chosen, checked or active disappears where only a fill shows it, and surfaces lose their
+// edge. Buefy has rules for this from 3.10 on. Until the peer range starts there, this file
+// has the most important of them, with Buefy's selectors and values: together with a Buefy
+// that has them, they change nothing (tests/forced.test.mjs). Delete it then.
 //
-// None of this depends on a look. It belongs in Buefy; delete it here when it is there.
+// !important, because the browser no longer replaces the colors inside an element with
+// forced-color-adjust: none, and those of a theme or an app could be unreadable there.
 
-$_colors: ".is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger, .is-dark, .is-black";
+$_chosen: (
+  ".b-table .table tr.is-selected",
+  ".b-table .table tr.is-selected td",
+  ".b-table .table tr.is-selected th",
+  ".dropdown-item.is-active",
+  ".dropdown .dropdown-menu .has-link a.is-active",
+  ".menu-list :is(a, button, .menu-item).is-active",
+  ".navbar a.navbar-item.is-active",
+  ".navbar .navbar-link.is-active",
+  ".pagination .pagination-link.is-current",
+  ".b-tabs .tabs li.is-active a",
+  ".b-checkbox.checkbox input[type=checkbox]:checked + .check",
+  ".b-checkbox.checkbox input[type=checkbox]:indeterminate + .check",
+  ".switch input[type=checkbox]:checked + .check"
+);
+$_texts: "a, strong, small, .icon, .help, .label, .title, .subtitle, .checkbox, .radio, .switch";
+$_surfaces: ".box, .button, .card, .dropdown-content, .input, .message, .notification, .progress, .rate, .select select, .tag, .taginput-container, .textarea, .tooltip-content, code, pre";
 
 @mixin rules() {
   @media (forced-colors: active) {
-    // Every surface and control keeps an edge.
     .box,
     .card,
-    .dropdown-content,
     .modal-card,
-    .notification,
+    .dropdown-content,
     .message,
+    .notification,
     .notices .toast,
     .notices .snackbar,
     .tag {
       border: 1px solid CanvasText;
     }
     .button {
-      border: 1px solid ButtonText;
+      border-color: ButtonText;
     }
-
-    // Filled and chosen states.
-    .button:is(#{$_colors}):where(:not(.is-outlined, .is-inverted, .is-light, [disabled])),
-    a.dropdown-item.is-active,
-    button.dropdown-item.is-active,
-    .menu-list a.is-active,
-    .menu-list button.is-active,
-    .table tr.is-selected,
-    .pagination-link.is-current,
-    .tabs.is-toggle li.is-active a {
-      forced-color-adjust: none;
-      background-color: Highlight;
-      color: HighlightText;
-      border-color: Highlight;
-      box-shadow: none;
-      background-image: none;
+    .button:not(.is-outlined) {
+      --bulma-button-border-width: 1px;
     }
-    .table tr.is-selected td,
-    .table tr.is-selected th {
-      forced-color-adjust: none;
-      background-color: Highlight;
-      color: HighlightText;
-      border-color: Highlight;
-    }
-    .tabs li.is-active a {
-      border-bottom-color: Highlight;
+    .button[disabled] {
+      border-color: GrayText;
     }
 
     .b-checkbox.checkbox input[type="checkbox"] + .check,
-    .b-radio.radio input[type="radio"] + .check,
-    .switch input[type="checkbox"] + .check {
-      border: 1px solid ButtonText;
+    .b-radio.radio input[type="radio"] + .check {
+      border-color: ButtonText;
+      background-color: Canvas;
     }
-    .b-checkbox.checkbox input[type="checkbox"]:checked + .check,
-    .b-radio.radio input[type="radio"]:checked + .check,
-    .switch input[type="checkbox"]:checked + .check {
-      forced-color-adjust: none;
-      background-color: Highlight;
-      border-color: Highlight;
+    .switch input[type="checkbox"] + .check {
+      border: 1px solid ButtonText !important;
+      background-color: Canvas !important;
     }
     .switch input[type="checkbox"] + .check:before {
-      background-color: ButtonText;
+      background-color: ButtonText !important;
     }
-    .switch input[type="checkbox"]:checked + .check:before,
-    .b-radio.radio input[type="radio"]:checked + .check:before {
-      background-color: HighlightText;
+    .switch input[type="checkbox"]:checked + .check:before {
+      background-color: SelectedItemText !important;
+    }
+    .b-radio.radio input[type="radio"]:checked + .check {
+      border-color: SelectedItem;
+    }
+    .b-radio.radio input[type="radio"] + .check:before {
+      background-color: SelectedItem;
+    }
+    .b-radio.radio input[type="radio"]:disabled + .check,
+    .b-checkbox.checkbox input[type="checkbox"]:disabled + .check {
+      border-color: GrayText;
+    }
+
+    #{$_chosen} {
+      forced-color-adjust: none !important;
+      border-color: SelectedItem !important;
+      background-color: SelectedItem !important;
+      color: SelectedItemText !important;
+      outline-color: CanvasText;
+    }
+    .b-checkbox.checkbox input[type="checkbox"]:is(:checked, :indeterminate) + .check svg {
+      color: inherit;
+    }
+    // Buefy draws the focus of a tab inside of it.
+    .b-tabs .tabs li.is-active a {
+      outline-color: SelectedItemText;
+    }
+    // What is inside a row follows, except for what has a background of its own.
+    .b-table .table tr.is-selected {
+      :where(#{$_texts}) {
+        color: inherit;
+      }
+      :where(#{$_surfaces}) {
+        forced-color-adjust: auto;
+        background-color: Canvas;
+        color: CanvasText;
+      }
+      [class*="has-text-"]:not(#{$_surfaces}) {
+        color: inherit !important;
+      }
+      [class*="has-background-"]:not(#{$_surfaces}) {
+        background-color: transparent !important;
+      }
+      [class*="has-text-"]:is(#{$_surfaces}):not(.is-loading) {
+        color: CanvasText !important;
+      }
+      .check:not(:is(.dropdown-content, .modal, .box, .card) *),
+      .button:not(:is(.dropdown-content, .modal, .box, .card) *) {
+        border-color: SelectedItemText !important;
+        outline-color: SelectedItemText !important;
+      }
     }
   }
 }
