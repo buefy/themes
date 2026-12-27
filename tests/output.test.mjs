@@ -118,6 +118,6 @@ test('README: documents every public token, and only tokens that exist', () => {
 test('README: every screenshot it links exists', () => {
   const readme = read('README.md')
   const images = [...readme.matchAll(/raw\.githubusercontent\.com\/buefy\/themes\/main\/(docs\/images\/[\w-]+\.png)/g)].map((m) => m[1])
-  assert.equal(images.length, 6)
+  assert.equal(images.length, 7)
   for (const image of images) assert.ok(statSync(path.join(root, image)).size > 10_000, image)
 })

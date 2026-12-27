@@ -73,6 +73,8 @@ npm test             # everything except the consumer tests
 npm run test:consumers
 BROWSER=firefox npm run test:cascade   # the same browser tests in Firefox (npx playwright-core install firefox)
 npm run playground   # then open playground/dist/index.html (THEME=fluent|glass|all)
+npm run screens      # every theme on every screen, as PNG files in playground/dist/screens
+npm run test:difference    # how much the themes differ, without the list of known pairs
 npm run docs:screenshots   # regenerate docs/images for the README
 ```
 
@@ -83,7 +85,7 @@ npm run docs:screenshots   # regenerate docs/images for the README
 | `src/core/` | token schema, scoping, mapping, fixes, motion, focus, material |
 | `src/themes/<name>/` | token values for one theme and its `output()` mixin |
 | `src/entries/` | one file per public subpath |
-| `scripts/` | build, size check, exports check, gallery, playground, screenshots |
+| `scripts/` | build, size check, exports check, component gallery, app screens, playground, screenshots |
 | `tests/` | unit, contract, real-browser, accessibility, visual and consumer tests |
 
 # Releasing

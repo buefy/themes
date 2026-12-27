@@ -99,7 +99,7 @@ CSS sizes (unminified / gzipped): `elevated` 5.5 KB / 1.0 KB, `fluent` 54.8 KB /
 
 ## Screenshots
 
-Buefy overlays (a dropdown, a modal card, toasts and a snackbar) and a frosted-surface demo over a colourful backdrop, in light and dark. Regenerate them with `npm run docs:screenshots`.
+An app screen with an open dropdown, a table and toasts, rendered by Buefy itself, in light and dark. Regenerate them with `npm run docs:screenshots`. [All themes and plain Buefy side by side](https://raw.githubusercontent.com/buefy/themes/main/docs/images/side-by-side.png) also shows the form and the dialog.
 
 | | Light | Dark |
 |---|---|---|
@@ -158,6 +158,7 @@ What the test suite checks, in light and dark:
 
 - **Contrast:** WCAG AA (4.5:1) for text on frosted surfaces over worst-case pure black and pure white backdrops, and for button text, body text and the focus ring (3:1).
 - **axe-core audit** of a component gallery (WCAG 2.0, 2.1 and 2.2, levels A and AA). A theme must add no violation that plain Buefy does not already have. Plain Buefy itself has two contrast issues in the gallery (the default turquoise outlined button on white, and the `is-light` tag in dark mode); the themes neither add nor fix them, except that `fluent` replaces the turquoise.
+- **App screens:** the same contrast check, plus target size, on three whole screens rendered by Buefy.
 - **Visual regression:** screenshots of the gallery for every theme in light and dark, at desktop and mobile width, and right-to-left. Text is rendered transparent so results do not depend on installed fonts.
 - **Reduced motion, reduced transparency and forced colors** are emulated and verified.
 
@@ -198,9 +199,15 @@ npm run build    # compile src/entries/* to dist/
 npm test         # build, exports check, size budget, publint, unit + contract + real-browser + visual tests
 npm run test:consumers  # pack the tarball, install it into a fresh project, use it from Vite/Sass/TS/Node (needs network)
 npm run playground  # after a build: open playground/dist/index.html (THEME=fluent|glass|all)
+npm run screens  # after a build: every theme and plain Buefy, every screen, as PNG files in playground/dist/screens
+npm run test:difference  # after a build: how much the themes differ from each other, in numbers
 ```
 
-Browser tests use Playwright; install the browser once with `npx playwright-core install chromium-headless-shell`.
+The playground has three app screens (`index.html`), one page with every component (`components.html`) and, with `THEME=all`, all themes side by side (`sheet.html`).
+
+The themes must be easy to tell apart. `tests/difference.test.mjs` compares the computed styles of the main components between every pair of themes, and between each theme and plain Buefy. What it compares, the limits and the pairs that are still too alike are in `tests/difference.config.mjs`.
+
+Browser tests use Playwright; install the browser once with `npx playwright-core install chromium-headless-shell`, or use one you already have with `BROWSER_PATH=/usr/bin/chromium`.
 
 Visual baselines live in `tests/visual/baseline/`. After an intentional visual change, review the result with `npm run playground` and regenerate them with `UPDATE_VISUAL=1 npm run test:visual`. A failed comparison writes the actual image and a diff to `tests/visual/__diff__/` (git-ignored).
 
