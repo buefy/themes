@@ -12,6 +12,8 @@ here.
 
 - **Sass configuration of the `fluent` accent:** `@use "pkg:@buefy/themes/fluent" with ($accent: …, $accent-dark: …)`, `$accent: none` to keep your own Bulma palette, and `$fluent-accent` / `$fluent-accent-dark` on the root entry. A single `$accent` derives a dark-mode accent that is readable on the dark page, and filled-button text is chosen for contrast. Default output is unchanged.
 - README: token reference, how to override a token (`html:root:root:root:root:root`), screenshots.
+- Playground: three whole app screens rendered by Buefy, and all themes side by side. `npm run screens` writes them as images.
+- A test that measures how much the themes differ from each other and from plain Buefy (`npm run test:difference`).
 - Repository files: `.editorconfig`, issue and pull request templates, `CONTRIBUTING.md`, funding, CodeQL.
 
 ### Fixed
