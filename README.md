@@ -62,7 +62,7 @@ Tests verify that the root entry renders **exactly** like the matching standalon
 
 ### Sass
 
-Needs Sass 1.71 or newer.
+Needs Sass 1.72 or newer.
 
 ```scss
 @use "pkg:@buefy/themes/fluent";

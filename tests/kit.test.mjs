@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import postcss from 'postcss'
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import * as sass from 'sass'
@@ -178,16 +178,24 @@ test("the shades of an accent are those Bulma's Sass builds", () => {
 })
 
 test('the oldest supported Sass builds every entry, without warnings', () => {
-  const loadPaths = [root, path.join(root, 'node_modules')]
-  const entries = ['elevated', 'fluent', 'glass', 'all', 'fluent" with ($accent: #7957d5, $accent-dark: #b39cf0', 'fluent" with ($accent: #ffb900']
-  for (const entry of entries) {
-    const source = `@use "src/entries/${entry.includes('(') ? `${entry})` : `${entry}"`};`
-    const warnings = []
-    const [old, current] = [sassOldest, sass].map((s) => s.compileString(source, { loadPaths, logger: { warn: (message) => warnings.push(message) } }).css)
-    assert.deepEqual(warnings, [])
-    // Rounding differs a little between versions; the declarations must not.
-    const shape = (css) => css.replace(/[\d.]+/g, '0')
-    assert.equal(shape(old), shape(current), entry)
+  // Imported by name, as an app does: Sass before 1.72 does not find the entries that way.
+  const app = mkdtempSync(path.join(tmpdir(), 'buefy-themes-sass-'))
+  try {
+    mkdirSync(path.join(app, 'node_modules/@buefy'), { recursive: true })
+    symlinkSync(root, path.join(app, 'node_modules/@buefy/themes'))
+    symlinkSync(path.join(root, 'node_modules/bulma'), path.join(app, 'node_modules/bulma'))
+    for (const entry of ['/elevated"', '/fluent"', '/glass"', '"', '/fluent" with ($accent: #7957d5, $accent-dark: #b39cf0)', '/fluent" with ($accent: #ffb900)']) {
+      const warnings = []
+      const [old, current] = [sassOldest, sass].map(
+        (s) => s.compileString(`@use "pkg:@buefy/themes${entry};`, { importers: [new s.NodePackageImporter(app)], logger: { warn: (message) => warnings.push(message) } }).css
+      )
+      assert.deepEqual(warnings, [])
+      // Rounding differs a little between versions; the declarations must not.
+      const shape = (css) => css.replace(/[\d.]+/g, '0')
+      assert.equal(shape(old), shape(current), entry)
+    }
+  } finally {
+    rmSync(app, { recursive: true })
   }
 })
 
