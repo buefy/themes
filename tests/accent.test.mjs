@@ -63,6 +63,49 @@ for (const mode of ['light', 'dark']) {
   }
 }
 
+// Text on a fill changes from white to dark at one luminance. Just beside it, a formula
+// that is not a clean step gives gray text: #d27 had 1.09:1. All colors like #abc and a
+// fine grid, as far as they are close to that point or to the one where $ink takes over.
+for (const mode of ['light', 'dark']) {
+  for (const old of [false, true]) {
+    test(`text on a fill is never in between white and dark (${mode}${old ? ', browser without pow()' : ''})`, async () => {
+      const tree = postcss.parse(fixture('$ink: 6%'))
+      if (old) tree.walkAtRules('supports', (rule) => rule.remove())
+      const { page, close } = await openAccent(tree.toString(), mode)
+      try {
+        const rows = await page.evaluate(() => {
+          const root = document.documentElement
+          const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+          const rgb = (h, s, l) => [0, 8, 4].map((n) => l / 100 - (s / 100) * Math.min(l / 100, 1 - l / 100) * Math.max(-1, Math.min(((n + h / 30) % 12) - 3, 9 - ((n + h / 30) % 12), 1)))
+          const y = (hsl) => rgb(...hsl).reduce((sum, v, i) => sum + linear(v) * [0.2126, 0.7152, 0.0722][i], 0)
+          const near = (hsl, width) => [0.179, 0.2372].some((limit) => Math.abs(y(hsl) - limit) < width)
+          const accents = []
+          for (let n = 0; n < 4096; n++) {
+            const [r, g, b] = [n >> 8, (n >> 4) & 15, n & 15].map((v) => v / 15)
+            const [max, min] = [Math.max(r, g, b), Math.min(r, g, b)]
+            const [d, l] = [max - min, (max + min) / 2]
+            const h = !d ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+            accents.push({ name: `#${n.toString(16).padStart(3, '0')}`, hsl: [h * 60, d ? (d / (1 - Math.abs(2 * l - 1))) * 100 : 0, l * 100].map((v) => Math.round(v * 10) / 10), width: 0.02 })
+          }
+          for (let h = 0; h < 360; h += 10) for (const s of [0, 40, 75, 100]) for (let l = 15; l < 85; l += 0.05) accents.push({ name: `${h} ${s} ${l.toFixed(2)}`, hsl: [h, s, +l.toFixed(2)], width: 0.0005 })
+          const button = getComputedStyle(document.getElementById('fill'))
+          return accents.filter((a) => near(a.hsl, a.width)).map(({ name, hsl }) => {
+            hsl.forEach((v, i) => root.style.setProperty(`--buefy-accent-${'hsl'[i]}`, v))
+            return { name, text: button.color, fill: button.backgroundColor }
+          })
+        })
+        for (const known of ['#d27', '#d32', '#b2e']) assert.ok(rows.some((r) => r.name === known), known)
+        assert.ok(rows.length > 500, `${rows.length} accents`)
+        const failures = rows.filter((r) => contrast(r.text, r.fill) < 4.5).map((r) => `${r.name}: ${r.text} on ${r.fill}, ${contrast(r.text, r.fill).toFixed(2)}:1`)
+        console.log(`# ${rows.length} accents, lowest ${Math.min(...rows.map((r) => contrast(r.text, r.fill))).toFixed(2)}:1`)
+        assert.deepEqual(failures, [])
+      } finally {
+        await close()
+      }
+    })
+  }
+}
+
 test('the values from Sass and from the browser are the same for the accent of the look', async () => {
   for (const settings of ['', '$ink: 6%, $text-light: 35%, $text-dark: 70%']) {
     const css = fixture(settings)

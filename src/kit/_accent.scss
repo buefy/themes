@@ -9,7 +9,7 @@
 //   --buefy-accent-text-l  lightness at which the accent is readable as text
 //                          on the surfaces of the current mode
 // So an app can set the accent while it runs and gets readable text without Sass.
-// Browsers without pow() (before 2023) keep the values that Sass worked out for the
+// Browsers without pow() (before 2023) keep the text shade that Sass worked out for the
 // look's own accent. An app can also set the two results itself.
 
 @use "sass:list";
@@ -19,19 +19,22 @@
 
 $support: "(line-height: pow(2, 2))";
 
-// One channel, 0 to 1. $u: the channel's share of the hue, also 0 to 1.
-@function _channel($u, $l: var(--_buefy-l)) {
-  @return "((#{$u} - 0.5) * (1 - max(2 * #{$l} - 1, 1 - 2 * #{$l})) * var(--_buefy-s) + #{$l})";
+// Linear light of a channel value, 0 to 1, as a polynomial: off by less than 0.0002, and
+// it needs only multiplication, which every supported browser has.
+@function _light($c) {
+  @return "#{$c} * (#{$c} * (#{$c} * 0.305306 + 0.682171) + 0.012523)";
 }
 
-// Linear light of one channel. Without WCAG's straight piece for very dark colors, which
-// makes a difference below 0.001.
-@function _linear($u, $l: var(--_buefy-l)) {
-  @return "pow((max(#{_channel($u, $l)}, 0) + 0.055) / 1.055, 2.4)";
+// The same with WCAG's formula, without its straight piece for very dark colors.
+@function _exact($c) {
+  @return "pow((#{$c} + 0.055) / 1.055, 2.4)";
 }
 
-@function _luminance($channel...) {
-  @return "0.2126 * #{_linear(var(--_buefy-r), $channel...)} + 0.7152 * #{_linear(var(--_buefy-g), $channel...)} + 0.0722 * #{_linear(var(--_buefy-b), $channel...)}";
+// 1 where $x is above 0, or else 0. Once is not enough: the slope between them stays wide
+// enough for a few colors (#d27 got gray text), and a larger factor does not fit in every
+// browser's numbers.
+@function _step($x) {
+  @return "clamp(0, clamp(0, (#{$x}) * 10000000, 1) * 10000000, 1)";
 }
 
 // One channel at 50% lightness, as the browser writes it.
@@ -40,7 +43,8 @@ $support: "(line-height: pow(2, 2))";
 }
 
 // The accent as Bulma's "r, g, b" list, for rgba(var(--bulma-primary-rgb), 0.5).
-@mixin _channels {
+// $ink: accent.ink, see kit/_schema.scss.
+@mixin _fill($ink) {
   --_buefy-h: calc(var(--buefy-accent-h) / 60);
   --_buefy-s: calc(var(--buefy-accent-s) / 100);
   --_buefy-l: calc(var(--buefy-accent-l) / 100);
@@ -48,27 +52,29 @@ $support: "(line-height: pow(2, 2))";
   --_buefy-r: clamp(0, max(var(--_buefy-h) - 3, 3 - var(--_buefy-h)) - 1, 1);
   --_buefy-g: clamp(0, 2 - max(var(--_buefy-h) - 2, 2 - var(--_buefy-h)), 1);
   --_buefy-b: clamp(0, 2 - max(var(--_buefy-h) - 4, 4 - var(--_buefy-h)), 1);
+  // Red, green and blue of the accent, 0 to 1.
   $list: ();
   @each $c in (r, g, b) {
-    $list: list.append($list, calc(#{_channel(var(--_buefy-#{$c}))} * 255), comma);
+    --_buefy-c#{$c}: calc((var(--_buefy-#{$c}) - 0.5) * (1 - max(2 * var(--_buefy-l) - 1, 1 - 2 * var(--_buefy-l))) * var(--_buefy-s) + var(--_buefy-l));
+    $list: list.append($list, calc(var(--_buefy-c#{$c}) * 255), comma);
   }
   --_buefy-rgb: #{$list};
+  // Luminance.
+  --_buefy-y: calc(0.2126 * #{_light(var(--_buefy-cr))} + 0.7152 * #{_light(var(--_buefy-cg))} + 0.0722 * #{_light(var(--_buefy-cb))});
+  // White, $ink or black.
+  $white: "#{_step("#{color.$white-below} - var(--_buefy-y)")} * 100%";
+  @if $ink == 0% {
+    --buefy-accent-on-l: calc(#{$white});
+  } @else {
+    --buefy-accent-on-l: calc(#{$white} + #{_step("var(--_buefy-y) - #{color.ink-above($ink)}")} * #{$ink});
+  }
 }
 
 // $limit: color.text-limit() of the worst surface of $mode.
-// $bound: accent.text-light or -dark, $ink: accent.ink, see kit/_schema.scss.
-@mixin _compute($mode, $limit, $bound, $ink) {
-  // Luminance of the accent, and of the same hue at 50% lightness.
-  --_buefy-y: calc(#{_luminance()});
-  --_buefy-y50: calc(max(#{_luminance(0.5)}, 0.0001));
-
-  // The factor makes a step of each clamp(): it is 0% or the full value.
-  $white: "clamp(0%, (#{color.$white-below} - var(--_buefy-y)) * 100000%, 100%)";
-  @if $ink == 0% {
-    --buefy-accent-on-l: #{$white};
-  } @else {
-    --buefy-accent-on-l: calc(#{$white} + clamp(0%, (var(--_buefy-y) - #{color.ink-above($ink)}) * 100000%, #{$ink}));
-  }
+// $bound: accent.text-light or -dark, see kit/_schema.scss.
+@mixin _text($mode, $limit, $bound) {
+  // Luminance of the same hue at 50% lightness.
+  --_buefy-y50: calc(max(0.2126 * #{_exact(_middle(var(--_buefy-r)))} + 0.7152 * #{_exact(_middle(var(--_buefy-g)))} + 0.0722 * #{_exact(_middle(var(--_buefy-b)))}, 0.0001));
 
   $own: "var(--_buefy-l)";
   @if $mode == light {
@@ -93,7 +99,7 @@ $support: "(line-height: pow(2, 2))";
           #{$own},
           min(0.5, 0.5 * pow(#{$limit} / var(--_buefy-y50), #{math.div(1, 2.4)})) +
             max(0, 0.5 * (#{$goal} - var(--_buefy-mean)) / max(1 - var(--_buefy-mean), 0.0001)) *
-            clamp(0, (#{$limit} - var(--_buefy-y50)) * 100000, 1)
+            #{_step("#{$limit} - var(--_buefy-y50)")}
         ) *
         100%
     );
@@ -107,11 +113,10 @@ $support: "(line-height: pow(2, 2))";
   @each $name, $value in $parts {
     --buefy-accent-#{$name}: #{$value};
   }
-  --buefy-accent-on-l: #{color.on-l($accent, $ink)};
   --buefy-accent-text-l: #{color.text-l($accent, $mode, $limit, $bound)};
-  @include _channels;
+  @include _fill($ink);
   @supports #{$support} {
-    @include _compute($mode, $limit, $bound, $ink);
+    @include _text($mode, $limit, $bound);
   }
 }
 
