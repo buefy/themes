@@ -1,0 +1,9 @@
+// The kit: everything that is needed to build a theme from a look.
+//
+//   @use "../kit";
+//   @include kit.theme((shape: (control: 0)));
+//
+// Not part of the package's public API yet.
+@forward "schema" show $defaults, $kinds, $tokens, resolve;
+@forward "theme" show theme, themes, island;
+@forward "entry" show configure;

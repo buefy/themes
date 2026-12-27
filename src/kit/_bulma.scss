@@ -1,0 +1,145 @@
+// What Bulma itself does, in tables: the variables its light and dark modes set, and the
+// colors it builds from them. The kit needs them where Bulma sets nothing: for a mode
+// that a look forces on a part of the page (an inverse bar), for the app's own data-theme
+// names, and to know the color behind a value that the look leaves to Bulma.
+//
+// tests/contract.test.mjs compares both tables with the installed Buefy.
+
+@use "sass:map";
+
+// Variable (without --bulma-) -> value.
+$modes: (
+  light: (
+    "white-on-scheme-l": 35%,
+    "black-on-scheme-l": 4%,
+    "light-on-scheme-l": 36%,
+    "dark-on-scheme-l": 21%,
+    "text-on-scheme-l": 29%,
+    "primary-on-scheme-l": 21%,
+    "link-on-scheme-l": 58%,
+    "info-on-scheme-l": 25%,
+    "success-on-scheme-l": 23%,
+    "warning-on-scheme-l": 23%,
+    "danger-on-scheme-l": 40%,
+    "scheme-brightness": light,
+    "scheme-main-l": 100%,
+    "scheme-main-bis-l": 98%,
+    "scheme-main-ter-l": 96%,
+    "soft-l": 90%,
+    "bold-l": 20%,
+    "soft-invert-l": 20%,
+    "bold-invert-l": 90%,
+    "background-l": 96%,
+    "border-weak-l": 93%,
+    "border-l": 86%,
+    "text-weak-l": 48%,
+    "text-l": 29%,
+    "text-strong-l": 21%,
+    "text-title-l": 14%,
+    "hover-background-l-delta": -5%,
+    "active-background-l-delta": -10%,
+    "hover-border-l-delta": -10%,
+    "active-border-l-delta": -20%,
+    "hover-color-l-delta": -5%,
+    "active-color-l-delta": -10%,
+    "shadow-h": 221deg,
+    "shadow-s": 14%,
+    "shadow-l": 4%
+  ),
+  dark: (
+    "white-on-scheme-l": 100%,
+    "black-on-scheme-l": -51%,
+    "light-on-scheme-l": 96%,
+    "dark-on-scheme-l": 56%,
+    "text-on-scheme-l": 54%,
+    "primary-on-scheme-l": 41%,
+    "link-on-scheme-l": 73%,
+    "info-on-scheme-l": 70%,
+    "success-on-scheme-l": 53%,
+    "warning-on-scheme-l": 53%,
+    "danger-on-scheme-l": 70%,
+    "scheme-brightness": dark,
+    "scheme-main-l": 9%,
+    "scheme-main-bis-l": 11%,
+    "scheme-main-ter-l": 13%,
+    "soft-l": 20%,
+    "bold-l": 90%,
+    "soft-invert-l": 90%,
+    "bold-invert-l": 20%,
+    "background-l": 14%,
+    "border-weak-l": 21%,
+    "border-l": 24%,
+    "text-weak-l": 53%,
+    "text-l": 71%,
+    "text-strong-l": 93%,
+    "text-title-l": 100%,
+    "hover-background-l-delta": 5%,
+    "active-background-l-delta": 10%,
+    "hover-border-l-delta": 10%,
+    "active-border-l-delta": 20%,
+    "hover-color-l-delta": 5%,
+    "active-color-l-delta": 10%,
+    "shadow-h": 0deg,
+    "shadow-s": 0%,
+    "shadow-l": 100%
+  )
+);
+
+// Hue and saturation of Bulma's grays.
+$neutral: hsl(221, 14%, 50%);
+
+// hsl(<hue and saturation of $from>, <lightness>, optional opacity)
+@function _hsl($from, $l, $function: hsl, $alpha: "") {
+  @return #{$function}(#{var(--bulma-#{$from}-h)}, #{var(--bulma-#{$from}-s)}, #{$l}#{$alpha});
+}
+
+// A variable holds the color it was given where it was declared. Bulma declares these on
+// :root and on its own theme selectors only, so any other element that changes the mode
+// has to declare them again.
+@function _derived() {
+  $vars: ();
+  @each $name in ("scheme-main", "scheme-main-bis", "scheme-main-ter", "background", "border-weak", "border", "scheme-invert-ter", "scheme-invert-bis", "scheme-invert") {
+    $vars: map.set($vars, $name, _hsl("scheme", var(--bulma-#{$name}-l)));
+  }
+  @each $name in ("text-weak", "text", "text-strong") {
+    $vars: map.set($vars, $name, _hsl("text", var(--bulma-#{$name}-l)));
+  }
+  @each $state in ("hover", "active") {
+    @each $name in ("background", "border") {
+      $vars: map.set($vars, "#{$name}-#{$state}", _hsl("scheme", calc(var(--bulma-#{$name}-l) + var(--bulma-#{$state}-#{$name}-l-delta))));
+    }
+    $vars: map.set($vars, "link-text-#{$state}", _hsl("link", calc(var(--bulma-link-on-scheme-l) + var(--bulma-#{$state}-color-l-delta))));
+  }
+  @each $name in ("white", "black", "light", "dark", "text", "primary", "link", "info", "success", "warning", "danger") {
+    $vars: map.set($vars, "#{$name}-on-scheme", _hsl($name, var(--bulma-#{$name}-on-scheme-l), hsla, ", 1"));
+  }
+  @return map.merge(
+    $vars,
+    (
+      "link": _hsl("link", var(--bulma-link-l)),
+      "link-text": _hsl("link", var(--bulma-link-on-scheme-l)),
+      "focus-h": var(--bulma-link-h),
+      "focus-s": var(--bulma-link-s),
+      "focus-l": var(--bulma-link-l),
+      "code": _hsl("danger", var(--bulma-danger-on-scheme-l)),
+      "code-background": var(--bulma-background),
+      "pre": var(--bulma-text),
+      "pre-background": var(--bulma-background),
+      "shadow": "0 0.5em 1em -0.125em #{_hsl("shadow", var(--bulma-shadow-l), hsla, ", 0.1")}, 0 0px 0 1px #{_hsl("shadow", var(--bulma-shadow-l), hsla, ", 0.02")}"
+    )
+  );
+}
+
+$derived: _derived();
+
+// What Bulma builds from the three numbers of one color.
+@function palette($name) {
+  $vars: ("#{$name}": _hsl($name, var(--bulma-#{$name}-l), hsla, ", 1"), "#{$name}-base": _hsl($name, var(--bulma-#{$name}-l), hsla, ", 1"));
+  @each $shade in ("invert", "light", "light-invert", "dark", "dark-invert") {
+    $vars: map.set($vars, "#{$name}-#{$shade}", _hsl($name, var(--bulma-#{$name}-#{$shade}-l), hsla, ", 1"));
+  }
+  @each $shade in ("soft", "bold", "soft-invert", "bold-invert") {
+    $vars: map.set($vars, "#{$name}-#{$shade}", _hsl($name, var(--bulma-#{$shade}-l), hsla, ", 1"));
+  }
+  @return map.set($vars, "#{$name}-on-scheme", _hsl($name, var(--bulma-#{$name}-on-scheme-l), hsla, ", 1"));
+}

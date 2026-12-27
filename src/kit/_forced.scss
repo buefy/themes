@@ -1,0 +1,79 @@
+// Forced colors (Windows contrast themes), once for every look.
+//
+// The browser replaces the colors and removes shadows and background images, so a state
+// that Buefy shows with a fill only disappears: a filled button looks like text, a
+// checked box like an empty one. A color written as a system color stays. But Chromium
+// also paints a plate in the page color behind text, and HighlightText on that plate can
+// be unreadable. So an element filled with Highlight opts out with
+// forced-color-adjust: none, and every color on it is a system color.
+//
+// None of this depends on a look. It belongs in Buefy; delete it here when it is there.
+
+$_colors: ".is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger, .is-dark, .is-black";
+
+@mixin rules() {
+  @media (forced-colors: active) {
+    // Every surface and control keeps an edge.
+    .box,
+    .card,
+    .dropdown-content,
+    .modal-card,
+    .notification,
+    .message,
+    .notices .toast,
+    .notices .snackbar,
+    .tag {
+      border: 1px solid CanvasText;
+    }
+    .button {
+      border: 1px solid ButtonText;
+    }
+
+    // Filled and chosen states.
+    .button:is(#{$_colors}):where(:not(.is-outlined, .is-inverted, .is-light, [disabled])),
+    a.dropdown-item.is-active,
+    button.dropdown-item.is-active,
+    .menu-list a.is-active,
+    .menu-list button.is-active,
+    .table tr.is-selected,
+    .pagination-link.is-current,
+    .tabs.is-toggle li.is-active a {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+      border-color: Highlight;
+      box-shadow: none;
+      background-image: none;
+    }
+    .table tr.is-selected td,
+    .table tr.is-selected th {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+      border-color: Highlight;
+    }
+    .tabs li.is-active a {
+      border-bottom-color: Highlight;
+    }
+
+    .b-checkbox.checkbox input[type="checkbox"] + .check,
+    .b-radio.radio input[type="radio"] + .check,
+    .switch input[type="checkbox"] + .check {
+      border: 1px solid ButtonText;
+    }
+    .b-checkbox.checkbox input[type="checkbox"]:checked + .check,
+    .b-radio.radio input[type="radio"]:checked + .check,
+    .switch input[type="checkbox"]:checked + .check {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      border-color: Highlight;
+    }
+    .switch input[type="checkbox"] + .check:before {
+      background-color: ButtonText;
+    }
+    .switch input[type="checkbox"]:checked + .check:before,
+    .b-radio.radio input[type="radio"]:checked + .check:before {
+      background-color: HighlightText;
+    }
+  }
+}

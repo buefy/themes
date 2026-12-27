@@ -95,14 +95,17 @@
   }
 }
 
-// A theme of the app's own (data-theme="ocean"). Bulma does not know the name and
-// leaves such an element in the mode of its surroundings. A look has no way to know
-// what the app means either, so it is light, whatever the system says. The app
-// names its dark themes ($dark-themes), or adds the class theme-dark.
-@mixin own-theme($names, $weight: true, $dark-themes: ()) {
+// A theme of the app's own on <html> (data-theme="ocean"), in a system that is set to
+// dark. Bulma does not know the name and follows the system. But a chosen theme is a
+// choice, so it is light here, and Bulma's dark values have to be undone. The app names
+// its dark themes ($dark-themes), or adds the class theme-dark. On a part of the page an
+// unknown name changes nothing, as in Bulma.
+@mixin undo-dark-auto($names, $dark-themes: ()) {
   $known: list.join(_dark-attributes($dark-themes), ("[data-theme=light]", ".theme-light", ".theme-dark"), comma);
-  @include _emit(_any($names, "[data-theme]", ":not(#{$known})"), $weight) {
-    @content;
+  @media (prefers-color-scheme: dark) {
+    #{_root($names, "[data-theme]:not(#{$known})")} {
+      @content;
+    }
   }
 }
 

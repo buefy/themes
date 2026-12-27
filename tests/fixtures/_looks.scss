@@ -1,0 +1,100 @@
+// Two looks for the tests of the kit. Loud values, so that a mix-up is easy to see.
+
+// Decides nearly everything.
+$dense: (
+  palette: (
+    neutral: hsl(30, 20%, 50%),
+    grays: neutral,
+    outlined: text,
+    light: (
+      page: hsl(30, 30%, 94%),
+      surface: hsl(0, 0%, 100%),
+      overlay: hsl(50, 60%, 97%),
+      sunken: hsl(30, 25%, 90%),
+      text-strong: hsl(30, 20%, 10%),
+      text: hsl(30, 12%, 20%),
+      text-weak: hsl(30, 8%, 34%),
+      divider: hsl(30, 10%, 84%),
+      border: hsl(30, 8%, 50%),
+      info: hsl(212, 80%, 42%),
+      success: hsl(145, 70%, 28%),
+      warning: hsl(44, 100%, 50%),
+      danger: hsl(0, 75%, 44%),
+      wash: linear-gradient(hsl(30 80% 90%), transparent)
+    ),
+    dark: (
+      page: hsl(30, 12%, 8%),
+      surface: hsl(30, 10%, 11%),
+      overlay: hsl(30, 10%, 13%),
+      sunken: hsl(30, 10%, 15%),
+      text-strong: hsl(30, 10%, 96%),
+      text: hsl(30, 8%, 84%),
+      text-weak: hsl(30, 6%, 68%),
+      divider: hsl(30, 8%, 22%),
+      border: hsl(30, 6%, 50%),
+      info: hsl(212, 85%, 68%),
+      success: hsl(145, 55%, 58%),
+      warning: hsl(44, 100%, 50%),
+      danger: hsl(0, 80%, 70%),
+      wash: linear-gradient(hsl(30 40% 14%), transparent)
+    )
+  ),
+  accent: (light: hsl(280, 60%, 30%), dark: hsl(280, 60%, 80%)),
+  type: (
+    family: (Georgia, serif),
+    code: (Courier, monospace),
+    size: 0.875em,
+    line-height: 1.4,
+    numeric: tabular-nums,
+    heading-weight: 700,
+    heading-tracking: -0.01em,
+    label-weight: 500,
+    button-weight: 700,
+    caps-transform: lowercase,
+    caps-size: 0.8em,
+    caps-weight: 800,
+    caps-tracking: 0.04em
+  ),
+  density: (
+    control-height: 2.25em,
+    control-padding: 0.5em,
+    button-padding: 0.75em,
+    cell-padding: 0.25em 0.5em,
+    surface-padding: 0.9rem,
+    item-padding: 0.3rem 0.8rem,
+    block-gap: 1rem,
+    coarse-control-height: 2.75em
+  ),
+  shape: (small: 1px, control: 2px, medium: 3px, surface: 4px, dropdown: 5px, dialog: 6px, item: 7px, tag: 8px),
+  borders: (surface: 1px solid var(--buefy-divider), control-width: 2px, button-width: 3px),
+  depth: (
+    light: (1: 0 1px 1px red, 2: 0 2px 2px red, 3: 0 3px 3px red, 4: 0 4px 4px red, scrim: rgba(80, 0, 0, 0.5)),
+    dark: (1: 0 1px 1px blue, 2: 0 2px 2px blue, 3: 0 3px 3px blue, 4: 0 4px 4px blue, scrim: rgba(0, 0, 80, 0.5))
+  ),
+  material: (
+    surfaces: (dropdown, dialog, toast, snackbar, navbar-opt-in),
+    blur: 10px,
+    saturate: 1.5,
+    light: (tint: rgba(255, 255, 255, 0.9), border: rgba(0, 0, 0, 0.1)),
+    dark: (tint: rgba(20, 20, 20, 0.9), border: rgba(255, 255, 255, 0.1))
+  ),
+  states: (focus-width: 3px, focus-gap: 4px, focus-color: (light: accent, dark: text), pressed-scale: 0.9),
+  motion: (
+    fast: 10ms,
+    normal: 20ms,
+    slow: 30ms,
+    standard: linear,
+    enter: ease-out,
+    leave: ease-in
+  )
+);
+
+// Decides little, and names Bulma's colors.
+$slight: (
+  palette: (
+    light: (page: var(--bulma-background), surface: var(--bulma-scheme-main), text-weak: hsl(0, 0%, 40%)),
+    dark: (page: var(--bulma-scheme-main), surface: var(--bulma-background))
+  ),
+  shape: (control: 11px),
+  states: (focus-gap: 5px)
+);

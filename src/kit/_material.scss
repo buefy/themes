@@ -1,0 +1,110 @@
+// Translucent ("frosted") surfaces, used sparingly on layers that come and go.
+//
+// Every one starts from a solid color and becomes translucent only when it is safe:
+//   - no backdrop-filter support        -> solid
+//   - prefers-reduced-transparency      -> solid, no blur
+//   - forced-colors (high contrast)     -> solid, no blur
+//
+// Only surfaces without fixed-position content get the filter themselves:
+// backdrop-filter makes an element the containing block of its fixed descendants, which
+// would break the mobile dropdown in a navbar. There the blur sits on a ::before layer.
+
+$support: "((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))";
+$_color-mix: "(background-color: color-mix(in srgb, red, transparent))";
+
+// How much of its own color a notice keeps. Not lower: the action of a snackbar is
+// success-green text, which falls to 4.36:1 at 90% over a white page. It needs 92%.
+$notice-opacity: 94%;
+
+// Toasts with a color are never translucent. Their color has a meaning, and a page behind
+// it shifts it: an is-link toast at 90% over white measures 4.02:1. (Colors added with
+// Bulma's $custom-colors are not in this list.)
+$_colored: ".is-white, .is-black, .is-light, .is-text, .is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger";
+
+@mixin _solid($solid) {
+  background-color: $solid;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@mixin _blur() {
+  -webkit-backdrop-filter: blur(var(--buefy-material-blur)) saturate(var(--buefy-material-saturate));
+  backdrop-filter: blur(var(--buefy-material-blur)) saturate(var(--buefy-material-saturate));
+}
+
+@mixin _surface($selector, $solid: var(--buefy-surface-overlay), $tint: var(--buefy-material-tint), $support: $support) {
+  #{$selector} {
+    background-color: $solid;
+
+    @supports #{$support} {
+      background-color: $tint;
+      @include _blur();
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      @include _solid($solid);
+    }
+
+    @media (forced-colors: active) {
+      @include _solid($solid);
+    }
+  }
+}
+
+@mixin _notice($selector, $color) {
+  @include _surface($selector, $color, color-mix(in srgb, $color $notice-opacity, transparent), "#{$support} and #{$_color-mix}");
+}
+
+@mixin _navbar() {
+  @supports #{$support} {
+    .navbar.is-glass {
+      isolation: isolate;
+      background-color: transparent;
+    }
+    .navbar.is-glass:where(:not(.is-fixed-top, .is-fixed-bottom)) {
+      position: relative;
+    }
+    .navbar.is-glass:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-color: var(--buefy-material-tint);
+      border-bottom: 1px solid var(--buefy-material-border);
+      @include _blur();
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    @include _navbar-off();
+  }
+  @media (forced-colors: active) {
+    @include _navbar-off();
+  }
+}
+
+@mixin _navbar-off() {
+  .navbar.is-glass {
+    background-color: var(--bulma-navbar-background-color);
+  }
+  .navbar.is-glass:before {
+    display: none;
+  }
+}
+
+// $name: one of schema.$material-surfaces.
+@mixin surface($name) {
+  @if $name == dropdown {
+    // Buefy paints a datepicker with a rule of its own, which weighs more.
+    @include _surface(".dropdown-content, .datepicker .dropdown-content");
+  } @else if $name == dialog {
+    @include _surface(".modal-card");
+  } @else if $name == toast {
+    @include _notice(".notices .toast:where(:not(#{$_colored}))", var(--bulma-toast-background-color));
+  } @else if $name == snackbar {
+    @include _notice(".notices .snackbar", var(--bulma-snackbar-background-color));
+  } @else if $name == navbar-opt-in {
+    @include _navbar();
+  }
+}

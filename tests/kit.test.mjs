@@ -53,7 +53,7 @@ const selectorsOf = (css) => {
 
 test('scope: every block weighs like the Bulma block it follows, with and without a name', () => {
   for (const names of ['null', '"a"', '("a", "b")']) {
-    for (const call of [`root(${names})`, `light(${names})`, `dark-auto(${names})`, `own-theme(${names})`, `dark(${names})`, `own-dark(${names}, $dark-themes: ("night",))`]) {
+    for (const call of [`root(${names})`, `light(${names})`, `dark-auto(${names})`, `undo-dark-auto(${names})`, `dark(${names})`, `own-dark(${names}, $dark-themes: ("night",))`]) {
       for (const selector of selectorsOf(scope(call))) assert.deepEqual(specificity(selector), [0, 1, 0], `${call}: ${selector}`)
     }
   }
@@ -61,7 +61,7 @@ test('scope: every block weighs like the Bulma block it follows, with and withou
 
 test('scope: tokens weigh nothing', () => {
   for (const names of ['null', '"a"']) {
-    for (const call of ['root', 'light', 'dark-auto', 'own-theme', 'dark']) {
+    for (const call of ['root', 'light', 'dark-auto', 'dark']) {
       for (const selector of selectorsOf(scope(`${call}(${names}, false)`))) assert.deepEqual(specificity(selector), [0, 0, 0], selector)
     }
   }
@@ -75,7 +75,7 @@ test('scope: component rules keep their own weight', () => {
 })
 
 test('scope: with a name, every selector asks for the attribute on <html>', () => {
-  for (const call of ['root("a")', 'light("a")', 'dark-auto("a")', 'own-theme("a")', 'dark("a")']) {
+  for (const call of ['root("a")', 'light("a")', 'dark-auto("a")', 'undo-dark-auto("a")', 'dark("a")']) {
     for (const selector of selectorsOf(scope(call))) assert.match(selector, /:root:is\(\[data-buefy-theme="?a"?\]\)/)
   }
 })

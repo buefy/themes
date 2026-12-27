@@ -1,0 +1,782 @@
+// Turns a look into CSS. Only the kit knows Bulma's and Buefy's variable names and
+// selectors; a look is data.
+//
+// Output, in this order:
+//   1. host blocks      tokens (--buefy-*) and Bulma's root variables, per mode
+//   2. shared mapping   component variables, and the rules for what no variable reaches.
+//                       They read tokens only, so they are the same text for every look
+//                       and the root entry has them once
+//   3. own values       component variables with a value of this look
+//   4. forced colors
+//
+// A key without a value in the look emits nothing in any of them.
+
+@use "sass:color";
+@use "sass:list";
+@use "sass:map";
+@use "sass:meta";
+@use "sass:string";
+@use "accent";
+@use "bulma";
+@use "color" as c;
+@use "forced";
+@use "material";
+@use "schema";
+@use "scope";
+
+$_statuses: (info, success, warning, danger);
+
+// --- reading a look -----------------------------------------------------------
+
+// The entries of $map that have a value.
+@function _stated($map) {
+  $result: ();
+  @each $key, $value in $map {
+    @if $value != null {
+      $result: map.set($result, $key, $value);
+    }
+  }
+  @return $result;
+}
+
+@function _lightness($color) {
+  @return map.get(c.parts($color), l) * 1%;
+}
+
+@function _is-color($value) {
+  @return meta.type-of($value) == color;
+}
+
+// The color behind a surface of the look: its own, or the one of Bulma that it names or
+// leaves alone. Used for contrast only.
+@function _surface-color($look, $mode, $key) {
+  $value: map.get($look, palette, $mode, $key);
+  @if _is-color($value) {
+    @return $value;
+  }
+  $fallback: (page: "scheme-main", surface: "scheme-main", overlay: "scheme-main", sunken: "background");
+  $name: map.get($fallback, $key);
+  @if $value {
+    $name: null;
+    @each $known in ("scheme-main", "scheme-main-bis", "scheme-main-ter", "background") {
+      @if "#{$value}" == "var(--bulma-#{$known})" {
+        $name: $known;
+      }
+    }
+    @if not $name {
+      @error '"palette.#{$mode}.#{$key}" must be a color or one of Bulma\'s backgrounds, not #{meta.inspect($value)}';
+    }
+  }
+  $neutral: map.get($look, palette, neutral) or bulma.$neutral;
+  @return color.change($neutral, $lightness: map.get(bulma.$modes, $mode, "#{$name}-l"), $space: hsl);
+}
+
+// The surface on which text has the least contrast in this mode.
+@function _worst-surface($look, $mode) {
+  $worst: _surface-color($look, $mode, surface);
+  @each $key in (page, overlay, sunken) {
+    $surface: _surface-color($look, $mode, $key);
+    $darker: c.luminance($surface) < c.luminance($worst);
+    @if ($mode == light and $darker) or ($mode == dark and not $darker) {
+      $worst: $surface;
+    }
+  }
+  @return $worst;
+}
+
+// The accent of one mode as a color, or null when the app's own palette stays.
+@function _accent($look, $mode) {
+  $accent: map.get($look, accent);
+  @if $accent == none or not map.get($accent, light) {
+    @return null;
+  }
+  $light: map.get($accent, light);
+  @if $mode == light {
+    @return $light;
+  }
+  @if map.get($accent, dark) {
+    @return map.get($accent, dark);
+  }
+  // An outlined button in the fill color is text on the page, so the fill itself has to
+  // be readable. With the text shade it can stay the brand's color.
+  @if map.get($look, palette, outlined) == fill {
+    @return c.lighten-until-readable($light, _surface-color($look, dark, page));
+  }
+  @return $light;
+}
+
+// --- 1. host blocks -----------------------------------------------------------
+//
+// Bulma sets its variables again on every light part of the page, and what dark changes
+// on every dark part. The look follows: each variable goes where Bulma sets it again,
+// and nowhere else, so that a value which an app sets on :root reaches as far as it does
+// without a look.
+
+// Tokens that are the same in light and dark.
+@function _root-tokens($look) {
+  $shape: map.get($look, shape);
+  $type: map.get($look, type);
+  $motion: map.get($look, motion);
+  @return _stated(
+    (
+      "motion-duration-fast": map.get($motion, fast),
+      "motion-duration-normal": map.get($motion, normal),
+      "motion-duration-slow": map.get($motion, slow),
+      "motion-ease-standard": map.get($motion, standard),
+      "motion-ease-decelerate": map.get($motion, enter),
+      "motion-ease-accelerate": map.get($motion, leave),
+      "focus-ring-width": map.get($look, states, focus-width),
+      "focus-ring-offset": map.get($look, states, focus-gap),
+      "pressed-scale": map.get($look, states, pressed-scale),
+      "material-blur": map.get($look, material, blur),
+      "material-saturate": map.get($look, material, saturate),
+      "radius-item": map.get($shape, item),
+      "radius-tag": map.get($shape, tag),
+      "radius-dropdown": map.get($shape, dropdown),
+      "radius-dialog": map.get($shape, dialog),
+      "border-surface": map.get($look, borders, surface),
+      "heading-weight": map.get($type, heading-weight),
+      "heading-tracking": map.get($type, heading-tracking),
+      "label-weight": map.get($type, label-weight),
+      "caps-transform": map.get($type, caps-transform),
+      "caps-size": map.get($type, caps-size),
+      "caps-weight": map.get($type, caps-weight),
+      "caps-tracking": map.get($type, caps-tracking),
+      "numeric": map.get($type, numeric),
+      "item-padding": map.get($look, density, item-padding)
+    )
+  );
+}
+
+// Bulma variables that Bulma sets on :root only.
+@function _root-bulma($look) {
+  $type: map.get($look, type);
+  $density: map.get($look, density);
+  $vars: (
+    "body-size": map.get($type, size),
+    "body-line-height": map.get($type, line-height),
+    "control-height": map.get($density, control-height),
+    "control-border-width": map.get($look, borders, control-width)
+  );
+  @if map.get($look, palette, light, page) {
+    $vars: map.set($vars, "body-background-color", var(--buefy-surface-page));
+  }
+  @if map.get($density, control-padding) {
+    $vars: map.set($vars, "control-padding-horizontal", calc(#{map.get($density, control-padding)} - var(--bulma-control-border-width)));
+  }
+  @if map.get($density, control-height) {
+    $vars: map.set(
+      $vars,
+      "control-padding-vertical",
+      calc((var(--bulma-control-height) - var(--bulma-control-line-height) * 1em) / 2 - var(--bulma-control-border-width))
+    );
+  }
+  @if map.get($look, motion, normal) {
+    $vars: map.set($vars, "speed-slow", var(--buefy-motion-duration-normal));
+  }
+  @if map.get($look, motion, slow) {
+    $vars: map.set($vars, "speed-slower", var(--buefy-motion-duration-slow));
+  }
+  @return _stated($vars);
+}
+
+// Bulma variables that do not depend on the mode, but that Bulma sets again on a light
+// part of the page.
+@function _light-bulma($look) {
+  $shape: map.get($look, shape);
+  $vars: (
+    "family-primary": map.get($look, type, family),
+    "family-code": map.get($look, type, code),
+    "block-spacing": map.get($look, density, block-gap),
+    "radius-small": map.get($shape, small),
+    "radius": map.get($shape, control),
+    "radius-medium": map.get($shape, medium) or map.get($shape, control),
+    "radius-large": map.get($shape, surface)
+  );
+  $neutral: map.get($look, palette, neutral);
+  @if $neutral {
+    $parts: c.parts($neutral);
+    $vars: map.merge(
+      $vars,
+      (
+        "scheme-h": map.get($parts, h),
+        "scheme-s": map.get($parts, s) * 1%,
+        "text-h": map.get($parts, h) * 1deg,
+        "text-s": map.get($parts, s) * 1%
+      )
+    );
+  }
+  @if map.get($look, motion, fast) {
+    $vars: map.set($vars, "speed", var(--buefy-motion-duration-fast));
+  }
+  @if map.get($look, motion, slow) {
+    $vars: map.set($vars, "duration", var(--buefy-motion-duration-slow));
+  }
+  @if map.get($look, motion, standard) {
+    $vars: map.set($vars, "easing", var(--buefy-motion-ease-standard));
+  }
+  @return _stated($vars);
+}
+
+// Tokens of one mode, without the accent.
+@function _mode-tokens($look, $mode) {
+  $palette: map.get($look, palette, $mode);
+  $depth: map.get($look, depth, $mode);
+  $overlay: map.get($palette, overlay);
+  @if not $overlay and map.get($palette, surface) {
+    $overlay: var(--buefy-surface-raised);
+  }
+  $focus: map.get($look, states, focus-color, $mode);
+  @if $focus == text {
+    $focus: var(--bulma-text-strong);
+  } @else if $focus == accent {
+    @if not _accent($look, $mode) {
+      @error '"states.focus-color: accent" needs an accent';
+    }
+    $focus: hsl(var(--buefy-accent-h) calc(var(--buefy-accent-s) * 1%) var(--buefy-accent-text-l));
+  }
+  @return _stated(
+    (
+      "surface-page": map.get($palette, page),
+      "surface-raised": map.get($palette, surface),
+      "surface-overlay": $overlay,
+      "surface-sunken": map.get($palette, sunken),
+      "divider": map.get($palette, divider),
+      "page-image": map.get($palette, wash),
+      "elevation-1": map.get($depth, 1),
+      "elevation-2": map.get($depth, 2),
+      "elevation-3": map.get($depth, 3),
+      "elevation-4": map.get($depth, 4),
+      "scrim": map.get($depth, scrim),
+      "focus-ring-color": $focus,
+      "material-tint": map.get($look, material, $mode, tint),
+      "material-border": map.get($look, material, $mode, border)
+    )
+  );
+}
+
+// Bulma's root variables of one mode, as far as the look decides them.
+@function _own-mode-bulma($look, $mode) {
+  $palette: map.get($look, palette, $mode);
+  $vars: ();
+
+  // A surface that names a color of Bulma leaves Bulma's variable alone.
+  $surface: map.get($palette, surface);
+  $sunken: map.get($palette, sunken);
+  @if _is-color($surface) {
+    $vars: map.set($vars, "scheme-main-l", _lightness($surface));
+  }
+  @if _is-color($sunken) {
+    $vars: map.merge($vars, ("scheme-main-ter-l": _lightness($sunken), "background-l": _lightness($sunken)));
+    @if _is-color($surface) {
+      $vars: map.set($vars, "scheme-main-bis-l", _lightness(color.mix($surface, $sunken, 50%)));
+    }
+  }
+
+  @each $key, $names in (
+    divider: ("border-weak-l",),
+    border: ("border-l",),
+    text-weak: ("text-weak-l",),
+    text: ("text-l", "text-on-scheme-l"),
+    text-strong: ("text-strong-l", "text-title-l")
+  ) {
+    @if map.get($palette, $key) {
+      @each $name in $names {
+        $vars: map.set($vars, $name, _lightness(map.get($palette, $key)));
+      }
+    }
+  }
+  @if map.get($palette, text) {
+    $parts: c.parts(map.get($palette, text));
+    $vars: map.merge($vars, ("text-h": map.get($parts, h) * 1deg, "text-s": map.get($parts, s) * 1%));
+  }
+
+  @if map.get($look, palette, grays) == neutral {
+    @each $name, $l in ("grey-darker": 21%, "grey-dark": 29%, "grey": 48%, "grey-light": 71%, "grey-lighter": 86%) {
+      @if $mode == dark {
+        $l: 100% - $l;
+      }
+      $vars: map.set($vars, $name, hsl(var(--bulma-scheme-h), var(--bulma-scheme-s), $l));
+    }
+  }
+
+  $limit: c.text-limit(_worst-surface($look, $mode), $mode);
+  @each $name in $_statuses {
+    $color: map.get($palette, $name);
+    @if $color {
+      $parts: c.parts($color);
+      $vars: map.merge(
+        $vars,
+        (
+          "#{$name}-h": map.get($parts, h) * 1deg,
+          "#{$name}-s": map.get($parts, s) * 1%,
+          "#{$name}-l": map.get($parts, l) * 1%,
+          "#{$name}-invert-l": c.on-l($color),
+          "#{$name}-on-scheme-l": c.text-l($color, $mode, $limit)
+        )
+      );
+    }
+  }
+  @if _accent($look, $mode) {
+    $vars: map.merge($vars, accent.bulma-vars());
+  }
+  @return $vars;
+}
+
+// The same, complete for one mode: what the look decides in light mode must not stay in
+// dark mode when the look says nothing there.
+@function _mode-bulma($look, $mode) {
+  $vars: _own-mode-bulma($look, $mode);
+  @if $mode == dark {
+    @each $name, $value in _own-mode-bulma($look, light) {
+      $bulma: map.get(bulma.$modes, dark, $name);
+      @if not map.has-key($vars, $name) and $bulma {
+        $vars: map.set($vars, $name, $bulma);
+      }
+    }
+  }
+  // Bulma sets these again wherever it changes the mode.
+  @if map.get($look, states, focus-width) {
+    $vars: map.set($vars, "focus-width", var(--buefy-focus-ring-width));
+  }
+  @if map.get($look, states, focus-gap) {
+    $vars: map.set($vars, "focus-offset", var(--buefy-focus-ring-offset));
+  }
+  @return $vars;
+}
+
+// The colors that Bulma builds from a palette color, for every color the look sets.
+@function _palettes($look, $mode) {
+  $vars: ();
+  $names: ();
+  @if _accent($look, $mode) {
+    $names: (primary, link);
+  }
+  @each $name in $_statuses {
+    @if map.get($look, palette, $mode, $name) {
+      $names: list.append($names, $name);
+    }
+  }
+  @each $name in $names {
+    $vars: map.merge($vars, bulma.palette($name));
+  }
+  @return $vars;
+}
+
+@mixin _declare($prefix, $vars) {
+  @each $name, $value in $vars {
+    --#{$prefix}-#{$name}: #{$value};
+  }
+}
+
+@mixin _declare-mode-tokens($look, $mode) {
+  @include _declare("buefy", _mode-tokens($look, $mode));
+  $accent: _accent($look, $mode);
+  @if $accent {
+    $all: map.get($look, accent);
+    @include accent.tokens($accent, $mode, _worst-surface($look, $mode), map.get($all, text-#{$mode}), map.get($all, ink));
+  }
+}
+
+// Every variable of one mode, Bulma's and the look's, and the colors built from them:
+// makes any element light or dark.
+@mixin _declare-whole-mode($look, $mode) {
+  $vars: map.merge(map.get(bulma.$modes, $mode), _mode-bulma($look, $mode));
+  $vars: map.merge(map.merge(bulma.$derived, _palettes($look, $mode)), $vars);
+  @include _declare("bulma", $vars);
+}
+
+@mixin _host($look, $name, $dark-themes) {
+  @include scope.root($name, false) {
+    @include _declare("buefy", _root-tokens($look));
+  }
+  @include scope.root($name) {
+    @include _declare("bulma", _root-bulma($look));
+  }
+  @include scope.light($name, false) {
+    @include _declare-mode-tokens($look, light);
+  }
+  @include scope.light($name) {
+    @include _declare("bulma", map.merge(_light-bulma($look), _mode-bulma($look, light)));
+  }
+  @include scope.dark-auto($name, false) {
+    @include _declare-mode-tokens($look, dark);
+  }
+  @include scope.dark-auto($name) {
+    @include _declare("bulma", _mode-bulma($look, dark));
+  }
+  @include scope.dark($name, false) {
+    @include _declare-mode-tokens($look, dark);
+  }
+  @include scope.dark($name) {
+    // Bulma does not declare a palette again on a dark part of the page. Its own colors
+    // are the same in both modes; those of a look are not.
+    @include _declare("bulma", map.merge(_palettes($look, dark), _mode-bulma($look, dark)));
+  }
+  @if _mode-tokens($look, dark) != () or _own-mode-bulma($look, dark) != () {
+    @include scope.undo-dark-auto($name, $dark-themes) {
+      @include _declare("bulma", map.merge(map.get(bulma.$modes, light), _mode-bulma($look, light)));
+    }
+  }
+  @include scope.own-dark($name, false, $dark-themes) {
+    @include _declare-mode-tokens($look, dark);
+  }
+  @include scope.own-dark($name, true, $dark-themes) {
+    @include _declare-whole-mode($look, dark);
+  }
+
+  $coarse: map.get($look, density, coarse-control-height);
+  @if $coarse {
+    @media (pointer: coarse) {
+      @include scope.root($name) {
+        --bulma-control-height: #{$coarse};
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    @if map.get($look, motion, normal) or map.get($look, motion, slow) {
+      @include scope.root($name) {
+        --bulma-speed-slow: 0.01ms;
+        --bulma-speed-slower: 0.01ms;
+      }
+    }
+    @if map.get($look, motion, fast) or map.get($look, motion, slow) {
+      @include scope.light($name) {
+        --bulma-speed: 0.01ms;
+        --bulma-duration: 0.01ms;
+      }
+    }
+    @if map.get($look, states, pressed-scale) {
+      @include scope.root($name, false) {
+        --buefy-pressed-scale: 1;
+      }
+    }
+  }
+}
+
+// --- islands ------------------------------------------------------------------
+
+// Makes the elements of $selector a light or dark island: a dark bar on a light page, for
+// example. Everything inside reads the same variables as before and so follows, with no
+// rule per control.
+@mixin island($look, $mode, $selector, $name: null) {
+  $look: schema.resolve($look);
+  @include scope.within($name) {
+    :where(#{$selector}) {
+      @include _declare-mode-tokens($look, $mode);
+    }
+    #{$selector} {
+      @include _declare-whole-mode($look, $mode);
+      color: var(--bulma-text);
+    }
+  }
+}
+
+// --- 2. shared mapping --------------------------------------------------------
+
+// Key of the look -> component selector -> (Bulma variable -> value).
+// Buefy sets component variables on the component, so a value on :root would not arrive.
+// The values name tokens or other Bulma variables, never a number of a look.
+$component-vars: (
+  "palette.light.surface": (
+    ".box": ("box-background-color": var(--buefy-surface-raised)),
+    ".card": ("card-background-color": var(--buefy-surface-raised)),
+    ".dropdown": ("dropdown-content-background-color": var(--buefy-surface-overlay)),
+    ".datepicker": ("datepicker-background-color": var(--buefy-surface-overlay)),
+    // The dialog is painted once, see $rules.
+    ".modal": (
+      "modal-card-head-background-color": transparent,
+      "modal-card-body-background-color": transparent,
+      "modal-card-foot-background-color": transparent
+    )
+  ),
+  "palette.light.divider": (
+    ".table": ("table-cell-border-color": var(--buefy-divider))
+  ),
+  "depth.light.1": (
+    ".box": ("box-shadow": var(--buefy-elevation-1)),
+    ".card": ("card-shadow": var(--buefy-elevation-1))
+  ),
+  "depth.light.2": (
+    ".dropdown": ("dropdown-content-shadow": var(--buefy-elevation-2)),
+    ".datepicker": ("datepicker-shadow": var(--buefy-elevation-2)),
+    ".navbar": ("navbar-dropdown-boxed-shadow": var(--buefy-elevation-2))
+  ),
+  "depth.light.3": (
+    ".notices": (
+      "notices-box-shadow": var(--buefy-elevation-3),
+      "toast-box-shadow": var(--buefy-elevation-3),
+      "snackbar-box-shadow": var(--buefy-elevation-3)
+    )
+  ),
+  "depth.light.4": (
+    ".b-sidebar": ("sidebar-box-shadow": var(--buefy-elevation-4))
+  ),
+  "depth.light.scrim": (
+    ".modal": ("modal-background-background-color": var(--buefy-scrim))
+  ),
+  "shape.surface": (
+    // Bulma's default is a number, not radius-large.
+    ".card": ("card-radius": var(--bulma-radius-large))
+  ),
+  "shape.dropdown": (
+    ".dropdown": ("dropdown-content-radius": var(--buefy-radius-dropdown))
+  ),
+  "shape.dialog": (
+    ".modal": ("modal-card-head-radius": var(--buefy-radius-dialog), "modal-card-foot-radius": var(--buefy-radius-dialog))
+  ),
+  "shape.item": (
+    ".menu": ("menu-item-radius": var(--buefy-radius-item))
+  ),
+  "density.control-height": (
+    // Buttons do not read the control height. Their padding makes up for it.
+    ".button": (
+      "button-padding-vertical":
+        calc((var(--bulma-control-height) - var(--bulma-control-line-height) * 1em) / 2 - var(--bulma-button-border-width))
+    )
+  )
+);
+
+// Items that Bulma paints in the page color while nothing is going on with them. On a
+// surface of another color each of them shows as a block. These are Bulma's selectors.
+$_items: ("a.dropdown-item", "button.dropdown-item", ".dropdown .dropdown-menu .has-link a", ".menu-list a", ".menu-list button", ".menu-list .menu-item");
+$_resting: ();
+@each $item in $_items {
+  $_resting: list.append($_resting, "#{$item}:where(:not(:hover, :active, .is-active, .is-selected, .is-hovered))", comma);
+}
+
+// Key of the look -> selector -> (property -> value), for what no variable reaches. Each
+// says what is missing in Buefy or Bulma, so that it can go when it is there. A selector
+// weighs as much as the rule it replaces.
+$rules: (
+  "palette.light.surface": (
+    // Bulma: modal.scss paints head, body and foot, each on its own. One fill for the card
+    // instead has no bands. The second selector is Buefy's for a full screen dialog.
+    ".modal-card, .modal.is-full-screen > .animation-content > .modal-card": ("background-color": var(--buefy-surface-overlay)),
+    // Bulma: dropdown.scss and menu.scss paint items at rest.
+    "#{$_resting}": ("background-color": transparent)
+  ),
+  "depth.light.1": (
+    ".modal-card-head": ("box-shadow": var(--buefy-elevation-1)),
+    // Buefy: _table.scss and _switch.scss have fixed shadows.
+    ".b-table .table-wrapper.is-card-list tr": ("box-shadow": var(--buefy-elevation-1)),
+    ".switch input[type=checkbox] + .check:before": ("box-shadow": var(--buefy-elevation-1))
+  ),
+  "depth.light.2": (
+    // Buefy: _navbar.scss and _tooltip.scss read the global shadow, _carousel.scss has a fixed one.
+    ".navbar .navbar-dropdown.is-boxed": ("box-shadow": var(--buefy-elevation-2)),
+    ".b-tooltip .tooltip-content": ("box-shadow": var(--buefy-elevation-2)),
+    ".carousel-list.has-shadow": ("box-shadow": var(--buefy-elevation-2))
+  ),
+  "depth.light.4": (
+    // Bulma: the card of a dialog has no shadow, and no corners for it to follow.
+    ".modal-card": ("box-shadow": var(--buefy-elevation-4), "border-radius": var(--bulma-modal-card-head-radius))
+  ),
+  "shape.item": (
+    // Bulma: a dropdown item has no corners at all.
+    ".dropdown-item": ("border-radius": var(--buefy-radius-item))
+  ),
+  "shape.tag": (
+    // Bulma: tag.scss ignores its own variable tag-radius.
+    ".tag": ("border-radius": var(--buefy-radius-tag))
+  ),
+  "borders.surface": (
+    // Bulma: surfaces have no border.
+    ".box, .card, .dropdown-content, .modal-card": ("border": var(--buefy-border-surface))
+  ),
+  "density.item-padding": (
+    // Bulma: the padding is a literal. Items that are links have room for an icon.
+    ".dropdown-item, a.dropdown-item, button.dropdown-item": ("padding": var(--buefy-item-padding))
+  ),
+  "type.heading-weight": (
+    // Bulma: registers title-weight but not for every title.
+    ".title, .modal-card-title, .card-header-title": ("font-weight": var(--buefy-heading-weight))
+  ),
+  "type.heading-tracking": (
+    ".title, .subtitle, .modal-card-title, .card-header-title": ("letter-spacing": var(--buefy-heading-tracking))
+  ),
+  "type.label-weight": (
+    // Bulma: registers label-weight and reads weight-semibold.
+    ".label": ("font-weight": var(--buefy-label-weight))
+  ),
+  "type.caps-transform": (
+    ".menu-label, .table thead th": ("text-transform": var(--buefy-caps-transform))
+  ),
+  "type.caps-size": (
+    ".menu-label, .table thead th": ("font-size": var(--buefy-caps-size))
+  ),
+  "type.caps-weight": (
+    ".menu-label, .table thead th, .b-table .table th:where(thead th)": ("font-weight": var(--buefy-caps-weight))
+  ),
+  "type.caps-tracking": (
+    ".menu-label, .table thead th": ("letter-spacing": var(--buefy-caps-tracking))
+  ),
+  "type.numeric": (
+    "body": ("font-variant-numeric": var(--buefy-numeric))
+  ),
+  "states.pressed-scale": (
+    ".button:where(:active:not([disabled]))": ("transform": scale(var(--buefy-pressed-scale)))
+  ),
+  "states.focus-color.light": (
+    // Bulma has the focus color as hue, saturation and lightness only.
+    "a:focus-visible, button:focus-visible": ("outline-color": var(--buefy-focus-ring-color)),
+    // Buefy: _switch.scss hides the outline of the input and shows a faint glow.
+    ".switch input[type=checkbox]:focus-visible + .check": (
+      "outline": var(--buefy-focus-ring-width, 2px) solid var(--buefy-focus-ring-color),
+      "outline-offset": var(--buefy-focus-ring-offset, 1px)
+    )
+  ),
+  "motion.leave": (
+    // Buefy: things that leave use the curve of things that enter.
+    ".fade-leave-active, .zoom-in-leave-active, .zoom-out-leave-active, .slide-down-leave-active, .slide-up-leave-active":
+      ("transition-timing-function": var(--buefy-motion-ease-accelerate))
+  )
+);
+
+// Map keys that are numbers.
+$_numbers: ("1": 1, "2": 2, "3": 3, "4": 4);
+
+// Does the look have a value at a path like "shape.item"?
+@function _has($look, $path) {
+  $value: $look;
+  @each $key in _split($path) {
+    $value: map.get($value, $key);
+  }
+  @return $value != null;
+}
+
+// "depth.light.1" -> (depth light 1). Keys of a look are names or whole numbers.
+@function _split($path) {
+  $keys: ();
+  @each $part in string.split($path, ".") {
+    $keys: list.append($keys, map.get($_numbers, $part) or string.unquote($part));
+  }
+  @return $keys;
+}
+
+// Content for the looks that have a value at $path, or, with $material, that list this
+// surface. $looks: name -> resolved look; the name null is the standalone entry.
+@mixin _where($looks, $path: null, $material: null) {
+  $names: ();
+  $standalone: false;
+  @each $name, $look in $looks {
+    $applies: true;
+    @if $path {
+      $applies: _has($look, $path);
+    } @else if $material {
+      $applies: list.index(map.get($look, material, surfaces), $material) != null;
+    }
+    @if $applies and $name {
+      $names: list.append($names, $name);
+    } @else if $applies {
+      $standalone: true;
+    }
+  }
+  @if $standalone {
+    @include scope.within(null) {
+      @content;
+    }
+  } @else if list.length($names) > 0 {
+    @include scope.within($names) {
+      @content;
+    }
+  }
+}
+
+@mixin _shared($looks) {
+  // An image over the page color, on <html> like the color itself.
+  @each $name, $look in $looks {
+    @if _has($look, "palette.light.wash") {
+      @include scope.root($name) {
+        background-image: var(--buefy-page-image);
+        background-attachment: fixed;
+      }
+    }
+  }
+  @each $path, $selectors in $component-vars {
+    @include _where($looks, $path) {
+      @each $selector, $vars in $selectors {
+        #{$selector} {
+          @include _declare("bulma", $vars);
+        }
+      }
+    }
+  }
+  @each $path, $selectors in $rules {
+    @include _where($looks, $path) {
+      @each $selector, $declarations in $selectors {
+        #{$selector} {
+          @each $property, $value in $declarations {
+            #{$property}: #{$value};
+          }
+        }
+      }
+    }
+  }
+  @each $surface in schema.$material-surfaces {
+    @include _where($looks, $material: $surface) {
+      @include material.surface($surface);
+    }
+  }
+}
+
+// --- 3. own values ------------------------------------------------------------
+
+@mixin _own($look, $name) {
+  $density: map.get($look, density);
+  $all: (
+    ".button": (
+      "button-weight": map.get($look, type, button-weight),
+      "button-padding-horizontal": map.get($density, button-padding),
+      "button-border-width": map.get($look, borders, button-width)
+    ),
+    ".table": ("table-cell-padding": map.get($density, cell-padding)),
+    ".box": ("box-padding": map.get($density, surface-padding)),
+    ".card": ("card-content-padding": map.get($density, surface-padding))
+  );
+  @include scope.within($name) {
+    @each $selector, $vars in $all {
+      #{$selector} {
+        @include _declare("bulma", _stated($vars));
+      }
+    }
+    @if map.get($look, palette, outlined) == text {
+      // Bulma draws an outlined button in its fill color, which can be unreadable on the
+      // page (1.03:1 for a pale yellow). Use the shade it keeps for text.
+      @each $color in list.join((primary, link), $_statuses) {
+        .button.is-#{$color}:where(.is-outlined:not(:hover, :focus)) {
+          --bulma-button-l: var(--bulma-#{$color}-on-scheme-l);
+        }
+      }
+    }
+  }
+}
+
+// --- public -------------------------------------------------------------------
+
+// Several looks in one stylesheet.
+//   $looks         name -> look. A look applies while <html data-buefy-theme="NAME"> is
+//                  set. The name null means: always.
+//   $dark-themes   names of the app's own dark themes (data-theme="night")
+@mixin themes($looks, $dark-themes: ()) {
+  $resolved: ();
+  @each $name, $look in $looks {
+    $resolved: map.set($resolved, $name, schema.resolve($look));
+  }
+  @each $name, $look in $resolved {
+    @include _host($look, $name, $dark-themes);
+  }
+  @include _shared($resolved);
+  @each $name, $look in $resolved {
+    @include _own($look, $name);
+  }
+  @include _where($resolved) {
+    @include forced.rules();
+  }
+}
+
+// One look for the whole document.
+@mixin theme($look, $dark-themes: ()) {
+  @include themes((null: $look), $dark-themes);
+}

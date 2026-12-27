@@ -1,0 +1,32 @@
+// What an entry does with its Sass settings.
+
+@use "sass:map";
+@use "sass:meta";
+@use "schema";
+
+// $look with the app's accent.
+//   $accent       null: the accent of the look. A color. none: the app's own primary and
+//                 link stay
+//   $accent-dark  a color for dark mode. null: the one of the look, or, when $accent is
+//                 set, one derived from it
+//   $name         the look, for the messages
+@function configure($look, $accent: null, $accent-dark: null, $name: "theme") {
+  $look: schema.resolve($look);
+  @if $accent == none {
+    @return map.set($look, accent, none);
+  }
+  @if $accent != null and meta.type-of($accent) != color {
+    @error "#{$name}: $accent must be a colour, null (the default) or none, not #{meta.inspect($accent)}.";
+  }
+  @if $accent-dark != null and meta.type-of($accent-dark) != color {
+    @error "#{$name}: $accent-dark must be a colour or null, not #{meta.inspect($accent-dark)}.";
+  }
+  @if $accent != null {
+    // The text shades of the look belong to its own accent.
+    @return schema.resolve((accent: (light: $accent, dark: $accent-dark, text-light: null, text-dark: null)), $look);
+  }
+  @if $accent-dark != null {
+    @return schema.resolve((accent: (dark: $accent-dark, text-dark: null)), $look);
+  }
+  @return $look;
+}
