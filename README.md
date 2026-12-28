@@ -268,10 +268,11 @@ A theme is a look: one Sass map with values (`src/looks/_<name>.scss`). The kit 
 - `_schema.scss`: the keys a look can have, and the public tokens. A key that is not set leaves Buefy as it is; an unknown key stops the build.
 - `_theme.scss`: `kit.theme($look)` sets the tokens per mode, binds them to the `--bulma-*` variables that components read, and adds rules only where Buefy has no variable. `kit.themes()` does it for several looks under `<html data-buefy-theme="NAME">` and shares the rules they have in common.
 - `_scope.scss`: the selectors. Conditions are in `:where()`, so no selector is heavier than Buefy's own, and tokens have no weight at all.
+- `recipes/`: the kinds of controls, one file per group. A look picks a kind by name (`controls`), and its rules are written once, however many looks use it. `_select.scss` finds the looks that picked it.
 - `_accent.scss`, `_color.scss`: readable text colours, in CSS and in Sass.
 - `_material.scss`, `_forced.scss`: frosted surfaces and forced colors.
 
-Both entries use the same mixins, so they cannot drift apart. `tests/contract.test.mjs` fails if a selector or variable the kit uses disappears from the installed Buefy, and `tests/kit-keys.test.mjs` if a key of a look has no visible effect. The kit is not exported yet.
+Both entries use the same mixins, so they cannot drift apart. `tests/contract.test.mjs` fails if a selector or variable the kit uses disappears from the installed Buefy, and `tests/kit-keys.test.mjs` if a key of a look has no visible effect. `tests/fixtures/_columns.scss` has a test look per design, so each `tests/recipe-*.test.mjs` checks its group on all of them. The kit is not exported yet.
 
 ### Releasing
 

@@ -5,13 +5,22 @@ import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import postcss from 'postcss'
-import { compileSass, root, specificity, splitSelectors, stripWhere } from './helpers.mjs'
+import { compileSass, evaluateSass, root, specificity, splitSelectors, stripWhere } from './helpers.mjs'
 import { themeNames } from '../scripts/theme-names.mjs'
 
 const read = (file) => readFileSync(path.join(root, file), 'utf8')
 const pkg = JSON.parse(read('package.json'))
 const manifest = JSON.parse(read('dist/manifest.json'))
 const OUTPUTS = [...themeNames, 'all']
+
+// The recipes of the kit, with the four looks they were made for.
+const column = (code) => compileSass(`@use "src/kit"; @use "tests/fixtures/columns"; ${code}`)
+const COLUMNS = ['elevated', 'fluent', 'glass', 'compact']
+const SHEETS = {
+  ...Object.fromEntries(OUTPUTS.map((name) => [name, read(`dist/${name}.css`)])),
+  ...Object.fromEntries(COLUMNS.map((name) => [`the recipes of ${name}`, column(`@include kit.theme(columns.$${name});`)])),
+  'all recipes': column('@include kit.themes(columns.$all);')
+}
 
 const declared = (css) => {
   const props = new Set()
@@ -27,16 +36,17 @@ const referenced = (css) => {
   return props
 }
 
-for (const name of OUTPUTS) {
+const known = new Set(evaluateSass('map.keys(schema.$tokens)', '@use "sass:map"; @use "src/kit/schema";').match(/[\w-]+/g).map((name) => `--buefy-${name}`))
+
+for (const [name, css] of Object.entries(SHEETS)) {
   test(`${name}: every --buefy token a rule reads is declared by the same file`, () => {
-    const css = read(`dist/${name}.css`)
     const missing = [...referenced(css)].filter((p) => !declared(css).has(p))
     assert.deepEqual(missing, [], 'a rule reads a token this theme never sets (it would silently break)')
   })
 
   test(`${name}: only schema tokens are ever declared`, () => {
-    const allowed = new Set(manifest.tokens.map((t) => t.property))
-    const unknown = [...declared(read(`dist/${name}.css`))].filter((p) => !p.startsWith('--_') && !allowed.has(p))
+    const allowed = OUTPUTS.includes(name) ? new Set(manifest.tokens.map((t) => t.property)) : known
+    const unknown = [...declared(css)].filter((p) => !p.startsWith('--_') && !allowed.has(p))
     assert.deepEqual(unknown, [])
   })
 }
@@ -49,10 +59,10 @@ test('a look may leave out what its rules have a fallback for', () => {
 
 const HOST = /:root(?::is\(((?:\[data-buefy-theme="?\w+"?\],? ?)+)\)|(\[data-buefy-theme="?\w+"?\]))/g
 
-test('all.css: nothing is global, every rule is scoped to a theme on <html>', () => {
+for (const [name, themes] of [['all', themeNames], ['all recipes', COLUMNS]]) test(`${name}: nothing is global, every rule is scoped to a theme on <html>`, () => {
   const unscoped = []
   const seen = new Set()
-  postcss.parse(read('dist/all.css')).walkRules((rule) => {
+  postcss.parse(SHEETS[name]).walkRules((rule) => {
     for (const selector of splitSelectors(rule.selector)) {
       const hosts = [...selector.matchAll(HOST)]
       if (!hosts.length) unscoped.push(selector)
@@ -60,7 +70,7 @@ test('all.css: nothing is global, every rule is scoped to a theme on <html>', ()
     }
   })
   assert.deepEqual(unscoped, [], 'unscoped selectors would change the page even with no theme selected')
-  assert.deepEqual([...seen].sort(), [...themeNames].sort())
+  assert.deepEqual([...seen].sort(), [...themes].sort())
 })
 
 test('the rules of the components are in all.css once, not once per theme', () => {
@@ -76,16 +86,18 @@ test('the rules of the components are in all.css once, not once per theme', () =
 })
 
 // An app overrides a theme with ordinary selectors only while the theme adds no weight.
-for (const name of OUTPUTS) {
+for (const [name, css] of Object.entries(SHEETS)) {
   test(`${name}: no selector is heavier than Bulma's own, and nothing is !important`, () => {
     const problems = []
-    postcss.parse(read(`dist/${name}.css`)).walkDecls((d) => {
+    postcss.parse(css).walkDecls((d) => {
       // In contrast modes nothing may put an unreadable color back, see src/kit/_forced.scss.
       const forced = d.parent.parent.params?.includes('forced-colors')
       if (d.important && !forced) problems.push(`${d.prop}: !important`)
       for (const selector of splitSelectors(d.parent.selector)) {
         const weight = specificity(selector)
-        if (/^--_?buefy-/.test(d.prop) && weight.some(Boolean)) problems.push(`${selector}: a token must have no weight`)
+        // Not the private variables that a recipe keeps on a control.
+        const onPage = /^(:root|\[data-|\.theme-|$)/.test(stripWhere(selector))
+        if ((d.prop.startsWith('--buefy-') || (onPage && d.prop.startsWith('--_buefy-'))) && weight.some(Boolean)) problems.push(`${selector}: a token must have no weight`)
         // Rules for <html> weigh as much as Bulma's :root. tests/contract.test.mjs checks
         // that every other selector is one of Buefy's, apart from its :where() parts.
         if (/^(:root|\[data-|\.theme-)/.test(stripWhere(selector)) && weight[1] > 1) problems.push(`${selector}: heavier than :root`)

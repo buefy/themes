@@ -15,19 +15,32 @@ import postcss from 'postcss'
 import { compileSass, root, splitSelectors, stripWhere } from './helpers.mjs'
 import { themeNames } from '../scripts/theme-names.mjs'
 
+function normalize(selector) {
+  return selector
+    .replace(/\s+/g, ' ')
+    .replace(/::(before|after)/g, ':$1')
+    .replace(/="([^"]*)"/g, '=$1')
+    // .is-danger.input is .input.is-danger
+    .replace(/(\.[\w-]+){2,}(?![\w-]*\()/g, (classes) => classes.match(/\.[\w-]+/g).sort().join(''))
+    .trim()
+}
+const byNormalized = (table) => Object.fromEntries(Object.entries(table).map(([selector, props]) => [normalize(selector), props]))
+
 // Rules that add behaviour Buefy never had, so there is nothing upstream to match.
 const ADDITIONS = new Set([
   '.switch input[type=checkbox]:focus-visible + .check',
   // glass: opt-in frosted navbar (a class Buefy does not define)
   '.navbar.is-glass',
   '.navbar.is-glass:not(.is-fixed-top):not(.is-fixed-bottom)',
-  '.navbar.is-glass:before'
-])
+  '.navbar.is-glass:before',
+  // A class of Bulma's docs that has no rule since version 1.
+  '.heading'
+].map(normalize))
 
 // Properties we set on a selector that Buefy has, but without that property. The
 // selector must still exist.
 const ANY = ['*']
-const SELECTOR_ONLY = {
+const SELECTOR_ONLY = byNormalized({
   '.modal-card': ANY,
   // Buefy makes it fill the screen; the corners come from the theme.
   '.modal.is-full-screen > .animation-content > .modal-card': ['border-radius'],
@@ -51,11 +64,38 @@ const SELECTOR_ONLY = {
   '.button': ['transform'],
   body: ['font-variant-numeric'],
   '': ['background-attachment']
-}
+})
+
+// Selectors of the recipes for what Buefy has no rule for: bars and layers, states that it
+// does not show, and parts of a control that it leaves alone. The classes must exist.
+const COLORS = '.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger'
+const OWN = new Set([
+  'a.navbar-item:before',
+  '.navbar-link:before',
+  '.menu-list a:before',
+  '.menu-list button:before',
+  '.menu-list .menu-item:before',
+  '.tabs li a:after',
+  '.navbar:before',
+  '.b-sidebar .sidebar-content.is-static:before',
+  '.b-checkbox.checkbox input[type=checkbox]:focus-visible + .check',
+  '.b-radio.radio input[type=radio]:focus-visible + .check',
+  '.b-tabs .tabs li a:focus-visible',
+  '.b-table .table tr.is-selected td.is-sticky',
+  '.table tr td',
+  '.tabs li a',
+  '+ .card-content',
+  '.taginput .is-focused.taginput-container',
+  // Bulma has this per color, and the attribute first.
+  `.button:is(${COLORS})[disabled]`,
+  `fieldset[disabled] .button:is(${COLORS})`
+].map(normalize))
+// Bulma reads this on the component and declares it on :root only.
+const INHERITED = new Set(['--bulma-arrow-color'])
 
 // Variables that Buefy declares but never reads, so setting them has no effect today.
 // Any other variable without a reader is a mistake, or was dropped upstream.
-const NEVER_READ = new Set(['--bulma-notices-box-shadow', '--bulma-text-title-l', '--bulma-grey-dark', '--bulma-grey-darker', '--bulma-scheme-brightness'])
+const NEVER_READ = new Set(['--bulma-notices-box-shadow', '--bulma-text-title-l', '--bulma-grey-dark', '--bulma-grey-darker', '--bulma-scheme-brightness', '--bulma-background-hover', '--bulma-background-active', '--bulma-scheme-invert-bis', '--bulma-scheme-invert-ter'])
 // Bulma's palette of a color: Buefy reads some of the shades, apps may read any.
 const PALETTE = /^--bulma-(primary|link|info|success|warning|danger|white|black|light|dark|text)(-|$)/
 
@@ -64,8 +104,6 @@ const ACCEPTED_UPSTREAM = {
   'transition-timing-function': ['transition', 'transition-timing-function']
 }
 
-const normalize = (selector) =>
-  selector.replace(/\s+/g, ' ').replace(/::(before|after)/g, ':$1').replace(/="([^"]*)"/g, '=$1').trim()
 
 const buefyDir = process.env.BUEFY_DIR ?? path.join(root, 'node_modules/buefy')
 const { version } = JSON.parse(readFileSync(path.join(buefyDir, 'package.json'), 'utf8'))
@@ -108,8 +146,10 @@ const SHEETS = {
   // Every row of the kit's tables, also those that no published theme uses yet.
   'the kit': fixture('@include kit.theme(looks.$dense);')
 }
+// The recipes, which style more of a control than Buefy does. Here the selectors count.
+const COLUMNS = Object.fromEntries(['elevated', 'fluent', 'glass', 'compact'].map((name) => [`the recipes of ${name}`, compileSass(`@use "src/kit"; @use "tests/fixtures/columns"; @include kit.theme(columns.$${name});`)]))
 
-for (const [theme, css] of Object.entries(SHEETS)) {
+for (const [theme, css] of Object.entries({ ...SHEETS, ...COLUMNS })) {
   test(`${theme}: overrides match the selectors and variables Buefy declares`, () => {
     const problems = []
     let checked = 0
@@ -130,6 +170,17 @@ for (const [theme, css] of Object.entries(SHEETS)) {
         if (rule.parent.params?.includes('forced-colors')) {
           // System colors and states have no counterpart in Buefy. The classes must exist.
           for (const [name] of base.matchAll(/\.[\w-]+/g)) if (!upstream.classes.has(name)) problems.push(`${base}: ${name} no longer exists in Buefy`)
+          continue
+        }
+        if (theme in COLUMNS && base && !HOST.test(rel)) {
+          // An island sets every variable of a mode, whatever the element is.
+          if (mapped.some((d) => d.prop === '--bulma-scheme-main-l')) continue
+          if (OWN.has(rel)) {
+            for (const [name] of rel.matchAll(/\.[a-z][\w-]*/g)) if (!upstream.classes.has(name)) problems.push(`${rel}: ${name} no longer exists in Buefy`)
+            continue
+          }
+          if (!known) problems.push(`${rel}: selector no longer exists in Buefy`)
+          else for (const d of mapped) if (d.prop.startsWith('--bulma-') && !known.has(d.prop) && !INHERITED.has(d.prop)) problems.push(`${rel}: Buefy no longer declares ${d.prop} on this selector`)
           continue
         }
         const only = SELECTOR_ONLY[base] ?? []
