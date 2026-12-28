@@ -1,0 +1,236 @@
+// Fields, select, checkbox, radio and switch.
+
+@use "sass:selector";
+@use "../select";
+
+// Buefy and Bulma set the variables of a field on all of these.
+$_vars: ".control, .input, .textarea, .select";
+$_fields: ".input, .textarea, .select select, .taginput .taginput-container, .taginput .taginput-container.is-focusable";
+$_focused: ".input:focus, .textarea:focus, .select select:focus, .taginput .taginput-container:focus-within, .input.is-focused, .textarea.is-focused, .select select.is-focused, .taginput .taginput-container.is-focused";
+// Fields with a color keep it all around.
+$_plain: ":where(:not(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger, :disabled, .is-static, :is(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger) > select))";
+
+$_check: '.b-checkbox.checkbox input[type="checkbox"]';
+$_radio: '.b-radio.radio input[type="radio"]';
+$_switch: '.switch input[type="checkbox"]';
+
+// The shade of a color that shows on the page.
+@function _accent-text($color: primary) {
+  @return hsl(var(--bulma-#{$color}-h) var(--bulma-#{$color}-s) var(--bulma-#{$color}-on-scheme-l));
+}
+@function _strong() {
+  @return hsl(var(--bulma-scheme-h) var(--bulma-scheme-s) var(--buefy-border-strong-l));
+}
+@function _focus-line() {
+  @return hsl(var(--bulma-input-focus-h) var(--bulma-input-focus-s) var(--bulma-input-focus-l));
+}
+
+@mixin rules($looks) {
+  // --- fields ---
+  @include select.where($looks, "controls.input", box, line) {
+    #{$_vars} {
+      --bulma-input-placeholder-color: var(--bulma-text-weak);
+      --bulma-input-icon-color: var(--bulma-text-weak);
+    }
+    // With :where() the fields that Bulma makes transparent or gray keep that.
+    #{selector.append($_fields, ":where(:not(.is-static, [disabled], fieldset[disabled] *))")} {
+      background-color: var(--buefy-field);
+    }
+    .input,
+    .textarea,
+    .taginput .taginput-container {
+      box-shadow: none;
+    }
+    // Bulma: the fill shade, which can be too close to the page for an edge.
+    @each $color in (primary, link, info, success, warning, danger) {
+      .input.is-#{$color},
+      .textarea.is-#{$color},
+      .select.is-#{$color},
+      .taginput .taginput-container.is-#{$color} {
+        --bulma-input-border-l: var(--bulma-#{$color}-on-scheme-l);
+        --bulma-input-focus-l: var(--bulma-#{$color}-on-scheme-l);
+      }
+    }
+  }
+  @include select.where($looks, "controls.input", box) {
+    #{$_vars} {
+      --bulma-input-border-l: var(--buefy-border-strong-l);
+    }
+  }
+  @include select.where($looks, "controls.input", line) {
+    #{$_vars} {
+      --bulma-input-border-l: var(--bulma-border-l);
+    }
+    #{selector.append($_fields, $_plain)} {
+      border-block-end-color: _strong();
+    }
+  }
+
+  // --- focus of fields ---
+  @include select.where($looks, "controls.input-focus", glow, edge) {
+    #{$_vars} {
+      --bulma-input-focus-h: var(--bulma-primary-h);
+      --bulma-input-focus-s: var(--bulma-primary-s);
+      --bulma-input-focus-l: var(--bulma-primary-on-scheme-l);
+    }
+  }
+  @include select.where($looks, "controls.input-focus", glow) {
+    #{$_vars} {
+      --bulma-input-focus-shadow-size: 0 0 0 3px;
+      --bulma-input-focus-shadow-alpha: 0.2;
+    }
+  }
+  @include select.where($looks, "controls.input-focus", edge) {
+    #{$_focused} {
+      box-shadow: inset 0 0 0 1px _focus-line();
+    }
+  }
+  @include select.where($looks, "controls.input", line) {
+    #{$_vars} {
+      --bulma-input-focus-h: var(--bulma-primary-h);
+      --bulma-input-focus-s: var(--bulma-primary-s);
+      --bulma-input-focus-l: var(--bulma-primary-on-scheme-l);
+    }
+    #{$_focused} {
+      border-color: var(--bulma-input-border-color) var(--bulma-input-border-color) _focus-line();
+      box-shadow: inset 0 -1px 0 _focus-line();
+    }
+  }
+
+  // --- select ---
+  @include select.where($looks, "controls.select-arrow", thin, small) {
+    // Bulma: size and stroke are literals.
+    .select:not(.is-multiple):not(.is-loading)::after {
+      border-width: 1.5px;
+      width: 0.5em;
+      height: 0.5em;
+    }
+    .select {
+      --bulma-arrow-color: var(--bulma-text-weak);
+    }
+  }
+  @include select.where($looks, "controls.select-arrow", small) {
+    .select {
+      --bulma-arrow-color: var(--bulma-text-strong);
+    }
+  }
+
+  // --- checkbox and radio ---
+  @include select.where($looks, "controls.check", field) {
+    .b-checkbox {
+      --bulma-checkbox-background-color: var(--buefy-field);
+      --bulma-checkbox-border-color: #{_accent-text()};
+      --bulma-checkbox-shadow: none;
+    }
+    .b-radio {
+      --bulma-radio-border-color: #{_strong()};
+      --bulma-radio-active-background-color: #{_accent-text()};
+      --bulma-radio-shadow: none;
+    }
+    // Buefy: the mark is a light shade of the color, which can be unreadable on it.
+    @each $color in (primary, link, info, success, warning, danger) {
+      #{$_check} + .check.is-#{$color} {
+        --bulma-checkbox-border-color: #{_accent-text($color)};
+        --bulma-checkbox-checkmark-color: var(--bulma-#{$color}-invert);
+      }
+      #{$_radio} + .check.is-#{$color} {
+        --bulma-radio-active-background-color: #{_accent-text($color)};
+      }
+    }
+    #{$_check} + .check {
+      border-color: _strong();
+    }
+    #{$_radio} + .check {
+      background-color: var(--buefy-field);
+    }
+    // Buefy: focus is a faint shadow, or nothing.
+    #{$_check}:focus-visible + .check,
+    #{$_radio}:focus-visible + .check {
+      outline: var(--buefy-focus-ring-width, 2px) solid var(--buefy-focus-ring-color);
+      outline-offset: var(--buefy-focus-ring-offset, 1px);
+    }
+  }
+
+  // --- switch ---
+  @include select.where($looks, "controls.switch", filled, outlined, raised) {
+    .switch {
+      --bulma-switch-width: var(--buefy-switch-width);
+      --bulma-switch-active-background-color: var(--bulma-primary);
+      --_buefy-thumb-on: var(--bulma-primary-invert);
+      --_buefy-edge-on: #{_accent-text()};
+    }
+    @each $color in ("white", "light", link, info, success, warning, danger) {
+      .switch .check:where(.is-#{$color}) {
+        --_buefy-thumb-on: var(--bulma-#{$color}-invert);
+        --_buefy-edge-on: #{_accent-text($color)};
+      }
+    }
+    // An app can give the track a color while it is off.
+    @each $color in (primary, link, info, success, warning, danger) {
+      .switch .check:where(.is-#{$color}-passive) {
+        --_buefy-thumb-off: var(--bulma-#{$color}-invert);
+      }
+    }
+    #{$_switch} + .check {
+      height: var(--buefy-switch-height);
+      padding: calc((var(--buefy-switch-height) - var(--buefy-switch-thumb)) / 2 - 1px);
+      border: 1px solid _strong();
+      border-radius: var(--buefy-radius-switch, 999px);
+    }
+    // Buefy: is-rounded, which is the default, has a rule of its own.
+    .switch.is-rounded input[type="checkbox"] + .check {
+      border-radius: var(--buefy-radius-switch, 999px);
+    }
+    .switch.is-rounded input[type="checkbox"] + .check:before,
+    #{$_switch} + .check:before {
+      border-radius: var(--buefy-radius-switch-thumb, 999px);
+    }
+    #{$_switch} + .check:before {
+      width: var(--buefy-switch-thumb);
+      height: var(--buefy-switch-thumb);
+      background-color: var(--_buefy-thumb-off);
+      box-shadow: none;
+    }
+    #{$_switch}:checked + .check {
+      border-color: var(--_buefy-edge-on);
+    }
+    // Buefy moves the thumb by its own width, which fits one proportion only.
+    #{$_switch}:checked + .check:before {
+      background-color: var(--_buefy-thumb-on);
+      transform: translate3d(calc(var(--buefy-switch-width) - var(--buefy-switch-height)), 0, 0);
+    }
+    :where([dir="rtl"]) #{$_switch}:checked + .check:before {
+      transform: translate3d(calc(var(--buefy-switch-height) - var(--buefy-switch-width)), 0, 0);
+    }
+    #{$_switch}:focus-visible + .check {
+      outline: var(--buefy-focus-ring-width, 2px) solid var(--buefy-focus-ring-color);
+      outline-offset: var(--buefy-focus-ring-offset, 1px);
+    }
+  }
+  @include select.where($looks, "controls.switch", filled) {
+    .switch {
+      --bulma-switch-background-color: #{_strong()};
+      --_buefy-thumb-off: var(--bulma-scheme-main);
+    }
+  }
+  @include select.where($looks, "controls.switch", outlined) {
+    .switch {
+      --bulma-switch-background-color: var(--buefy-surface-sunken);
+      --_buefy-thumb-off: #{_strong()};
+    }
+  }
+  @include select.where($looks, "controls.switch", raised) {
+    .switch {
+      --bulma-switch-background-color: hsl(var(--bulma-text-h) var(--bulma-text-s) var(--bulma-text-l) / 0.16);
+      --_buefy-thumb-off: white;
+    }
+    #{$_switch} + .check:before {
+      box-shadow:
+        0 0 0 1px _strong(),
+        0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+    #{$_switch}:checked + .check:before {
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+  }
+}

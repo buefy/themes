@@ -6,7 +6,9 @@
 // - Otherwise a selector weighs what Bulma's or Buefy's own weighs.
 
 @use "button";
+@use "form";
 
 @mixin rules($looks) {
   @include button.rules($looks);
+  @include form.rules($looks);
 }
