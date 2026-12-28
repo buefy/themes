@@ -1,0 +1,154 @@
+// Tables.
+
+@use "../select";
+@use "marker";
+
+$_not-first: ":where(:not(:first-child))";
+$_cards: ".b-table .table-wrapper.has-mobile-cards";
+$_card-row: "tr:not(.detail):not(.is-empty):not(.table-footer) td";
+
+// The color of the surface and one on it. Both can be translucent, the result is not.
+@function _solid($color) {
+  $raised: var(--buefy-surface-raised);
+  @return linear-gradient(#{$color}, #{$color}), linear-gradient(#{$raised}, #{$raised}), var(--buefy-surface-page);
+}
+
+@mixin rules($looks) {
+  @include select.where($looks, "controls.table", rows, grid) {
+    .table {
+      // The table lies on a surface that has a color.
+      --bulma-table-background-color: transparent;
+      --bulma-table-color: var(--bulma-text);
+      --bulma-table-cell-border-color: var(--buefy-divider);
+      --bulma-table-cell-border-width: 0 0 1px;
+      --bulma-table-head-cell-border-width: 0 0 1px;
+      --bulma-table-foot-cell-border-width: 1px 0 0;
+      --bulma-table-row-hover-background-color: var(--buefy-hover);
+      --bulma-table-striped-row-even-hover-background-color: var(--buefy-hover);
+    }
+    // The table scrolls below these, so they are solid.
+    .b-table .table-wrapper.has-sticky-header tr:first-child th,
+    .b-table .table th.is-sticky {
+      background: _solid(var(--bulma-table-head-background-color));
+    }
+    .b-table .table td.is-sticky {
+      background: _solid(transparent);
+    }
+    .b-table .table.is-striped tbody tr:not(.is-selected):nth-child(even) td.is-sticky {
+      background: _solid(var(--bulma-table-striped-row-even-background-color));
+    }
+    .b-table .table tr.is-selected td.is-sticky {
+      background: _solid(var(--bulma-table-row-active-background-color));
+    }
+    @media screen and (max-width: 768px) {
+      #{$_cards} tr {
+        border: 1px solid var(--buefy-divider);
+        border-radius: min(var(--bulma-radius-large), 14px);
+        box-shadow: none;
+      }
+      #{$_cards} thead tr {
+        border-width: 0;
+      }
+      #{$_cards} #{$_card-row} {
+        border-bottom-color: var(--buefy-divider);
+      }
+    }
+  }
+
+  @include select.where($looks, "controls.table", grid) {
+    .table,
+    .b-table .table {
+      border: 1px solid var(--buefy-divider);
+    }
+    @media screen and (min-width: 769px), print {
+      .table td#{$_not-first},
+      .table th#{$_not-first},
+      .table thead td#{$_not-first},
+      .table thead th#{$_not-first},
+      .table tfoot td#{$_not-first},
+      .table tfoot th#{$_not-first} {
+        border-inline-start-width: 1px;
+      }
+    }
+    @media screen and (max-width: 768px) {
+      .b-table .table:where(.has-mobile-cards *) {
+        border-color: transparent;
+      }
+    }
+  }
+
+  @include select.where($looks, "controls.table-head", plain, strip) {
+    .table {
+      --bulma-table-head-cell-color: var(--bulma-text-weak);
+    }
+  }
+  @include select.where($looks, "controls.table-head", strip) {
+    .table {
+      --bulma-table-head-background-color: var(--buefy-surface-sunken);
+    }
+  }
+
+  @include select.where($looks, "controls.table-stripes", none) {
+    .table {
+      --bulma-table-striped-row-even-background-color: transparent;
+    }
+  }
+  @include select.where($looks, "controls.table-stripes", soft) {
+    .table {
+      --bulma-table-striped-row-even-background-color: hsl(var(--bulma-text-h) var(--bulma-text-s) var(--bulma-text-l) / 0.03);
+    }
+  }
+
+  @include select.where($looks, "controls.table-selected", chosen, tonal, tinted) {
+    // Bulma draws the lines of the selected row in the color of its text.
+    .table tr.is-selected td,
+    .table tr.is-selected th {
+      border-color: var(--buefy-divider);
+    }
+    // Buefy: the checkbox swaps the two colors of the row, which needs them to be opaque.
+    .b-table .table tr.is-selected .checkbox input:checked + .check {
+      background: var(--bulma-checkbox-active-background-color);
+      border-color: var(--bulma-checkbox-border-color);
+    }
+  }
+  @include select.where($looks, "controls.table-selected", chosen) {
+    .table {
+      --bulma-table-row-active-background-color: var(--buefy-chosen);
+      --bulma-table-row-active-color: var(--buefy-chosen-text);
+    }
+  }
+  @include select.where($looks, "controls.table-selected", tonal) {
+    .table {
+      --bulma-table-row-active-background-color: var(--buefy-tonal);
+      --bulma-table-row-active-color: var(--buefy-tonal-text);
+    }
+  }
+  @include select.where($looks, "controls.table-selected", tinted) {
+    .table {
+      --bulma-table-row-active-background-color: var(--buefy-tonal);
+      --bulma-table-row-active-color: var(--bulma-text-strong);
+    }
+    .table tr.is-selected a {
+      color: var(--buefy-tonal-text);
+    }
+  }
+  @include select.where($looks, "shape.row") {
+    .table tr:where(.is-selected) td:where(:first-child) {
+      border-start-start-radius: var(--buefy-radius-row);
+      border-end-start-radius: var(--buefy-radius-row);
+    }
+    .table tr:where(.is-selected) td:where(:last-child) {
+      border-start-end-radius: var(--buefy-radius-row);
+      border-end-end-radius: var(--buefy-radius-row);
+    }
+  }
+  @include select.where($looks, "controls.table-marker", bar) {
+    // Not ::before: Buefy has the label of a cell there on small screens.
+    .table tr:where(.is-selected) td:where(:first-child) {
+      box-shadow: inset var(--buefy-marker-width, 3px) 0 0 var(--bulma-primary-on-scheme);
+    }
+    .table:where([dir="rtl"] *) tr:where(.is-selected) td:where(:first-child) {
+      box-shadow: inset calc(-1 * var(--buefy-marker-width, 3px)) 0 0 var(--bulma-primary-on-scheme);
+    }
+  }
+}
