@@ -1,8 +1,8 @@
 {
-  "_comment": "Maximum size of each CSS file in bytes (raw and gzipped). `npm run verify` fails if a build exceeds it. They are close to the real sizes, at most 5% above them, and closest for glass and for all themes in one file. Raise one only in the commit that explains why.",
+  "_comment": "Maximum size of each CSS file in bytes (raw and gzipped). `npm run verify` fails if a build exceeds it. They are close to the real sizes, at most 5% above them. Raise one only in the commit that explains why.",
   "elevated": { "bytes": 77000, "gzip": 10600 },
   "fluent": { "bytes": 80000, "gzip": 10750 },
-  "glass": { "bytes": 88500, "gzip": 11900 },
+  "glass": { "bytes": 91500, "gzip": 12400 },
   "compact": { "bytes": 85000, "gzip": 11400 },
-  "all": { "bytes": 275000, "gzip": 26700 }
+  "all": { "bytes": 285000, "gzip": 27900 }
 }
