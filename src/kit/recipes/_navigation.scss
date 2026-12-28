@@ -1,0 +1,216 @@
+// Navbar, sidebar and side menu.
+
+@use "../material";
+@use "../select";
+@use "marker";
+
+// A navbar or sidebar in a color of the app keeps it, and Bulma's text colors for it.
+$_colors: ".is-white, .is-black, .is-light, .is-dark, .is-text, .is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger";
+// Buefy's static sidebar has the class navbar too.
+$_navbar: ".navbar:where(:not(.sidebar-content))";
+$_plain: ".navbar:where(:not(.sidebar-content, #{$_colors}))";
+$_sidebar: ".b-sidebar .sidebar-content:where(:not(#{$_colors}))";
+$_static: ".b-sidebar .sidebar-content.is-static:where(:not(#{$_colors}))";
+$_in-bar: ":where(.navbar:not(#{$_colors}) *)";
+$_top: "#{$_in-bar}:where(:not(.navbar-dropdown *, .is-tab))";
+$_menu-items: ".menu-list a, .menu-list button, .menu-list .menu-item";
+
+@mixin _each-menu-item($state) {
+  .menu-list a#{$state},
+  .menu-list button#{$state},
+  .menu-list .menu-item#{$state} {
+    @content;
+  }
+}
+
+@mixin rules($looks) {
+  // --- navbar ---
+  @include select.where($looks, "controls.navbar", surface, plain, inverse, floating) {
+    #{$_plain} {
+      --bulma-navbar-item-color: var(--bulma-text);
+      --bulma-navbar-burger-color: var(--bulma-text-strong);
+      --bulma-navbar-dropdown-arrow: var(--bulma-text-weak);
+      --bulma-navbar-dropdown-background-color: var(--buefy-surface-overlay);
+      --bulma-navbar-dropdown-border-width: 0px;
+      --bulma-navbar-dropdown-item-background-l: initial;
+    }
+    // Bulma: in a navbar, the box is squared at the top and has a shadow of its own.
+    @media screen and (min-width: 1024px) {
+      .navbar-dropdown#{$_in-bar} {
+        box-shadow: var(--buefy-elevation-2);
+      }
+    }
+    #{$_navbar} {
+      padding: var(--buefy-navbar-padding, 0);
+    }
+    a.navbar-item#{$_top}#{marker.$pointed},
+    .navbar-link#{$_top}#{marker.$pointed} {
+      background-color: var(--buefy-hover);
+    }
+    .navbar-dropdown a.navbar-item:not(.is-active, .is-selected):where(:hover)#{$_in-bar} {
+      background-color: var(--buefy-hover);
+    }
+  }
+  @include select.where($looks, "controls.navbar", surface, plain, inverse, floating) {
+    // Bulma: the text color of an active item does not reach it.
+    .navbar-dropdown a.navbar-item#{marker.$active}#{$_in-bar} {
+      @include marker.chosen();
+    }
+  }
+  @include select.where($looks, "controls.navbar", surface) {
+    #{$_plain} {
+      --bulma-navbar-background-color: var(--buefy-surface-raised);
+    }
+    #{$_navbar} {
+      box-shadow: var(--buefy-elevation-2);
+    }
+  }
+  @include select.where($looks, "controls.navbar", plain) {
+    #{$_plain} {
+      --bulma-navbar-background-color: var(--buefy-surface-page);
+    }
+    // A fixed one covers what scrolls below it.
+    #{$_plain}:where(:not([class*="is-fixed"])) {
+      background-color: transparent;
+    }
+  }
+  @include select.where($looks, "controls.navbar", inverse) {
+    #{$_plain} {
+      --bulma-navbar-background-color: var(--buefy-bar);
+    }
+  }
+  @include select.where($looks, "controls.navbar", floating) {
+    #{$_plain} {
+      --bulma-navbar-background-color: var(--buefy-surface-overlay);
+    }
+    // The bar is a layer: a filter on the navbar itself would hold fixed menus inside it.
+    #{$_navbar} {
+      isolation: isolate;
+      background-color: transparent;
+      padding-block-start: var(--buefy-bar-gap, 0.75rem);
+      padding-inline: calc(var(--buefy-bar-gap, 0.75rem) * 2);
+    }
+    #{$_navbar}:where(.is-fixed-bottom) {
+      padding-block: 0 var(--buefy-bar-gap, 0.75rem);
+    }
+    // The height of the navbar has the gap in it.
+    #{$_navbar} :where(.navbar-brand, .navbar-tabs, .container) {
+      min-height: calc(var(--bulma-navbar-height) - var(--buefy-bar-gap, 0.75rem));
+    }
+    #{$_navbar}:before {
+      content: "";
+      position: absolute;
+      inset: var(--buefy-bar-gap, 0.75rem) var(--buefy-bar-gap, 0.75rem) 0;
+      z-index: -1;
+      pointer-events: none;
+      // Half of the closed bar at most, so that the open menu on a phone has no huge corners.
+      border-radius: min(
+        var(--buefy-radius-bar, var(--bulma-radius-large)),
+        (var(--bulma-navbar-height) - var(--buefy-bar-gap, 0.75rem)) / 2
+      );
+      background-color: var(--bulma-navbar-background-color);
+      box-shadow: var(--buefy-elevation-2);
+    }
+    #{$_navbar}:where(.is-fixed-bottom):before {
+      inset-block: 0 var(--buefy-bar-gap, 0.75rem);
+    }
+    @media screen and (max-width: 1023px) {
+      .navbar-menu {
+        background-color: transparent;
+        box-shadow: none;
+      }
+    }
+  }
+  @include select.where($looks, "material.surfaces", navbar) {
+    @include material.layer("#{$_plain}:before");
+  }
+
+  // --- active item of the navbar ---
+  @include select.where($looks, "controls.navbar-marker", fill) {
+    a.navbar-item#{$_top}#{marker.$active},
+    .navbar-link#{$_top}#{marker.$active} {
+      @include marker.chosen();
+    }
+    @media screen and (min-width: 1024px) {
+      a.navbar-item#{$_top},
+      .navbar-link#{$_top} {
+        margin: 0.5rem 0.125rem;
+        border-radius: var(--buefy-radius-item, var(--bulma-radius));
+      }
+      :where(.navbar-brand) a.navbar-item {
+        margin-inline: 0;
+      }
+    }
+  }
+  @include select.where($looks, "controls.navbar-marker", bar) {
+    a.navbar-item#{$_top}#{marker.$active},
+    .navbar-link#{$_top}#{marker.$active} {
+      background-color: transparent;
+      color: var(--bulma-text-strong);
+      font-weight: var(--buefy-chosen-weight, 600);
+    }
+    a.navbar-item#{$_top}#{marker.$active}::before,
+    .navbar-link#{$_top}#{marker.$active}::before {
+      @include marker.bar-below();
+      bottom: var(--buefy-marker-inset, 0px);
+    }
+  }
+
+  // --- sidebar ---
+  @include select.where($looks, "controls.sidebar", plain, ruled, floating) {
+    #{$_sidebar} {
+      background-color: var(--buefy-surface-overlay);
+    }
+    #{$_static} {
+      background-color: transparent;
+      box-shadow: none;
+    }
+  }
+  @include select.where($looks, "controls.sidebar", ruled) {
+    #{$_static} {
+      border-inline-end: 1px solid var(--buefy-divider);
+      background-color: var(--buefy-surface-sunken);
+    }
+    #{$_static}:where(.is-right) {
+      border-inline: 1px solid var(--buefy-divider) 0;
+    }
+  }
+  @include select.where($looks, "controls.sidebar", floating) {
+    #{$_static} {
+      position: relative;
+      isolation: isolate;
+      padding: calc(var(--buefy-bar-gap, 0.75rem) * 2);
+    }
+    #{$_static}:before {
+      content: "";
+      position: absolute;
+      inset: var(--buefy-bar-gap, 0.75rem);
+      z-index: -1;
+      pointer-events: none;
+      border-radius: var(--bulma-radius-large);
+      background-color: var(--buefy-surface-overlay);
+      box-shadow: var(--buefy-elevation-1);
+    }
+  }
+  @include select.where($looks, "material.surfaces", sidebar) {
+    @include material.layer("#{$_static}:before");
+  }
+
+  // --- side menu ---
+  @include select.where($looks, "controls.menu", fill, bar) {
+    @include _each-menu-item(marker.$pointed) {
+      background-color: var(--buefy-hover);
+    }
+    @include _each-menu-item(marker.$active) {
+      @include marker.chosen();
+    }
+  }
+  @include select.where($looks, "controls.menu", bar) {
+    #{$_menu-items} {
+      position: relative;
+    }
+    @include _each-menu-item("#{marker.$active}::before") {
+      @include marker.bar-start();
+    }
+  }
+}

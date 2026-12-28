@@ -8,6 +8,7 @@
 @use "button";
 @use "form";
 @use "marker";
+@use "navigation";
 @use "table";
 @use "tabs";
 
@@ -16,5 +17,6 @@
   @include form.rules($looks);
   @include tabs.rules($looks);
   @include table.rules($looks);
+  @include navigation.rules($looks);
   @include marker.focus($looks);
 }
