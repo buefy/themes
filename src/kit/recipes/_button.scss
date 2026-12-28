@@ -1,0 +1,248 @@
+// Buttons, pagination and tags.
+
+@use "../select";
+
+// A fill of the default button or tag can be translucent, one of a color class never is,
+// because its text would become unreadable. No selector tells them apart, since an app can
+// have color classes of its own. But every color class sets the lightness of the fill. So
+// the default gets 200% on top of its lightness as a mark, which these take off again.
+$_mark: 200%;
+@function marked($l) {
+  @return calc(#{$l} + #{$_mark});
+}
+@function _is-marked($l, $yes) {
+  @return clamp(0%, (#{$l} - 150%) * 1000, #{$yes});
+}
+@function fill($h, $s, $l, $opacity) {
+  @return hsl(#{$h} #{$s} calc(#{$l} - #{_is-marked($l, $_mark)}) / clamp(#{$opacity}, (150% - #{$l}) * 1000, 100%));
+}
+
+$_colors: ".is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger";
+$_filled: ".button:where(#{$_colors}):where(:not(.is-outlined, .is-inverted, .is-light, .is-text, .is-ghost, [disabled], fieldset[disabled] *))";
+$_flat: ":where(:not(.is-text, .is-ghost, .is-outlined, .is-static, [disabled], fieldset[disabled] *))";
+$_pages: ".pagination-previous, .pagination-next, .pagination-link:where(:not(.is-current))";
+
+@mixin _translucent() {
+  .button {
+    --bulma-button-border-width: 0px;
+    --bulma-button-outer-shadow-a: 0;
+    --_buefy-opacity: var(--buefy-control-opacity);
+    background-color: fill(
+      var(--bulma-button-h),
+      var(--bulma-button-s),
+      "(var(--bulma-button-background-l) + var(--bulma-button-background-l-delta))",
+      var(--_buefy-opacity)
+    );
+  }
+  .button:where(:hover, :active, .is-hovered) {
+    --_buefy-opacity: var(--buefy-control-opacity-hover);
+  }
+}
+
+@mixin rules($looks) {
+  // --- default button ---
+  @include select.where($looks, "controls.button", outlined) {
+    .button {
+      --bulma-button-outer-shadow-a: 0;
+    }
+    .pagination {
+      --bulma-pagination-item-outer-shadow-a: 0;
+    }
+  }
+  @include select.where($looks, "borders.button-edge", strong) {
+    .button {
+      --bulma-button-border-l: var(--buefy-border-strong-l);
+    }
+    .pagination {
+      --bulma-pagination-item-border-l: var(--buefy-border-strong-l);
+    }
+  }
+  @include select.where($looks, "controls.button", tonal) {
+    @include _translucent();
+    .button {
+      --bulma-button-h: var(--bulma-primary-h);
+      --bulma-button-s: var(--bulma-primary-s);
+      --bulma-button-l: var(--bulma-primary-on-scheme-l);
+      --bulma-button-background-l: #{marked(var(--buefy-tonal-l))};
+      --bulma-button-color-l: var(--buefy-tonal-text-l);
+      --bulma-button-disabled-background-color: var(--buefy-tonal);
+    }
+    .pagination {
+      --bulma-pagination-item-border-width: 0px;
+      --bulma-pagination-item-outer-shadow-a: 0;
+    }
+    #{$_pages} {
+      background-color: var(--buefy-surface-sunken);
+    }
+  }
+  @include select.where($looks, "controls.button", glass) {
+    @include _translucent();
+    .button {
+      --bulma-button-background-l: #{marked(100%)};
+      --bulma-button-disabled-background-color: #{hsl(0 0% 100% / var(--buefy-control-opacity))};
+    }
+    .button#{$_flat} {
+      box-shadow:
+        inset 0 0 0 1px var(--buefy-edge),
+        0 1px 2px rgba(0, 0, 0, 0.1),
+        0 4px 12px rgba(0, 0, 0, 0.07);
+    }
+    .pagination {
+      --bulma-pagination-item-border-width: 0px;
+      --bulma-pagination-item-outer-shadow-a: 0;
+    }
+    #{$_pages} {
+      background-color: #{hsl(0 0% 100% / var(--buefy-control-opacity))};
+      box-shadow: inset 0 0 0 1px var(--buefy-edge);
+    }
+  }
+
+  // --- under the pointer, pressed, disabled ---
+  @include select.where($looks, "states.hover", darker, lift, brighter) {
+    // Away from the color of the text, so that contrast grows.
+    #{$_filled} {
+      --bulma-button-hover-background-l-delta: calc((50% - var(--bulma-button-color-l)) * 0.1);
+      --bulma-button-active-background-l-delta: calc((50% - var(--bulma-button-color-l)) * 0.2);
+    }
+  }
+  @include select.where($looks, "states.hover", lift) {
+    .button {
+      transition-property: background-color, border-color, box-shadow, color, transform;
+    }
+    .button#{$_flat}:where(:hover:not(:active)) {
+      transform: translateY(var(--buefy-hover-shift));
+      box-shadow: var(--buefy-elevation-1);
+    }
+  }
+  @include select.where($looks, "states.hover", brighter) {
+    .button {
+      transition-property: background-color, border-color, box-shadow, color, transform;
+    }
+  }
+
+  // --- filled buttons ---
+  @include select.where($looks, "controls.button-fill", gradient) {
+    #{$_filled} {
+      --_buefy-top: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      // Darker towards the bottom under white text, lighter under dark text.
+      background-image: linear-gradient(transparent, #{hsl(0 0% calc(100% - var(--bulma-button-color-l)) / 0.15)});
+      box-shadow: var(--_buefy-top);
+    }
+  }
+  @include select.where($looks, "controls.button-shadow", tinted) {
+    #{$_filled} {
+      --_buefy-tint: var(--bulma-button-h) var(--bulma-button-s) calc(var(--bulma-button-background-l) * 0.8);
+      box-shadow:
+        var(--_buefy-top, 0 0 transparent),
+        0 1px 2px #{hsl(var(--_buefy-tint) / 0.3)},
+        0 6px 16px #{hsl(var(--_buefy-tint) / 0.28)};
+    }
+  }
+
+  @include select.where($looks, "states.disabled", fade) {
+    .button {
+      --bulma-button-disabled-opacity: var(--buefy-disabled-opacity, 0.4);
+    }
+  }
+  @include select.where($looks, "states.disabled", gray) {
+    .button {
+      --bulma-button-disabled-opacity: 1;
+      --bulma-button-disabled-background-color: var(--buefy-surface-sunken);
+      --bulma-button-disabled-border-color: var(--buefy-divider);
+    }
+    .button[disabled],
+    fieldset[disabled] .button {
+      color: hsl(var(--bulma-text-h) var(--bulma-text-s) var(--bulma-text-weak-l) / 0.7);
+    }
+    // Bulma: each color has a rule of its own.
+    .button:is(#{$_colors})[disabled],
+    fieldset[disabled] .button:is(#{$_colors}) {
+      background-color: var(--buefy-surface-sunken);
+      border-color: var(--buefy-divider);
+    }
+  }
+
+  // --- focus ---
+  @include select.where($looks, "controls.button", outlined, tonal, glass) {
+    // Bulma: a faint glow instead of the outline that links have.
+    .button:focus-visible,
+    .pagination-previous:focus-visible,
+    .pagination-next:focus-visible,
+    .pagination-link:focus-visible {
+      outline: var(--buefy-focus-ring-width, 2px) solid var(--buefy-focus-ring-color);
+      outline-offset: var(--buefy-focus-ring-offset, 1px);
+      box-shadow: 0 0 0 var(--buefy-focus-ring-offset, 1px) var(--buefy-focus-inner);
+    }
+  }
+  @include select.where($looks, "controls.button", tonal, glass) {
+    // Bulma: gives a focused button a border.
+    .button:focus-visible:where(:not(.is-outlined)) {
+      border-color: transparent;
+    }
+  }
+
+  // --- outlined and text buttons ---
+  @include select.where($looks, "controls.button", outlined, tonal, glass) {
+    @each $color in (primary, link, info, success, warning, danger) {
+      .button.is-#{$color}:where(.is-outlined) {
+        --bulma-button-l: var(--bulma-#{$color}-on-scheme-l);
+      }
+    }
+    // A second line inside. A fill would take contrast from the text.
+    .button.is-outlined:where(:hover:not([disabled])) {
+      box-shadow: inset 0 0 0 1px currentColor;
+    }
+  }
+  @include select.where($looks, "borders.outline-width") {
+    .button.is-outlined,
+    .button.is-outlined:hover {
+      --bulma-button-border-width: var(--buefy-outline-width);
+    }
+  }
+  @include select.where($looks, "controls.text-button", plain, accent) {
+    .button {
+      --bulma-button-text-decoration: none;
+      --bulma-button-text-hover-background-color: var(--buefy-hover);
+      --bulma-button-ghost-hover-decoration: none;
+      // Bulma: the fill color, which can be too dark or too light for text.
+      --bulma-button-ghost-hover-color: var(--bulma-link-text-hover);
+    }
+  }
+  @include select.where($looks, "controls.text-button", accent) {
+    .button {
+      --bulma-button-text-color: var(--bulma-link-text);
+      --bulma-button-text-hover-color: var(--bulma-link-text);
+    }
+  }
+
+  // --- tags ---
+  @include select.where($looks, "controls.tag", soft) {
+    .tag {
+      --bulma-tag-background-l: #{marked(var(--buefy-soft-fill-l))};
+      --bulma-tag-color-l: var(--buefy-soft-text-l);
+      background-color: fill(
+        var(--bulma-tag-h),
+        var(--bulma-tag-s),
+        "(var(--bulma-tag-background-l) + var(--bulma-tag-background-l-delta))",
+        var(--buefy-soft-opacity)
+      );
+      box-shadow: inset 0 0 0 1px
+        #{hsl(
+            var(--bulma-tag-h) var(--bulma-tag-s) var(--buefy-soft-line-l) /
+              _is-marked(var(--bulma-tag-background-l), var(--buefy-soft-line-opacity))
+          )};
+    }
+    // Bulma's light shades are the same for every look.
+    .tag:where(.is-light) {
+      @include soft("tag");
+    }
+  }
+}
+
+// Status colors at low strength. $name: the component whose hue and saturation count.
+@mixin soft($name) {
+  background-color: hsl(var(--bulma-#{$name}-h) var(--bulma-#{$name}-s) var(--buefy-soft-fill-l) / var(--buefy-soft-opacity));
+  box-shadow: inset 0 0 0 1px
+    #{hsl(var(--bulma-#{$name}-h) var(--bulma-#{$name}-s) var(--buefy-soft-line-l) / var(--buefy-soft-line-opacity))};
+  color: hsl(var(--bulma-#{$name}-h) var(--bulma-#{$name}-s) var(--buefy-soft-text-l));
+}

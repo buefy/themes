@@ -5,6 +5,8 @@
 //   (also one of the app's own) and an app's rule then win as usual.
 // - Otherwise a selector weighs what Bulma's or Buefy's own weighs.
 
+@use "button";
+
 @mixin rules($looks) {
-  // One group of controls per file.
+  @include button.rules($looks);
 }
