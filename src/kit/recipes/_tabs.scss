@@ -1,0 +1,80 @@
+// Tabs. The types is-boxed and is-toggle are a choice of the app and stay.
+
+@use "../select";
+@use "marker";
+
+$_tabs: ".tabs:where(:not(.is-boxed, .is-toggle))";
+$_vertical: ":where(.b-tabs.is-vertical > .tabs *)";
+
+@mixin rules($looks) {
+  @include select.where($looks, "controls.tabs", line, chips, bar, segmented) {
+    .tabs {
+      --bulma-tabs-border-bottom-color: var(--buefy-divider);
+      --bulma-tabs-link-color: var(--bulma-text-weak);
+      --bulma-tabs-link-active-color: var(--bulma-text-strong);
+    }
+    #{$_tabs} li:where(.is-active) a {
+      font-weight: var(--buefy-chosen-weight, 600);
+    }
+    // Buefy: no outline, and the border that shows the focus is gone in most kinds.
+    .b-tabs .tabs li a:focus-visible {
+      outline: var(--buefy-focus-ring-width, 2px) solid var(--buefy-focus-ring-color);
+      outline-offset: calc(-1 * var(--buefy-focus-ring-width, 2px));
+    }
+  }
+
+  @include select.where($looks, "controls.tabs", chips, bar, segmented) {
+    #{$_tabs} ul,
+    #{$_tabs} a {
+      border-width: 0;
+      margin-bottom: 0;
+    }
+  }
+
+  @include select.where($looks, "controls.tabs", line, bar) {
+    #{$_tabs} a {
+      position: relative;
+      border-bottom-color: transparent;
+    }
+    #{$_tabs} li:where(.is-active) a::after {
+      @include marker.bar-below();
+    }
+    #{$_tabs} li:where(.is-active) a#{$_vertical}::after {
+      inset-block: var(--buefy-marker-inset, 0px);
+      inset-inline: 0 auto;
+      width: var(--buefy-marker-width, 3px);
+      height: auto;
+    }
+  }
+
+  @include select.where($looks, "controls.tabs", chips, segmented) {
+    .tabs {
+      --bulma-tabs-link-active-color: var(--buefy-chosen-text);
+    }
+    #{$_tabs} ul {
+      gap: 0.25rem;
+    }
+    #{$_tabs} a {
+      border-radius: var(--buefy-radius-item, var(--bulma-radius));
+    }
+    #{$_tabs} li:where(:not(.is-active)) a:where(:hover) {
+      background-color: var(--buefy-hover);
+    }
+    #{$_tabs} li:where(.is-active) a {
+      @include marker.chosen();
+    }
+  }
+
+  @include select.where($looks, "controls.tabs", segmented) {
+    #{$_tabs} ul {
+      flex-grow: 0;
+      gap: 0;
+      padding: 3px;
+      border-radius: calc(min(var(--buefy-radius-item, var(--bulma-radius)), 2em) + 3px);
+      background-color: var(--buefy-surface-sunken);
+    }
+    #{$_tabs}:where(.is-fullwidth) ul {
+      flex-grow: 1;
+    }
+  }
+}

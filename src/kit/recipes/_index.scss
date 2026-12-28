@@ -7,8 +7,12 @@
 
 @use "button";
 @use "form";
+@use "marker";
+@use "tabs";
 
 @mixin rules($looks) {
   @include button.rules($looks);
   @include form.rules($looks);
+  @include tabs.rules($looks);
+  @include marker.focus($looks);
 }

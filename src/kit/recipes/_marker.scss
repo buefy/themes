@@ -1,0 +1,46 @@
+// What several recipes share: how an active item looks, and the second focus ring.
+
+@use "../select";
+
+$pointed: ":where(:hover, .is-hovered):where(:not(.is-active, .is-selected, .is-disabled, [disabled]))";
+$active: ":where(.is-active, .is-selected)";
+
+@mixin chosen() {
+  background-color: var(--buefy-chosen);
+  box-shadow: var(--buefy-chosen-shadow);
+  color: var(--buefy-chosen-text);
+  font-weight: var(--buefy-chosen-weight, 600);
+}
+
+// The bar next to an active item, as ::before or ::after of it.
+@mixin bar() {
+  content: "";
+  position: absolute;
+  border-radius: var(--buefy-marker-width, 3px);
+  background-color: hsl(var(--bulma-primary-h) var(--bulma-primary-s) var(--bulma-primary-on-scheme-l));
+  pointer-events: none;
+}
+@mixin bar-below() {
+  @include bar();
+  inset-inline: var(--buefy-marker-inset, 0px);
+  bottom: 0;
+  height: var(--buefy-marker-width, 3px);
+}
+@mixin bar-start() {
+  @include bar();
+  inset-block: var(--buefy-marker-inset, 0px);
+  inset-inline-start: 0;
+  width: var(--buefy-marker-width, 3px);
+}
+
+@mixin focus($looks) {
+  @include select.where($looks, "states.focus-inner.light") {
+    a:focus-visible,
+    button:focus-visible,
+    .b-checkbox.checkbox input[type="checkbox"]:focus-visible + .check,
+    .b-radio.radio input[type="radio"]:focus-visible + .check,
+    .switch input[type="checkbox"]:focus-visible + .check {
+      box-shadow: 0 0 0 var(--buefy-focus-ring-offset, 1px) var(--buefy-focus-inner);
+    }
+  }
+}
