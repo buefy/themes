@@ -37,8 +37,6 @@ export const THUMBNAIL = { width: 160, height: 120, minDifference: 4, maxCorrela
 // different but is still in this list, so remove a pair once its themes are done.
 // `npm run test:difference` ignores the list and fails for every pair.
 export const STILL_ALIKE = [
-  'plain / elevated',
   'plain / glass',
-  'elevated / glass',
   'fluent / glass'
 ]

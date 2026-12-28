@@ -6,14 +6,15 @@ import { SURFACES, launch, shutdown, open, shadow, style, rootVar } from './harn
 import { themeNames } from '../scripts/theme-names.mjs'
 
 // Themes whose page and cards are different layers. In the others both have Bulma's color.
-const LAYERED = { fluent: ['light', 'dark'], compact: ['dark'] }
+const LAYERED = { elevated: ['light', 'dark'], fluent: ['light', 'dark'], compact: ['dark'] }
 // What a recipe draws without the shadow, or on a dark navbar. tests/recipe-*.test.mjs check it.
 const BY_RECIPE = {
+  elevated: ['.modal-card-head', '.switch .check'],
   fluent: ['.modal-card-head', '.switch .check'],
   compact: ['.modal-card-head', '.switch .check', '.navbar .navbar-dropdown.is-boxed']
 }
 // Width and distance of the focus ring.
-const RING = { elevated: ['2px', '2px'], fluent: ['2px', '1px'], glass: ['2px', '2px'], compact: ['2px', '1px'] }
+const RING = { elevated: ['3px', '2px'], fluent: ['2px', '1px'], glass: ['2px', '2px'], compact: ['2px', '1px'] }
 
 before(launch)
 after(shutdown)
