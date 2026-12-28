@@ -1,0 +1,5 @@
+// Entry for @buefy/themes/compact
+@use "../kit";
+@use "../looks/compact";
+
+@include kit.theme(compact.$look);

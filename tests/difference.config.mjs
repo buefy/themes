@@ -40,7 +40,11 @@ export const STILL_ALIKE = [
   'plain / elevated',
   'plain / fluent',
   'plain / glass',
+  'plain / compact',
   'elevated / fluent',
   'elevated / glass',
-  'fluent / glass'
+  'elevated / compact',
+  'fluent / glass',
+  'fluent / compact',
+  'glass / compact'
 ]

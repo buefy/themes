@@ -220,6 +220,7 @@ test('the tarball contains what is needed and nothing else', () => {
     'dist/elevated.css',
     'dist/fluent.css',
     'dist/glass.css',
+    'dist/compact.css',
     'dist/manifest.json',
     'dist/css.d.ts',
     'src/entries/_all.scss',

@@ -18,7 +18,7 @@ labels:
 ### Overview of the problem
 
 **@buefy/themes** version: [X.X.X]
-**Theme**: [elevated / fluent / glass / root entry with data-buefy-theme="..."]
+**Theme**: [elevated / fluent / glass / compact / root entry with data-buefy-theme="..."]
 **Buefy** version: [X.X.X]
 **Bulma** version: [X.X.X]
 **Light or dark**: [light / dark / system]

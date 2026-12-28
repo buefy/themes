@@ -184,7 +184,7 @@ test('the oldest supported Sass builds every entry, without warnings', () => {
     mkdirSync(path.join(app, 'node_modules/@buefy'), { recursive: true })
     symlinkSync(root, path.join(app, 'node_modules/@buefy/themes'))
     symlinkSync(path.join(root, 'node_modules/bulma'), path.join(app, 'node_modules/bulma'))
-    for (const entry of ['/elevated"', '/fluent"', '/glass"', '"', '/fluent" with ($accent: #7957d5, $accent-dark: #b39cf0)', '/fluent" with ($accent: #ffb900)']) {
+    for (const entry of ['/elevated"', '/fluent"', '/glass"', '/compact"', '"', '/fluent" with ($accent: #7957d5, $accent-dark: #b39cf0)', '/fluent" with ($accent: #ffb900)']) {
       const warnings = []
       const [old, current] = [sassOldest, sass].map(
         (s) => s.compileString(`@use "pkg:@buefy/themes${entry};`, { importers: [new s.NodePackageImporter(app)], logger: { warn: (message) => warnings.push(message) } }).css

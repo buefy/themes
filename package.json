@@ -52,6 +52,11 @@
       "sass": "./src/entries/_glass.scss",
       "default": "./dist/glass.css"
     },
+    "./compact": {
+      "types": "./dist/css.d.ts",
+      "sass": "./src/entries/_compact.scss",
+      "default": "./dist/compact.css"
+    },
     "./manifest": "./dist/manifest.json",
     "./package.json": "./package.json"
   },

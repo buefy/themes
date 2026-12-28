@@ -32,6 +32,10 @@ const THEMES = [
     name: 'glass',
     summary:
       'Frosted transient surfaces over an opaque page: dropdown flyouts, modal cards, neutral toasts and snackbars, and an opt-in frosted navbar. Soft shadows, rounder corners.'
+  },
+  {
+    name: 'compact',
+    summary: 'Dense and exact, for data: 13px text and 28px controls, 1px rules and grid lines instead of shadows, ink instead of an accent colour, a dark navbar and nearly square corners.'
   }
 ]
 checkThemePlaces(root, THEMES.map((theme) => theme.name))

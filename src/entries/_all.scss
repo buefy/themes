@@ -13,6 +13,7 @@ $fluent-accent: null !default;
 $fluent-accent-dark: null !default;
 
 @use "../kit";
+@use "../looks/compact";
 @use "../looks/elevated";
 @use "../looks/fluent";
 @use "../looks/glass";
@@ -21,6 +22,7 @@ $fluent-accent-dark: null !default;
   (
     "elevated": elevated.$look,
     "fluent": kit.configure(fluent.$look, $fluent-accent, $fluent-accent-dark, "fluent"),
-    "glass": glass.$look
+    "glass": glass.$look,
+    "compact": compact.$look
   )
 );

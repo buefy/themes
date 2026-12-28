@@ -94,7 +94,7 @@ test('THEME=all: theme buttons set and remove data-buefy-theme, with their own p
     assert.equal(await attr(page, 'data-buefy-theme'), 'fluent', 'starts on fluent')
     assert.deepEqual(
       await pressed(page),
-      { Light: 'false', Dark: 'false', System: 'true', 'No theme': 'false', elevated: 'false', fluent: 'true', glass: 'false' }
+      { Light: 'false', Dark: 'false', System: 'true', 'No theme': 'false', elevated: 'false', fluent: 'true', glass: 'false', compact: 'false' }
     )
     await page.getByRole('button', { name: 'glass', exact: true }).click()
     assert.equal(await attr(page, 'data-buefy-theme'), 'glass')
@@ -232,7 +232,7 @@ test('reduced motion: the gallery removes transitions and animations', async () 
 test('invalid THEME values fail clearly', () => {
   const r = spawnSync('node', ['scripts/playground.mjs'], { cwd: root, env: { ...process.env, THEME: 'nope' }, encoding: 'utf8' })
   assert.notEqual(r.status, 0)
-  assert.match(r.stderr, /THEME must be one of elevated, fluent, glass, all/)
+  assert.match(r.stderr, /THEME must be one of elevated, fluent, glass, compact, all/)
 })
 
 test('app screens: the address picks the view, theme and scheme, and the switchers work', async () => {
