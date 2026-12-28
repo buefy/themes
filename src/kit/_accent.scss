@@ -107,14 +107,18 @@ $support: "(line-height: pow(2, 2))";
 }
 
 // The tokens of $accent in one mode.
-@mixin tokens($accent, $mode, $surface, $bound: null, $ink: 0%) {
+// $fill: false where the same element has the formulas of the fill already. They are the
+// same in both modes.
+@mixin tokens($accent, $mode, $surface, $bound: null, $ink: 0%, $fill: true) {
   $limit: color.text-limit($surface, $mode);
   $parts: color.parts($accent);
   @each $name, $value in $parts {
     --buefy-accent-#{$name}: #{$value};
   }
   --buefy-accent-text-l: #{color.text-l($accent, $mode, $limit, $bound)};
-  @include _fill($ink);
+  @if $fill {
+    @include _fill($ink);
+  }
   @supports #{$support} {
     @include _text($mode, $limit, $bound);
   }

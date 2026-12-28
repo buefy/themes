@@ -199,7 +199,7 @@ $_menu-items: ".menu-list a, .menu-list button, .menu-list .menu-item";
   // --- side menu ---
   @include select.where($looks, "controls.menu", fill, bar) {
     @include _each-menu-item(marker.$pointed) {
-      background-color: var(--buefy-hover);
+      @include marker.hovered("menu-item");
     }
     @include _each-menu-item(marker.$active) {
       @include marker.chosen();

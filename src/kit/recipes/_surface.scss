@@ -107,6 +107,28 @@ $_dialog: ".dialog .modal-card";
       @include button.soft("notification");
     }
   }
+  @include select.where($looks, "controls.message", tonal, stroked, bar) {
+    .message .media {
+      align-items: center;
+    }
+    // Buefy: the icon is 48px, much larger than the text next to it. Icon fonts set their
+    // size on <i> or on its :before.
+    .message .media-left .icon.is-large {
+      width: 2em;
+      height: 2em;
+      > i {
+        font-size: 1.75em;
+      }
+      > i:before {
+        font-size: inherit;
+      }
+    }
+    @each $color in (primary, link, info, success, warning, danger) {
+      .message .media-left .icon.is-#{$color} {
+        color: hsl(var(--bulma-#{$color}-h) var(--bulma-#{$color}-s) var(--bulma-#{$color}-on-scheme-l));
+      }
+    }
+  }
   @include select.where($looks, "controls.message", tonal) {
     .message-body,
     .notification:where(.is-light) {

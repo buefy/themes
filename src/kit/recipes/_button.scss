@@ -97,6 +97,17 @@ $_pages: ".pagination-previous, .pagination-next, .pagination-link:where(:not(.i
     }
   }
 
+  // --- the current page ---
+  @include select.where($looks, "controls.pagination", outlined) {
+    .pagination {
+      --bulma-pagination-selected-item-border-l: var(--bulma-link-on-scheme-l);
+      --bulma-pagination-selected-item-color-l: var(--bulma-link-on-scheme-l);
+    }
+    .pagination-link.is-current {
+      background-color: transparent;
+    }
+  }
+
   // --- under the pointer, pressed, disabled ---
   @include select.where($looks, "states.hover", darker, lift, brighter) {
     // Away from the color of the text, so that contrast grows.

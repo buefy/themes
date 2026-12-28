@@ -5,6 +5,13 @@
 $pointed: ":where(:hover, .is-hovered):where(:not(.is-active, .is-selected, .is-disabled, [disabled]))";
 $active: ":where(.is-active, .is-selected)";
 
+// $name: the item in Bulma's variables. The kit empties their lightness, so the first color
+// exists only while an app sets it.
+@mixin hovered($name) {
+  --_buefy-item: hsl(var(--bulma-#{$name}-h) var(--bulma-#{$name}-s) calc(var(--bulma-#{$name}-background-l) + var(--bulma-#{$name}-background-l-delta)));
+  background-color: var(--_buefy-item, var(--buefy-hover));
+}
+
 @mixin chosen() {
   background-color: var(--buefy-chosen);
   box-shadow: var(--buefy-chosen-shadow);

@@ -89,6 +89,7 @@ $defaults: (
     card-title-size: null,
     dialog-title-size: null,
     toast-size: null,
+    toast-weight: null,
     tag-size: null,
     tag-weight: null
   ),
@@ -138,7 +139,8 @@ $defaults: (
     toast: null,
     snackbar: null,
     row: null,         // selected table row
-    bar: null          // floating navbar
+    bar: null,         // floating navbar
+    progress: null
   ),
   borders: (
     surface: null,     // a whole border value
@@ -206,7 +208,8 @@ $defaults: (
     dialog-foot: bulma,
     message: bulma,
     dropdown: bulma,
-    notices: bulma
+    notices: bulma,
+    pagination: bulma
   )
 );
 
@@ -252,7 +255,9 @@ $kinds: (
   "controls.message": (bulma, tonal, stroked, bar),
   // Active item. accent-text: `chosen` with accent text. fill: the accent
   "controls.dropdown": (bulma, chosen, accent-text, fill),
-  "controls.notices": (bulma, inverse)
+  "controls.notices": (bulma, inverse),
+  // The current page
+  "controls.pagination": (bulma, outlined)
 );
 
 // What the other keys take. `var()`, `calc()` and other CSS functions pass everywhere, and
@@ -279,7 +284,7 @@ $_types: (
     "density.message-padding", "density.card-head-padding", "density.dialog-padding", "density.dialog-head-padding",
     "density.dialog-foot-padding", "density.toast-padding", "density.navbar-height", "density.navbar-padding", "density.bar-gap",
     "density.check-size", "density.switch-width", "density.switch-height", "density.switch-thumb", "shape.textarea", "shape.check",
-    "shape.switch", "shape.switch-thumb", "shape.message", "shape.toast", "shape.snackbar", "shape.row", "shape.bar",
+    "shape.switch", "shape.switch-thumb", "shape.message", "shape.toast", "shape.snackbar", "shape.row", "shape.bar", "shape.progress",
     "borders.outline-width", "borders.check-width", "borders.marker-width", "borders.marker-inset", "material.scrim-blur"
   ),
   time: ("motion.fast", "motion.normal", "motion.slow"),
@@ -374,6 +379,7 @@ $tokens: (
   "dialog-foot-padding": "Padding of the foot of a dialog",
   "toast-padding": "Padding of toasts",
   "toast-size": "Font size of toasts",
+  "toast-weight": "Font weight of toasts",
   "tag-size": "Font size of tags",
   "tag-weight": "Font weight of tags",
   "navbar-padding": "Padding of the navbar",
@@ -385,6 +391,7 @@ $tokens: (
   "radius-switch": "Corners of a switch",
   "radius-switch-thumb": "Corners of the thumb of a switch",
   "radius-row": "Corners of a selected table row",
+  "radius-progress": "Corners of progress bars",
   "radius-bar": "Corners of a floating navbar",
   "outline-width": "Border of outlined buttons",
   "marker-width": "Thickness of the bar next to an active item",

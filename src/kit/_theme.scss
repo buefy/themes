@@ -166,6 +166,7 @@ $_statuses: (info, success, warning, danger);
       "item-size": map.get($type, item-size),
       "card-title-size": map.get($type, card-title-size),
       "toast-size": map.get($type, toast-size),
+      "toast-weight": map.get($type, toast-weight),
       "tag-size": map.get($type, tag-size),
       "tag-weight": map.get($type, tag-weight),
       "item-height": map.get($look, density, item-height),
@@ -184,6 +185,7 @@ $_statuses: (info, success, warning, danger);
       "radius-switch": map.get($shape, switch),
       "radius-switch-thumb": map.get($shape, switch-thumb),
       "radius-row": map.get($shape, row),
+      "radius-progress": map.get($shape, progress),
       "radius-bar": map.get($shape, bar),
       "outline-width": map.get($look, borders, outline-width),
       "marker-width": map.get($look, borders, marker-width),
@@ -529,12 +531,27 @@ $_statuses: (info, success, warning, danger);
   }
 }
 
-@mixin _declare-mode-tokens($look, $mode, $without: ()) {
-  @include _declare("buefy", map.remove(_mode-tokens($look, $mode), $without...));
+// $vars without what $base says already.
+@function _changed($vars, $base) {
+  @each $name, $value in $base {
+    @if map.has-key($vars, $name) and map.get($vars, $name) == $value {
+      $vars: map.remove($vars, $name);
+    }
+  }
+  @return $vars;
+}
+
+// $over: the mode whose tokens the same element has already. Only what differs is set.
+@mixin _declare-mode-tokens($look, $mode, $without: (), $over: null) {
+  $tokens: map.remove(_mode-tokens($look, $mode), $without...);
+  @if $over {
+    $tokens: _changed($tokens, _mode-tokens($look, $over));
+  }
+  @include _declare("buefy", $tokens);
   $accent: _accent($look, $mode);
   @if $accent {
     $all: map.get($look, accent);
-    @include accent.tokens($accent, $mode, _worst-surface($look, $mode), map.get($all, text-#{$mode}), map.get($all, ink));
+    @include accent.tokens($accent, $mode, _worst-surface($look, $mode), map.get($all, text-#{$mode}), map.get($all, ink), $fill: not ($over and _accent($look, $over)));
   }
 }
 
@@ -559,11 +576,13 @@ $_statuses: (info, success, warning, danger);
   @include scope.light($name) {
     @include _declare("bulma", map.merge(_light-bulma($look), _mode-bulma($look, light)));
   }
+  // The rules above apply to the same element.
   @include scope.dark-auto($name, false) {
-    @include _declare-mode-tokens($look, dark);
+    @include _declare-mode-tokens($look, dark, $over: light);
   }
   @include scope.dark-auto($name) {
-    @include _declare("bulma", _mode-bulma($look, dark));
+    // Bulma's own dark rule comes before the light one above, and is as heavy.
+    @include _declare("bulma", _changed(_mode-bulma($look, dark), _mode-bulma($look, light)));
   }
   @include scope.dark($name, false) {
     @include _declare-mode-tokens($look, dark);
@@ -660,6 +679,7 @@ $_statuses: (info, success, warning, danger);
 // Key of the look -> component selector -> (Bulma variable -> value).
 // Buefy sets component variables on the component, so a value on :root would not arrive.
 // The values name tokens or other Bulma variables, never a number of a look.
+$_strong: hsl(var(--bulma-scheme-h) var(--bulma-scheme-s) var(--buefy-border-strong-l));
 $component-vars: (
   "palette.light.surface": (
     ".box": ("box-background-color": var(--buefy-surface-raised)),
@@ -673,6 +693,11 @@ $component-vars: (
       "modal-card-body-background-color": transparent,
       "modal-card-foot-background-color": transparent
     )
+  ),
+  "palette.light.text-weak": (
+    ".subtitle": ("subtitle-color": var(--bulma-text-weak)),
+    // Buefy: the names of the days are a gray that is too light for text.
+    ".datepicker": ("datepicker-header-color": var(--bulma-text-weak))
   ),
   "palette.light.divider": (
     ".table": ("table-cell-border-color": var(--buefy-divider))
@@ -699,12 +724,32 @@ $component-vars: (
   "depth.light.scrim": (
     ".modal": ("modal-background-background-color": var(--buefy-scrim))
   ),
+  "shape.control": (
+    // Buefy: these take the corners of a control. A capsule would cut into their content.
+    ".notification": ("notification-radius": min(var(--bulma-radius), 1rem)),
+    ".datepicker": ("datepicker-radius": min(var(--bulma-radius), 1rem)),
+    ".colorpicker": ("colorpicker-radius": min(var(--bulma-radius), 1rem))
+  ),
+  "palette.light.border-strong": (
+    // Buefy: the lightest gray, which is hard to see in dark mode.
+    ".b-slider": (
+      "slider-track-background": var(--bulma-border),
+      "slider-thumb-border": 1px solid $_strong,
+      "slider-tick-background": $_strong
+    ),
+    ".b-steps": ("steps-maker-default-color": $_strong, "steps-default-color": var(--bulma-border))
+  ),
   "shape.surface": (
     // Bulma's default is a number, not radius-large.
     ".card": ("card-radius": var(--bulma-radius-large))
   ),
   "shape.dropdown": (
-    ".dropdown": ("dropdown-content-radius": var(--buefy-radius-dropdown))
+    ".dropdown": ("dropdown-content-radius": var(--buefy-radius-dropdown)),
+    ".datepicker": ("datepicker-radius": var(--buefy-radius-dropdown)),
+    ".colorpicker": ("colorpicker-radius": var(--buefy-radius-dropdown))
+  ),
+  "shape.progress": (
+    ".progress, .progress-wrapper.is-not-native": ("progress-border-radius": var(--buefy-radius-progress))
   ),
   "shape.dialog": (
     ".modal": ("modal-card-head-radius": var(--buefy-radius-dialog), "modal-card-foot-radius": var(--buefy-radius-dialog))
@@ -741,6 +786,14 @@ $rules: (
     "a.dropdown-item#{$_pointed}, button.dropdown-item#{$_pointed}, .dropdown .dropdown-menu .has-link a#{$_pointed}":
       ("background-color": _item-color("dropdown-item")),
     ".menu-list a#{$_pointed}, .menu-list button#{$_pointed}, .menu-list .menu-item#{$_pointed}": ("background-color": _item-color("menu-item"))
+  ),
+  "palette.light.border-strong": (
+    // Buefy: rate-color exists, but the icon does not use it.
+    ".rate .icon": ("color": $_strong)
+  ),
+  "shape.control": (
+    // Buefy: no variable, see $component-vars.
+    ".b-table .table, .b-tooltip .tooltip-content, .b-tree-node-content": ("border-radius": min(var(--bulma-radius), 1rem))
   ),
   "depth.light.1": (
     ".modal-card-head": ("box-shadow": var(--buefy-elevation-1)),
@@ -808,13 +861,16 @@ $rules: (
   "type.toast-size": (
     ".notices .toast": ("font-size": var(--buefy-toast-size))
   ),
+  "type.toast-weight": (
+    ".notices .toast": ("font-weight": var(--buefy-toast-weight))
+  ),
   "density.menu-padding": (
     // Bulma: has the padding above and below only.
     ".dropdown-content": ("padding": var(--buefy-menu-padding))
   ),
   "density.item-height": (
     ".menu-list a, .menu-list button, .menu-list .menu-item":
-      ("display": flex, "align-items": center, "min-height": var(--buefy-item-height))
+      ("display": flex, "align-items": center, "column-gap": 0.5em, "min-height": var(--buefy-item-height))
   ),
   "density.tag-height": (
     // Bulma: height and padding are literals.
@@ -966,6 +1022,11 @@ $rules: (
         .button.is-#{$color}:where(.is-outlined:not(:hover, :focus)) {
           --bulma-button-l: var(--bulma-#{$color}-on-scheme-l);
         }
+      }
+      // Buefy: the arrows have .has-text-primary, which is the fill color and !important.
+      .datepicker .pagination-previous,
+      .datepicker .pagination-next {
+        --bulma-primary-l: var(--bulma-primary-on-scheme-l);
       }
     }
   }

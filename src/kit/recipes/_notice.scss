@@ -18,7 +18,7 @@
       --bulma-dropdown-divider-background-color: var(--buefy-divider);
     }
     @include _each-item(marker.$pointed) {
-      background-color: var(--buefy-hover);
+      @include marker.hovered("dropdown-item");
     }
     @include _each-item(marker.$active) {
       @include marker.chosen();
@@ -64,6 +64,12 @@
     }
     .notices .snackbar .action .button:hover {
       text-decoration: underline;
+    }
+  }
+  @include select.where($looks, "type.link-decoration") {
+    .notices .snackbar .action .button {
+      text-decoration: var(--buefy-link-decoration);
+      text-underline-offset: 2px;
     }
   }
 }
