@@ -132,7 +132,7 @@ import manifest from '@buefy/themes/manifest' with { type: 'json' }
 | `@buefy/themes/compact` | Dense and exact, for data that people work with all day: 13px text, 28px controls, 29px rows, grid lines instead of shadows, ink instead of an accent colour, a dark navbar in both modes and nearly square corners. On touch screens controls are 36px. **Available now.** |
 | `@buefy/themes` | All four themes, inactive until `<html data-buefy-theme="…">` is set. |
 
-CSS sizes (unminified / gzipped): `elevated` 73.3 KB / 10.1 KB, `fluent` 74.1 KB / 9.9 KB, `glass` 84.4 KB / 11.3 KB, `compact` 77.4 KB / 10.3 KB, all four 261.3 KB / 25.4 KB. Exact figures for each build are in the manifest, and CI enforces a budget (`size-budget.json`) so growth has to be deliberate.
+CSS sizes (unminified / gzipped): `elevated` 73.3 KB / 10.1 KB, `fluent` 74.6 KB / 10.0 KB, `glass` 84.4 KB / 11.3 KB, `compact` 77.4 KB / 10.3 KB, all four 262.0 KB / 25.4 KB. Exact figures for each build are in the manifest, and CI enforces a budget (`size-budget.json`) so growth has to be deliberate.
 
 ## Screenshots
 

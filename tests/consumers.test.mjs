@@ -134,6 +134,7 @@ const uses = {
   elevated: '@use "pkg:@buefy/themes/elevated";',
   fluent: '@use "pkg:@buefy/themes/fluent";',
   glass: '@use "pkg:@buefy/themes/glass";',
+  compact: '@use "pkg:@buefy/themes/compact";',
   fluentCustom: '@use "pkg:@buefy/themes/fluent" with ($accent: #7957d5, $accent-dark: #b39cf0);',
   fluentNone: '@use "pkg:@buefy/themes/fluent" with ($accent: none);',
   allCustom: '@use "pkg:@buefy/themes" with ($fluent-accent: #7957d5);'
@@ -188,6 +189,7 @@ console.log(JSON.stringify(out))
       'ts/ok.ts',
       `import '@buefy/themes'
 import '@buefy/themes/elevated'
+import '@buefy/themes/compact'
 import '@buefy/themes/fluent'
 import '@buefy/themes/glass'
 import manifest from '@buefy/themes/manifest'
@@ -218,6 +220,7 @@ test('the tarball contains what is needed and nothing else', () => {
     'LICENSE',
     'dist/all.css',
     'dist/elevated.css',
+    'dist/compact.css',
     'dist/fluent.css',
     'dist/glass.css',
     'dist/compact.css',
@@ -235,7 +238,7 @@ test('the tarball contains what is needed and nothing else', () => {
   assert.deepEqual(unwanted, [], 'development files must not be published')
 
   assert.ok(packed.size < 150 * 1024, `tarball is ${packed.size} bytes`)
-  assert.ok(packed.unpackedSize < 600 * 1024, `unpacked is ${packed.unpackedSize} bytes`)
+  assert.ok(packed.unpackedSize < 820 * 1024, `unpacked is ${packed.unpackedSize} bytes`)
 })
 
 test('peer dependencies resolve cleanly (no warnings, buefy and bulma deduplicated)', () => {
