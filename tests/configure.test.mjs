@@ -13,13 +13,18 @@ import { themeNames } from '../scripts/theme-names.mjs'
 before(launch)
 after(shutdown)
 
+// Each source once: the tests share a few.
+const compiled = new Map()
 function compile(source) {
-  return sass.compileString(source, {
+  if (!compiled.has(source)) compiled.set(source, compileNew(source))
+  return compiled.get(source)
+}
+const compileNew = (source) =>
+  sass.compileString(source, {
     importers: [new sass.NodePackageImporter()],
     loadPaths: [root, path.join(root, 'node_modules')],
     quietDeps: true
   }).css
-}
 
 const fluent = (config) => compile(`@use "src/entries/fluent"${config ? ` with (${config})` : ''};`)
 const all = (config) => compile(`@use "src/entries/all"${config ? ` with (${config})` : ''};`)
@@ -93,6 +98,9 @@ test('$accent: none keeps the app\u2019s own Bulma palette (no accent is generat
       await style(bare.page, '#btn-primary', 'backgroundColor'),
       'primary stays Bulma turquoise'
     )
+    for (const [selector, prop] of [['#btn-link', 'backgroundColor'], ['#btn-link', 'color'], ['#link', 'color']]) {
+      assert.equal(await style(themed.page, selector, prop), await style(bare.page, selector, prop), `${selector} ${prop}`)
+    }
     // ...while the rest of the theme still applies.
     assert.equal(await style(themed.page, '.box', 'borderRadius'), '8px')
     assert.notEqual(

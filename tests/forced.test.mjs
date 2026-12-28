@@ -84,7 +84,7 @@ for (const theme of themeNames) {
     })
   }
 
-  test(`${theme}: changes nothing where Buefy has the rules`, { skip: !buefyHasRules && 'this Buefy has none; set BUEFY_DIR' }, async () => {
+  test(`${theme}: changes nothing where Buefy has the rules`, { skip: !buefyHasRules && 'NOT CHECKED: the installed Buefy has no rules for forced colors. Set BUEFY_DIR to a build of Buefy 3.10 or later' }, async () => {
     // The theme without the kit's rules for forced colors: what is left has no !important
     // and concerns frosted surfaces only.
     const without = postcss.parse(themeCss(theme))

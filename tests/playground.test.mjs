@@ -263,7 +263,8 @@ test('THEME=all: the sheet shows every theme and plain Buefy in light and dark',
     const captions = await page.locator('figcaption').allTextContents()
     for (const look of ['plain Buefy', ...themeNames]) for (const scheme of ['light', 'dark']) assert.ok(captions.includes(`${look}, ${scheme}`), `${look}, ${scheme}`)
     const first = page.frameLocator('iframe').first()
-    await first.locator('.navbar').first().waitFor()
+    // Ten whole pages load at once, which takes long next to other test files.
+    await first.locator('.navbar').first().waitFor({ timeout: 120_000 })
     assert.equal(await first.locator('.p-bar').isVisible(), false, 'no controls inside the sheet')
   } finally {
     await page.close()
