@@ -13,6 +13,11 @@
 
 @mixin rules($looks) {
   // --- dropdown ---
+  @include select.where($looks, "controls.dropdown", bulma) {
+    @include _each-item(marker.$pointed) {
+      @include marker.plain("dropdown-item");
+    }
+  }
   @include select.where($looks, "controls.dropdown", chosen, accent-text, fill) {
     .dropdown {
       --bulma-dropdown-divider-background-color: var(--buefy-divider);

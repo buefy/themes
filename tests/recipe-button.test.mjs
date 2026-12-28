@@ -210,3 +210,23 @@ test("a disabled button in a color of the app's own is as gray as the others", a
     }
   }
 })
+
+test('a disabled button with a plain class of the app keeps the fill of that class', async () => {
+  const body = `<button class="button mine" id="mine" disabled>x</button> <fieldset disabled><button class="button mine" id="inside">x</button></fieldset>
+    <button class="button other" id="other" disabled>x</button> <button class="button" id="plain" disabled>x</button>`
+  const app = `.mine[disabled], fieldset[disabled] .mine { background-color: #7957d5; color: #fff } .other { background-color: #7957d5 }`
+  for (const [look, mode] of EACH.filter(([look]) => look === 'fluent' || look === 'compact')) {
+    const { page, close, seen } = await openColumn(look, mode, body, { app })
+    try {
+      for (const id of ['#mine', '#inside']) {
+        const { text, fill } = await seen(id)
+        assert.deepEqual([text, fill], ['rgb(255, 255, 255)', 'rgb(121, 87, 213)'], `${look}, ${mode}: ${id}`)
+      }
+      await computes(page, ['#mine', '#inside', '#other', '#plain'].map((id) => [id, 'backgroundImage', 'none']))
+      // Without a rule for the disabled state, Bulma's gray stays.
+      assert.equal((await seen('#other')).fill, (await seen('#plain')).fill, `${look}, ${mode}`)
+    } finally {
+      await close()
+    }
+  }
+})

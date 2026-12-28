@@ -17,6 +17,7 @@ $_sidebar: ":where(.b-sidebar) .sidebar-content";
 $_static: "#{$_sidebar}:where(.is-static)";
 $_in-bar: ":where(.navbar *)";
 $_top: "#{$_in-bar}:where(:not(.navbar-dropdown *, .is-tab))";
+$_top-active: "a.navbar-item#{$_top}#{marker.$active}, .navbar-link#{$_top}#{marker.$active}";
 $_colors: ".is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger";
 $_in: ":where(.navbar:not(.sidebar-content) *)";
 $_field: "#{selector.append(form.$vars, "#{$_in}:where(:not(.is-static))")}";
@@ -94,8 +95,16 @@ $_menu-items: ".menu-list a, .menu-list button, .menu-list .menu-item";
       --bulma-navbar-item-background-l-delta: calc((50% - var(--bulma-navbar-dropdown-item-color-l)) * 0.1 + 0 * var(--bulma-navbar-item-color-l));
       @include marker.hovered("navbar-dropdown-item", $delta: "navbar-item");
     }
-    // Bulma: the text color of an active item does not reach it.
+  }
+  // Bulma: the text color of an active item in a menu does not reach it.
+  @include select.where(select.only($looks, "controls.navbar", surface, plain, inverse, floating), "controls.navbar-marker", bulma) {
     .navbar-dropdown a.navbar-item#{marker.$active}#{$_in-bar} {
+      @include _chosen();
+    }
+  }
+  @include select.where($looks, "controls.navbar-marker", fill, bar) {
+    .navbar-dropdown a.navbar-item#{marker.$active}#{$_in-bar},
+    #{$_top-active} {
       @include _chosen();
     }
   }
@@ -211,10 +220,6 @@ $_menu-items: ".menu-list a, .menu-list button, .menu-list .menu-item";
 
   // --- active item of the navbar ---
   @include select.where($looks, "controls.navbar-marker", fill) {
-    a.navbar-item#{$_top}#{marker.$active},
-    .navbar-link#{$_top}#{marker.$active} {
-      @include _chosen();
-    }
     @media screen and (min-width: 1024px) {
       a.navbar-item#{$_top},
       .navbar-link#{$_top} {
@@ -227,9 +232,7 @@ $_menu-items: ".menu-list a, .menu-list button, .menu-list .menu-item";
     }
   }
   @include select.where($looks, "controls.navbar-marker", bar) {
-    a.navbar-item#{$_top}#{marker.$active},
-    .navbar-link#{$_top}#{marker.$active} {
-      @include _chosen();
+    #{$_top-active} {
       background-color: var(--_buefy-item, transparent);
       box-shadow: none;
       color: var(--_buefy-own-text, var(--bulma-text-strong));
@@ -291,6 +294,11 @@ $_menu-items: ".menu-list a, .menu-list button, .menu-list .menu-item";
   }
 
   // --- side menu ---
+  @include select.where($looks, "controls.menu", bulma) {
+    @include _each-menu-item(marker.$pointed) {
+      @include marker.plain("menu-item");
+    }
+  }
   @include select.where($looks, "controls.menu", fill, bar) {
     @include _each-menu-item(marker.$pointed) {
       @include marker.hovered("menu-item");

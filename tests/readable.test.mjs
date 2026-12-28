@@ -94,11 +94,15 @@ for (const [look, mode] of EACH) {
 // The darkest color of the wash in light mode and the two brightest in dark mode, measured
 // in pictures of windows of 375 to 2560px.
 const EDGES = { light: ['rgb(205, 187, 252)'], dark: ['rgb(10, 63, 107)', 'rgb(26, 55, 127)'] }
+// Colors whose fill is about as dark as the wash in dark mode; plain is no color.
+const DEEP = ['plain', 'primary', 'link', 'danger']
 const TEXTS = `<p id="text">Text <a href="#x" id="link">link</a> <strong id="strong">x</strong></p><p class="help" id="help">x</p><p class="heading" id="heading">x</p><p class="has-text-danger" id="danger">x</p>
   ${ROW} ${COLORS.map((c) => `<p class="help is-${c}" id="help-${c}">x</p> <span class="tag is-${c}" id="tag-${c}">x</span> <span class="tag is-${c} is-light" id="tag-light-${c}">x</span>
   <button class="button is-${c} is-outlined" id="outlined-${c}">x</button> <article class="message is-${c}"><div class="message-body" id="message-${c}">x</div></article> <div class="notification is-${c} is-light" id="light-${c}">x</div>`).join('')}
   <div class="box"><p id="box">x</p>${COLORS.map((c) => `<p class="help is-${c}" id="box-${c}">x</p>`).join('')}<a href="#x" id="box-link">x</a></div>
-  <div class="upload"><div class="upload-draggable" id="upload">x</div></div>${STEPS}`
+  <div class="upload"><div class="upload-draggable" id="upload">x</div></div>${STEPS}
+  ${DEEP.map((c) => `<div class="file has-name is-${c}"><span class="file-label"><span class="file-cta" id="cta-${c}">x</span><span class="file-name" id="name-${c}">x</span></span></div>
+  <div class="b-slider is-${c}"><div class="b-slider-track" id="track-${c}"><div class="b-slider-fill" id="fill-${c}" style="width: 50%"></div></div></div>`).join('')}`
 
 for (const [mode, edge] of MODES.flatMap((mode) => EDGES[mode].map((edge) => [mode, edge]))) {
   test(`glass, ${mode}: text is readable on ${edge}, a strongest color of the wash`, async () => {
@@ -111,6 +115,13 @@ for (const [mode, edge] of MODES.flatMap((mode) => EDGES[mode].map((edge) => [mo
       apart(upload.edge, upload.behind, 'edge of the upload field')
       const current = await seen('#plain-current-number')
       apart(current.edge, current.behind, 'edge of the current step')
+      for (const c of DEEP) {
+        for (const part of ['cta', 'name']) {
+          const { edge: line, behind } = await seen(`#${part}-${c}`)
+          apart(line, behind, `edge of ${part}, ${c}`)
+        }
+        if (c !== 'plain') apart((await seen(`#fill-${c}`)).fill, (await seen(`#track-${c}`)).fill, `slider, ${c}`)
+      }
     } finally {
       await close()
     }

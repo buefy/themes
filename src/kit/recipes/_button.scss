@@ -77,8 +77,10 @@ $_pages-off: ".pagination-previous.is-disabled, .pagination-next.is-disabled, .p
       --bulma-pagination-item-border-l: var(--buefy-border-strong-l);
     }
   }
-  @include select.where($looks, "controls.button", tonal) {
+  @include select.where($looks, "controls.button", tonal, glass) {
     @include _translucent();
+  }
+  @include select.where($looks, "controls.button", tonal) {
     .button {
       --bulma-button-h: var(--bulma-primary-h);
       --bulma-button-s: var(--bulma-primary-s);
@@ -97,7 +99,6 @@ $_pages-off: ".pagination-previous.is-disabled, .pagination-next.is-disabled, .p
     }
   }
   @include select.where($looks, "controls.button", glass) {
-    @include _translucent();
     .button {
       --bulma-button-background-l: #{marked(100%)};
       --bulma-button-disabled-background-color: #{hsl(0 0% 100% / var(--buefy-control-opacity))};
@@ -212,9 +213,16 @@ $_pages-off: ".pagination-previous.is-disabled, .pagination-next.is-disabled, .p
       background-color: var(--buefy-surface-sunken);
       border-color: var(--buefy-divider);
     }
-    // The same for a color that the app adds, which no selector can name: over its fill.
-    .button:where([disabled], fieldset[disabled] *):where(:not(#{$_colors}, .is-text, .is-ghost, .is-static)) {
-      background-image: linear-gradient(var(--bulma-button-disabled-background-color), var(--bulma-button-disabled-background-color));
+    // The same for a color that the app adds with $custom-colors, which no selector can name:
+    // a layer over its fill. The lightness is empty until a color class sets it, and without
+    // it the layer has no valid value. So a button with a plain class of the app keeps the
+    // fill of that class.
+    .button:where([disabled], fieldset[disabled] *) {
+      --bulma-button-background-l: initial;
+    }
+    .button:where([disabled], fieldset[disabled] *):where(:not(#{$_colors})) {
+      --_buefy-none: hsl(0 0% var(--bulma-button-background-l) / 0);
+      background-image: linear-gradient(var(--_buefy-none), var(--_buefy-none)), linear-gradient(var(--bulma-button-disabled-background-color), var(--bulma-button-disabled-background-color));
     }
   }
 

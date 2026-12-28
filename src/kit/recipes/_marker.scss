@@ -2,7 +2,7 @@
 
 @use "../select";
 
-$pointed: ":where(:hover, .is-hovered):where(:not(.is-active, .is-selected, .is-disabled, [disabled]))";
+$pointed: ":where(:hover, :active, .is-hovered):where(:not(.is-active, .is-selected, .is-disabled, [disabled]))";
 $active: ":where(.is-active, .is-selected)";
 
 // --_buefy-item: what Bulma makes of an item. The kit empties the lightness, so the color
@@ -14,6 +14,18 @@ $active: ":where(.is-active, .is-selected)";
 @mixin hovered($names...) {
   @include item($names...);
   background-color: var(--_buefy-item, var(--buefy-hover));
+}
+
+// The fill of an item where the look leaves it to Bulma. Bulma paints items at rest in the
+// page color, which shows as a block on a surface of another color. Without a lightness
+// (see $component-vars) that rule has no valid color, so they are transparent; an app that
+// sets the variable gets its color. Under the pointer they need what Bulma starts from.
+@mixin plain($name) {
+  background-color: hsl(
+    var(--bulma-#{$name}-h),
+    var(--bulma-#{$name}-s),
+    calc(var(--bulma-#{$name}-background-l, var(--bulma-scheme-main-l)) + var(--bulma-#{$name}-background-l-delta))
+  );
 }
 
 @mixin chosen() {

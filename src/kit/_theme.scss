@@ -854,15 +854,6 @@ $component-vars: (
   )
 );
 
-// Bulma paints items at rest in the page color, which shows as a block on a surface of
-// another color. Without a lightness ($component-vars) Bulma's own rule has no valid color,
-// so they are transparent; an app that sets the variable gets its color. Under the pointer
-// they need the lightness that Bulma starts from.
-$_pointed: ":where(:hover, :active, .is-hovered):where(:not(.is-active, .is-selected))";
-@function _item-color($name) {
-  @return hsl(var(--bulma-#{$name}-h), var(--bulma-#{$name}-s), calc(var(--bulma-#{$name}-background-l, var(--bulma-scheme-main-l)) + var(--bulma-#{$name}-background-l-delta)));
-}
-
 // What is inside something that has, or can have, a color.
 $_on-color: ".hero[class*=is-] *, .notification *, .message *, .navbar *, .notices *, .button *, .is-selected *, [class*=has-background-] *, [class*=has-text-] *";
 
@@ -873,10 +864,7 @@ $rules: (
   "palette.light.surface": (
     // Bulma: modal.scss paints head, body and foot, each on its own. One fill for the card
     // instead has no bands. The second selector is Buefy's for a full screen dialog.
-    ".modal-card, .modal.is-full-screen > .animation-content > .modal-card": ("background-color": var(--buefy-surface-overlay)),
-    "a.dropdown-item#{$_pointed}, button.dropdown-item#{$_pointed}, .dropdown .dropdown-menu .has-link a#{$_pointed}":
-      ("background-color": _item-color("dropdown-item")),
-    ".menu-list a#{$_pointed}, .menu-list button#{$_pointed}, .menu-list .menu-item#{$_pointed}": ("background-color": _item-color("menu-item"))
+    ".modal-card, .modal.is-full-screen > .animation-content > .modal-card": ("background-color": var(--buefy-surface-overlay))
   ),
   "palette.light.text-strong": (
     // Buefy: the fill of a selected day at half its opacity, with the text of the whole fill.
@@ -899,6 +887,11 @@ $rules: (
     ".heading:where(:not(#{$_on-color}))": ("color": var(--bulma-text-weak))
   ),
   "palette.dark.tonal-l": (
+    // Buefy and Bulma: the fill color, as the edge of a file field and next to a track.
+    ".b-slider.is-primary, .b-slider.is-link": ("--bulma-slider-fill-background": var(--bulma-link-text)),
+    ".b-slider.is-danger": ("--bulma-slider-fill-background": hsl(var(--bulma-danger-h), var(--bulma-danger-s), var(--bulma-danger-on-scheme-l))),
+    ".file": ("--bulma-file-border-l": var(--buefy-border-strong-l)),
+    ".file.is-primary, .file.is-link, .file.is-danger": ("--bulma-file-border-l": var(--bulma-file-name-color-l)),
     // Bulma: the fill color. Where the fill of danger is as deep in dark mode as in light
     // mode, it is 3.1:1 as text. As heavy and as important as Bulma's own rule.
     ".has-text-danger": ("color": hsl(var(--bulma-danger-h), var(--bulma-danger-s), var(--bulma-danger-on-scheme-l)) !important)

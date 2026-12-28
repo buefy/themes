@@ -40,6 +40,16 @@ $_numbers: ("1": 1, "2": 2, "3": 3, "4": 4);
   @return false;
 }
 
+// The looks that `where` below would take, for a rule with two conditions.
+@function only($looks, $path, $kinds...) {
+  @each $name, $look in $looks {
+    @if not _applies($look, $path, $kinds) {
+      $looks: map.remove($looks, $name);
+    }
+  }
+  @return $looks;
+}
+
 // Content for the looks that have a value at $path or, with $kinds, one of these values.
 // $looks: name -> resolved look; the name null is the standalone entry.
 @mixin where($looks, $path, $kinds...) {
