@@ -1,6 +1,6 @@
 # @buefy/themes
 
-Official themes for [Buefy](https://buefy.org) (Vue 3, built on Bulma v1). They add elevation, restrained materials, purposeful motion and calmer hierarchy, with no changes to your markup and no runtime JavaScript.
+Official themes for [Buefy](https://buefy.org) (Vue 3, built on Bulma v1). Four different looks, each with its own colours, density, shapes, controls and motion, with no changes to your markup and no runtime JavaScript.
 
 > **Status: early (0.x).** Four themes and an entry with all of them. Tokens may change in a minor release; see [CHANGELOG.md](CHANGELOG.md) and the [limitations](#limitations).
 
@@ -114,7 +114,7 @@ Links use a shade of the accent that has 4.5:1 on the page. One thing is **not**
 
 The lighter and darker shades of the palette (`has-text-primary-30`, `is-primary is-light`) take their lightness from the Sass accent and their hue from the tokens.
 
-`elevated` and `glass` have no accent setting; they keep Bulma's colours. `compact` has ink instead of a colour: change it with the CSS tokens above, not in Sass.
+The other themes have no Sass setting for the accent. Change it with the CSS tokens above: `elevated` is pine green, `glass` is indigo, and `compact` has ink instead of a colour.
 
 ### For tools and AI agents
 
@@ -126,13 +126,13 @@ import manifest from '@buefy/themes/manifest' with { type: 'json' }
 
 | Subpath | Look |
 |---|---|
-| `@buefy/themes/elevated` | Conservative upgrade: keeps Bulma colours, adds a consistent four-level elevation scale, calmer motion, reduced-motion support and a visible focus ring. **Available now.** |
+| `@buefy/themes/elevated` | Soft, warm and roomy, for apps that customers use: white cards with warm shadows on a cream page, no lines, a pine green accent, 44px controls with soft corners, tonal buttons and chips for tabs. Nothing is translucent. **Available now.** |
 | `@buefy/themes/fluent` | Calm and precise, for productivity apps: white cards with a hairline on a pure grey page, a blue accent, 14px text and 32px controls. Fields have a strong bottom edge, active items and tabs a short accent bar. Dropdowns are frosted (solid fallback for reduced transparency, forced colours and older browsers). **Available now.** |
-| `@buefy/themes/glass` | Frosted transient surfaces over an opaque page: dropdown flyouts, modal cards, neutral toasts and snackbars, plus an opt-in frosted navbar (`<nav class="navbar is-glass">`). Soft diffused shadows and rounder corners. Boxes, cards, tables, inputs and buttons stay opaque, and coloured toasts (`is-success`, `is-link`, …) keep Bulma's exact solid colour, because translucency would shift their meaning and break contrast. Everything has a solid fallback. **Available now.** |
+| `@buefy/themes/glass` | Luminous and airy, for expressive apps: the page has a soft colour wash, cards are translucent panels on it, and the navbar and the sidebar float. Controls are capsules, the accent is indigo. Bars, dropdowns, dialogs, snackbars and plain toasts blur what is behind them; coloured toasts (`is-success`, `is-link`, …) stay solid, because translucency would shift their meaning and break contrast. Everything has a solid fallback. **Available now.** |
 | `@buefy/themes/compact` | Dense and exact, for data that people work with all day: 13px text, 28px controls, 29px rows, grid lines instead of shadows, ink instead of an accent colour, a dark navbar in both modes and nearly square corners. On touch screens controls are 36px. **Available now.** |
 | `@buefy/themes` | All four themes, inactive until `<html data-buefy-theme="…">` is set. |
 
-CSS sizes (unminified / gzipped): `elevated` 11.3 KB / 2.2 KB, `fluent` 73.9 KB / 9.6 KB, `glass` 17.6 KB / 2.8 KB, `compact` 90.9 KB / 10.3 KB, all four 184.2 KB / 16.4 KB. Exact figures for each build are in the manifest, and CI enforces a budget (`size-budget.json`) so growth has to be deliberate.
+CSS sizes (unminified / gzipped): `elevated` 73.3 KB / 10.1 KB, `fluent` 74.1 KB / 9.9 KB, `glass` 84.4 KB / 11.3 KB, `compact` 77.4 KB / 10.3 KB, all four 261.3 KB / 25.4 KB. Exact figures for each build are in the manifest, and CI enforces a budget (`size-budget.json`) so growth has to be deliberate.
 
 ## Screenshots
 
@@ -171,11 +171,13 @@ Every theme is a set of values for these public custom properties, and they are 
 | `--buefy-material-tint` | Surface tint laid over the blurred backdrop |
 | `--buefy-material-border` | Hairline edge colour for material surfaces |
 | `--buefy-surface-page` | Page background (the layer everything sits on) |
+| `--buefy-page-image` | Image over the page color; none switches it off |
 | `--buefy-surface-raised` | Cards and boxes: the layer above the page |
 | `--buefy-surface-overlay` | Dropdowns and dialogs. Follows `surface-raised` unless it is set |
 | `--buefy-surface-sunken` | Tracks and strips: the layer below a card |
 | `--buefy-divider` | Line between rows |
 | `--buefy-scrim` | Color behind a dialog |
+| `--buefy-scrim-blur` | Blur behind a dialog |
 | `--buefy-accent-h` | Accent hue, 0 to 360, without a unit |
 | `--buefy-accent-s` | Accent saturation, 0 to 100, without a unit |
 | `--buefy-accent-l` | Accent lightness, 0 to 100, without a unit |
@@ -185,7 +187,11 @@ Every theme is a set of values for these public custom properties, and they are 
 | `--buefy-radius-tag` | Corners of tags |
 | `--buefy-radius-dropdown` | Corners of dropdowns |
 | `--buefy-radius-dialog` | Corners of dialogs |
+| `--buefy-radius-textarea` | Corners of fields of several lines |
+| `--buefy-radius-row` | Corners of a selected table row |
+| `--buefy-radius-bar` | Corners of a floating navbar |
 | `--buefy-heading-weight` | Font weight of titles |
+| `--buefy-heading-tracking` | Letter spacing of titles |
 | `--buefy-label-weight` | Font weight of field labels |
 | `--buefy-caps-transform` | Small caps style: text-transform |
 | `--buefy-caps-size` | Small caps style: font size |
@@ -197,6 +203,10 @@ Every theme is a set of values for these public custom properties, and they are 
 | `--buefy-field` | Fill of fields |
 | `--buefy-control-opacity` | Opacity of a tonal or glass button |
 | `--buefy-control-opacity-hover` | The same under the pointer |
+| `--buefy-pressed-scale` | Scale of a pressed button |
+| `--buefy-hover-shift` | How far a button moves under the pointer |
+| `--buefy-disabled-opacity` | Opacity of disabled buttons |
+| `--buefy-outline-width` | Border of outlined buttons |
 | `--buefy-edge` | Light inner edge of translucent things |
 | `--buefy-hover` | Laid over an item under the pointer |
 | `--buefy-tonal` | The accent at low strength |
@@ -219,6 +229,7 @@ Every theme is a set of values for these public custom properties, and they are 
 | `--buefy-focus-inner` | Color of the second focus ring |
 | `--buefy-link-decoration` | Decoration of links in text and tables |
 | `--buefy-item-size` | Font size of dropdown items |
+| `--buefy-item-weight` | Font weight of tabs, links in tables and table heads |
 | `--buefy-item-height` | Height of side menu items |
 | `--buefy-menu-padding` | Padding around the items of a dropdown |
 | `--buefy-tag-height` | Height of tags |
@@ -230,7 +241,9 @@ Every theme is a set of values for these public custom properties, and they are 
 | `--buefy-toast-size` | Font size of toasts |
 | `--buefy-toast-weight` | Font weight of toasts |
 | `--buefy-tag-size` | Font size of tags |
+| `--buefy-tag-weight` | Font weight of tags |
 | `--buefy-navbar-padding` | Padding of the navbar |
+| `--buefy-bar-gap` | Space around a floating navbar or sidebar |
 | `--buefy-switch-width` | Width of a switch |
 | `--buefy-switch-height` | Height of a switch |
 | `--buefy-switch-thumb` | Size of the thumb of a switch |
@@ -240,7 +253,7 @@ Every theme is a set of values for these public custom properties, and they are 
 | `--buefy-marker-width` | Thickness of the bar next to an active item |
 | `--buefy-marker-inset` | Distance of that bar from the ends of the item |
 
-Not every theme uses every token (only `fluent` and `compact` have an accent, and only frosted themes set the `material-*` tokens), and not every component reads every token.
+Not every theme uses every token (only `fluent` and `glass` set the `material-*` tokens, for example), and not every component reads every token.
 
 ### Overriding a token
 
@@ -263,12 +276,12 @@ Themes follow Bulma's switch: the system setting, `data-theme="light"` or `"dark
 
 ## Frosted material and accessibility
 
-Frosted surfaces (`fluent` flyouts, `glass`) are translucent over a blurred backdrop. They fall back to a solid surface when `backdrop-filter` is unsupported, under `prefers-reduced-transparency`, and in forced-colors mode. Each fallback is exercised in a real browser.
+Frosted surfaces (the dropdowns of `fluent`; the bars, dropdowns, dialogs and plain notices of `glass`) are translucent over a blurred backdrop. The cards, boxes and messages of `glass` are translucent without blur, on the colour wash of the page. If you set your own page background in `glass`, check the text on them. Frosted surfaces fall back to a solid surface when `backdrop-filter` is unsupported, under `prefers-reduced-transparency`, and in forced-colors mode. Each fallback is exercised in a real browser.
 
 What the test suite checks, in light and dark:
 
 - **Contrast:** WCAG AA (4.5:1) for text on frosted surfaces over worst-case pure black and pure white backdrops, and for button text, body text and the focus ring (3:1).
-- **axe-core audit** of a component gallery (WCAG 2.0, 2.1 and 2.2, levels A and AA). A theme must add no violation that plain Buefy does not already have. Plain Buefy itself has two contrast issues in the gallery (the default turquoise outlined button on white, and the `is-light` tag in dark mode); the themes neither add nor fix them, except that `fluent` replaces the turquoise.
+- **axe-core audit** of a component gallery (WCAG 2.0, 2.1 and 2.2, levels A and AA). A theme must add no violation that plain Buefy does not already have. Plain Buefy itself has two contrast issues in the gallery (the default turquoise outlined button on white, and the `is-light` tag in dark mode); the themes replace the turquoise with their own accent.
 - **App screens:** the same contrast check, plus target size, on three whole screens rendered by Buefy.
 - **Visual regression:** screenshots of the gallery for every theme in light and dark, at desktop and mobile width, and right-to-left. Text is rendered transparent so results do not depend on installed fonts.
 - **Reduced motion, reduced transparency and forced colors** are emulated and verified. In forced-colors mode, surfaces keep an edge, and checked boxes, switches, active items and selected rows stay visible, also with versions of Buefy that do not do this themselves. With Buefy 3.1, progress bars and the selected day of a calendar are still not visible there.
@@ -289,11 +302,11 @@ These are known and intentional:
 
 - **Coloured navbars** (`<nav class="navbar is-primary">` and the other colours, also those of `$custom-colors`) keep Bulma's look. The themes style the plain navbar.
 - **Buefy's text colour helpers** keep Bulma's fixed colours, which can be hard to read in dark mode. The exception is `has-text-grey`, which is the theme's muted text colour.
-- **Only the `fluent` accent is configurable from Sass.** Everything else is customised through the CSS tokens above and Bulma's variables.
+- **From Sass, only the accent of `fluent` is configurable.** Everything else is customised through the CSS tokens above and Bulma's variables.
 - **Load the theme after Buefy.** Before it, only the tokens apply, and Buefy's own values win over the rest.
 - **One standalone theme per page.** Do not import two standalone entries. Use the root entry to switch.
 - **The theme attribute belongs on `<html>`.** Themes are page-wide, not per subtree. Light/dark does work per subtree.
-- **Custom colours** (Bulma's `$custom-colors`) are not themed by `fluent`, and `glass` may frost a custom-coloured toast that has not been checked for contrast.
+- **Custom colours** (Bulma's `$custom-colors`) are not themed, and `glass` may frost a custom-coloured toast that has not been checked for contrast.
 - **Not themed:** the shadow on Buefy's mobile table cards (it is set inside a media query) and the carousel's slide easing.
 - **Plain Buefy's own contrast issues remain.** The audit only fails on issues a theme adds; see the accessibility section.
 - **Not tested:** Safari/WebKit, Nuxt itself (the SSR build is tested with Vite), and any bundler other than Vite.

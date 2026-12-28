@@ -21,17 +21,17 @@ const THEMES = [
   {
     name: 'elevated',
     summary:
-      "Conservative upgrade: keeps Bulma's colours and adds a four-level elevation scale, calmer motion, reduced-motion support and a visible focus ring."
+      'Soft, warm and roomy, for apps that customers use: white cards with warm shadows on a cream page, a pine green accent, 44px controls, tonal buttons and chips.'
   },
   {
     name: 'fluent',
     summary:
-      'Calm, precise productivity-app feel: neutral two-layer surfaces, a blue accent that an app can change at runtime, system font stack, tighter radii, hairline strokes, decelerate-in motion and frosted dropdown flyouts.'
+      'Calm and precise, for productivity apps: white cards with a hairline on a grey page, a blue accent, 14px text and 32px controls, fields with a strong bottom edge and frosted dropdowns.'
   },
   {
     name: 'glass',
     summary:
-      'Frosted transient surfaces over an opaque page: dropdown flyouts, modal cards, neutral toasts and snackbars, and an opt-in frosted navbar. Soft shadows, rounder corners.'
+      'Luminous and airy, for expressive apps: translucent panels on a page with a colour wash, floating bars, capsule controls and an indigo accent. Bars, dropdowns, dialogs and plain notices blur what is behind them.'
   },
   {
     name: 'compact',
@@ -128,15 +128,8 @@ const manifest = {
     size: sizes.all
   },
   tokens,
-  optIn: [
-    {
-      theme: 'glass',
-      selector: 'navbar.is-glass',
-      markup: '<nav class="navbar is-glass">',
-      description:
-        'Frosted navbar. Blur is on a ::before layer so the navbar does not become the containing block for fixed-position mobile dropdowns.'
-    }
-  ],
+  // Classes that switch on a part of a theme. None at the moment: glass frosts every navbar.
+  optIn: [],
   accessibility: {
     contrast:
       'Text contrast of frosted surfaces is tested at WCAG AA (4.5:1) over worst-case pure black and white backdrops, in light and dark. Coloured toasts (is-success, is-link, ...) are never frosted.',

@@ -31,6 +31,10 @@ here.
 ### Changed
 
 - **`fluent` has a new look.** It now also styles buttons, fields, checkboxes, switches, tabs, tables, menus, messages and notices. Text is 14px and controls are 32px high, so pages get denser. Its colours, the accent and its settings stay.
+- **`elevated` has a new look and its own colours.** It is warm and roomy: a cream page, warm shadows, a pine green accent instead of Bulma's turquoise and blue, 44px controls and tonal buttons.
+- **`glass` has a new look and its own colours.** The page has a colour wash, cards are translucent on it, controls are capsules, and the accent is indigo. Every navbar is frosted and floats. The class `is-glass` is no longer needed and does nothing more; the manifest lists no opt-in classes.
+- The accent tokens `--buefy-accent-h`, `-s` and `-l` work in all four themes.
+- `has-text-grey` is the muted text colour of the theme, readable in light and dark.
 - **Load the theme after Buefy's CSS**, as the README always showed. A theme's selectors now weigh no more than Buefy's own, so `:root { --buefy-…: … }` and ordinary rules in your app win. `html:root:root:root:root:root` still works. Before, a theme also won when it was loaded first.
 - All themes are built by one kit from one map of values each. `npm run test:difference` compares the results.
 - The foot of a dialog has the same colour as the rest of the dialog in `elevated` and `fluent`.

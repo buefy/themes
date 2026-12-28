@@ -1,8 +1,8 @@
 {
-  "_comment": "Maximum size of each CSS file in bytes (raw and gzipped). `npm run verify` fails if a build exceeds it. These are temporary limits while the four looks are built; once all exist, the budgets go back to about 5% above the real sizes. After that, raise a number only in the commit that explains why.",
-  "elevated": { "bytes": 100000, "gzip": 12000 },
-  "fluent": { "bytes": 100000, "gzip": 12000 },
-  "glass": { "bytes": 100000, "gzip": 12000 },
-  "compact": { "bytes": 100000, "gzip": 12000 },
-  "all": { "bytes": 320000, "gzip": 28000 }
+  "_comment": "Maximum size of each CSS file in bytes (raw and gzipped). `npm run verify` fails if a build exceeds it. The numbers are about 5% above the real sizes. Raise one only in the commit that explains why.",
+  "elevated": { "bytes": 77000, "gzip": 10600 },
+  "fluent": { "bytes": 78000, "gzip": 10450 },
+  "glass": { "bytes": 88500, "gzip": 11900 },
+  "compact": { "bytes": 81500, "gzip": 10900 },
+  "all": { "bytes": 275000, "gzip": 26700 }
 }
