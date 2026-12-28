@@ -2,7 +2,7 @@
 
 Official themes for [Buefy](https://buefy.org) (Vue 3, built on Bulma v1). They add elevation, restrained materials, purposeful motion and calmer hierarchy, with no changes to your markup and no runtime JavaScript.
 
-> **Status: early (0.x).** Three themes and an entry with all of them. Tokens may change in a minor release; see [CHANGELOG.md](CHANGELOG.md) and the [limitations](#limitations).
+> **Status: early (0.x).** Four themes and an entry with all of them. Tokens may change in a minor release; see [CHANGELOG.md](CHANGELOG.md) and the [limitations](#limitations).
 
 ## Usage
 
@@ -16,7 +16,7 @@ Import **one** theme entry; it applies to the whole document immediately. Do not
 
 ```js
 import 'buefy/dist/css/buefy.css'
-import '@buefy/themes/fluent'   // or /elevated, /glass
+import '@buefy/themes/fluent'   // or /elevated, /glass, /compact
 ```
 
 **The order matters:** Buefy's CSS first, then the theme, then your own CSS. A theme's selectors weigh no more than Buefy's own, so the last one wins and your CSS needs no tricks.
@@ -31,14 +31,14 @@ To check, run this in the browser's console, or in a test, on a page that has ev
 ```js
 // true: the theme comes after Buefy
 const css = getComputedStyle(document.documentElement)
-css.getPropertyValue('--bulma-focus-offset') === css.getPropertyValue('--buefy-focus-ring-offset')
+css.getPropertyValue('--bulma-easing') === css.getPropertyValue('--buefy-motion-ease-standard')
 ```
 
 With the root entry, set `data-buefy-theme` on `<html>` first. Without it no theme applies, and the check is always `false`.
 
 ### Several themes, switched at runtime
 
-The root entry bundles all three themes, but every rule is scoped to `<html data-buefy-theme="NAME">`, so importing it changes nothing until you pick one.
+The root entry bundles all four themes, but every rule is scoped to `<html data-buefy-theme="NAME">`, so importing it changes nothing until you pick one.
 
 ```js
 import 'buefy/dist/css/buefy.css'
@@ -114,7 +114,7 @@ Links use a shade of the accent that has 4.5:1 on the page. One thing is **not**
 
 The lighter and darker shades of the palette (`has-text-primary-30`, `is-primary is-light`) take their lightness from the Sass accent and their hue from the tokens.
 
-`elevated` and `glass` have no accent setting; they keep Bulma's colours.
+`elevated` and `glass` have no accent setting; they keep Bulma's colours. `compact` has ink instead of a colour: change it with the CSS tokens above, not in Sass.
 
 ### For tools and AI agents
 
@@ -127,11 +127,12 @@ import manifest from '@buefy/themes/manifest' with { type: 'json' }
 | Subpath | Look |
 |---|---|
 | `@buefy/themes/elevated` | Conservative upgrade: keeps Bulma colours, adds a consistent four-level elevation scale, calmer motion, reduced-motion support and a visible focus ring. **Available now.** |
-| `@buefy/themes/fluent` | Calm, precise, productivity-app feel: neutral two-layer surfaces, a blue accent, system font stack, tighter radii, hairline strokes, decelerate-in motion and acrylic-style frosted dropdown flyouts (solid fallback for reduced transparency, forced colours and older browsers). **Available now.** |
+| `@buefy/themes/fluent` | Calm and precise, for productivity apps: white cards with a hairline on a pure grey page, a blue accent, 14px text and 32px controls. Fields have a strong bottom edge, active items and tabs a short accent bar. Dropdowns are frosted (solid fallback for reduced transparency, forced colours and older browsers). **Available now.** |
 | `@buefy/themes/glass` | Frosted transient surfaces over an opaque page: dropdown flyouts, modal cards, neutral toasts and snackbars, plus an opt-in frosted navbar (`<nav class="navbar is-glass">`). Soft diffused shadows and rounder corners. Boxes, cards, tables, inputs and buttons stay opaque, and coloured toasts (`is-success`, `is-link`, …) keep Bulma's exact solid colour, because translucency would shift their meaning and break contrast. Everything has a solid fallback. **Available now.** |
-| `@buefy/themes` | All three themes, inactive until `<html data-buefy-theme="…">` is set. |
+| `@buefy/themes/compact` | Dense and exact, for data that people work with all day: 13px text, 28px controls, 29px rows, grid lines instead of shadows, ink instead of an accent colour, a dark navbar in both modes and nearly square corners. On touch screens controls are 36px. **Available now.** |
+| `@buefy/themes` | All four themes, inactive until `<html data-buefy-theme="…">` is set. |
 
-CSS sizes (unminified / gzipped): `elevated` 11.4 KB / 2.1 KB, `fluent` 27.9 KB / 3.8 KB, `glass` 17.1 KB / 2.7 KB, all three 55.3 KB / 4.9 KB. Exact figures for each build are in the manifest, and CI enforces a budget (`size-budget.json`) so growth has to be deliberate.
+CSS sizes (unminified / gzipped): `elevated` 11.3 KB / 2.2 KB, `fluent` 73.9 KB / 9.6 KB, `glass` 17.6 KB / 2.8 KB, `compact` 90.9 KB / 10.3 KB, all four 184.2 KB / 16.4 KB. Exact figures for each build are in the manifest, and CI enforces a budget (`size-budget.json`) so growth has to be deliberate.
 
 ## Screenshots
 
@@ -142,6 +143,7 @@ An app screen with an open dropdown, a table and toasts, rendered by Buefy itsel
 | `elevated` | ![elevated, light](https://raw.githubusercontent.com/buefy/themes/main/docs/images/elevated-light.png) | ![elevated, dark](https://raw.githubusercontent.com/buefy/themes/main/docs/images/elevated-dark.png) |
 | `fluent` | ![fluent, light](https://raw.githubusercontent.com/buefy/themes/main/docs/images/fluent-light.png) | ![fluent, dark](https://raw.githubusercontent.com/buefy/themes/main/docs/images/fluent-dark.png) |
 | `glass` | ![glass, light](https://raw.githubusercontent.com/buefy/themes/main/docs/images/glass-light.png) | ![glass, dark](https://raw.githubusercontent.com/buefy/themes/main/docs/images/glass-dark.png) |
+| `compact` | ![compact, light](https://raw.githubusercontent.com/buefy/themes/main/docs/images/compact-light.png) | ![compact, dark](https://raw.githubusercontent.com/buefy/themes/main/docs/images/compact-dark.png) |
 
 ## Customising
 
@@ -171,13 +173,74 @@ Every theme is a set of values for these public custom properties, and they are 
 | `--buefy-surface-page` | Page background (the layer everything sits on) |
 | `--buefy-surface-raised` | Cards and boxes: the layer above the page |
 | `--buefy-surface-overlay` | Dropdowns and dialogs. Follows `surface-raised` unless it is set |
+| `--buefy-surface-sunken` | Tracks and strips: the layer below a card |
+| `--buefy-divider` | Line between rows |
+| `--buefy-scrim` | Color behind a dialog |
 | `--buefy-accent-h` | Accent hue, 0 to 360, without a unit |
 | `--buefy-accent-s` | Accent saturation, 0 to 100, without a unit |
 | `--buefy-accent-l` | Accent lightness, 0 to 100, without a unit |
 | `--buefy-accent-on-l` | Lightness of text on an accent fill, worked out from the accent |
 | `--buefy-accent-text-l` | Lightness of the accent as text, worked out from the accent |
+| `--buefy-radius-item` | Corners of dropdown and menu items |
+| `--buefy-radius-tag` | Corners of tags |
+| `--buefy-radius-dropdown` | Corners of dropdowns |
+| `--buefy-radius-dialog` | Corners of dialogs |
+| `--buefy-heading-weight` | Font weight of titles |
+| `--buefy-label-weight` | Font weight of field labels |
+| `--buefy-caps-transform` | Small caps style: text-transform |
+| `--buefy-caps-size` | Small caps style: font size |
+| `--buefy-caps-weight` | Small caps style: font weight |
+| `--buefy-caps-tracking` | Small caps style: letter spacing |
+| `--buefy-numeric` | font-variant-numeric of the page |
+| `--buefy-item-padding` | Padding of dropdown items |
+| `--buefy-border-strong-l` | Lightness of the edge of fields, checkboxes and switches |
+| `--buefy-field` | Fill of fields |
+| `--buefy-control-opacity` | Opacity of a tonal or glass button |
+| `--buefy-control-opacity-hover` | The same under the pointer |
+| `--buefy-edge` | Light inner edge of translucent things |
+| `--buefy-hover` | Laid over an item under the pointer |
+| `--buefy-tonal` | The accent at low strength |
+| `--buefy-tonal-l` | The same: lightness, before it is made translucent |
+| `--buefy-tonal-text-l` | Lightness of text on a tonal fill |
+| `--buefy-tonal-text` | Text on a tonal fill |
+| `--buefy-chosen` | Fill of the active item |
+| `--buefy-chosen-text` | Text of the active item |
+| `--buefy-chosen-shadow` | Shadow of the active item |
+| `--buefy-chosen-weight` | Font weight of the active item |
+| `--buefy-soft-fill-l` | Status colors at low strength: lightness of the fill |
+| `--buefy-soft-opacity` | Status colors at low strength: opacity of the fill |
+| `--buefy-soft-text-l` | Status colors at low strength: lightness of the text |
+| `--buefy-soft-line-l` | Status colors at low strength: lightness of the line |
+| `--buefy-soft-line-opacity` | Status colors at low strength: 0% without a line |
+| `--buefy-bar` | Fill of an inverse navbar |
+| `--buefy-inverse` | Fill of snackbars and plain toasts |
+| `--buefy-inverse-text` | Text of snackbars and plain toasts |
+| `--buefy-inverse-accent` | Action of a snackbar |
+| `--buefy-focus-inner` | Color of the second focus ring |
+| `--buefy-link-decoration` | Decoration of links in text and tables |
+| `--buefy-item-size` | Font size of dropdown items |
+| `--buefy-item-height` | Height of side menu items |
+| `--buefy-menu-padding` | Padding around the items of a dropdown |
+| `--buefy-tag-height` | Height of tags |
+| `--buefy-tag-padding` | Padding of tags |
+| `--buefy-card-title-size` | Font size of card titles |
+| `--buefy-dialog-head-padding` | Padding of the head of a dialog |
+| `--buefy-dialog-foot-padding` | Padding of the foot of a dialog |
+| `--buefy-toast-padding` | Padding of toasts |
+| `--buefy-toast-size` | Font size of toasts |
+| `--buefy-toast-weight` | Font weight of toasts |
+| `--buefy-tag-size` | Font size of tags |
+| `--buefy-navbar-padding` | Padding of the navbar |
+| `--buefy-switch-width` | Width of a switch |
+| `--buefy-switch-height` | Height of a switch |
+| `--buefy-switch-thumb` | Size of the thumb of a switch |
+| `--buefy-radius-switch` | Corners of a switch |
+| `--buefy-radius-switch-thumb` | Corners of the thumb of a switch |
+| `--buefy-radius-progress` | Corners of progress bars |
+| `--buefy-marker-width` | Thickness of the bar next to an active item |
+| `--buefy-marker-inset` | Distance of that bar from the ends of the item |
 
-Not every theme uses every token (only `fluent` has an accent, and `elevated` does not set the `material-*` tokens), and not every component reads every token.
+Not every theme uses every token (only `fluent` and `compact` have an accent, and only frosted themes set the `material-*` tokens), and not every component reads every token.
 
 ### Overriding a token
 
@@ -190,7 +253,7 @@ Set it on `:root`, in any stylesheet:
 }
 ```
 
-This is tested for all three themes and the root entry, in light, dark and forced light/dark. An override applies to both colour schemes, so set the dark value yourself under `[data-theme="dark"]` (and an `@media (prefers-color-scheme: dark)` block) if the two should differ. A forced-dark or forced-light subtree (`data-theme` on an inner element) sets its own tokens and is not reached by a root override.
+This is tested for all four themes and the root entry, in light, dark and forced light/dark. An override applies to both colour schemes, so set the dark value yourself under `[data-theme="dark"]` (and an `@media (prefers-color-scheme: dark)` block) if the two should differ. A forced-dark or forced-light subtree (`data-theme` on an inner element) sets its own tokens and is not reached by a root override.
 
 Bulma's variables (`--bulma-radius`, `--bulma-box-shadow`, …) and ordinary rules for Buefy's classes win over the theme too, with the selectors Buefy uses, when they come after the theme. The selector that 0.1.0 needed (`html:root:root:root:root:root`) still works.
 
@@ -224,12 +287,14 @@ Run the browser tests in Firefox yourself with `BROWSER=firefox npm run test:cas
 
 These are known and intentional:
 
+- **Coloured navbars** (`<nav class="navbar is-primary">` and the other colours) keep Bulma's look. The themes style the plain navbar.
+- **Buefy's text colour helpers** such as `has-text-grey` and `has-text-grey-light` keep Bulma's colours, which can be hard to read. For muted text, `color: var(--bulma-text-weak)` is readable in every theme.
 - **Only the `fluent` accent is configurable from Sass.** Everything else is customised through the CSS tokens above and Bulma's variables.
 - **Load the theme after Buefy.** Before it, only the tokens apply, and Buefy's own values win over the rest.
 - **One standalone theme per page.** Do not import two standalone entries. Use the root entry to switch.
 - **The theme attribute belongs on `<html>`.** Themes are page-wide, not per subtree. Light/dark does work per subtree.
 - **Custom colours** (Bulma's `$custom-colors`) are not themed by `fluent`, and `glass` may frost a custom-coloured toast that has not been checked for contrast.
-- **Not themed:** the shadow on Buefy's mobile table cards (it is set inside a media query), the carousel's slide easing, and Bulma's named grey shades, which stay blue-grey under `fluent`.
+- **Not themed:** the shadow on Buefy's mobile table cards (it is set inside a media query) and the carousel's slide easing.
 - **Plain Buefy's own contrast issues remain.** The audit only fails on issues a theme adds; see the accessibility section.
 - **Not tested:** Safari/WebKit, Nuxt itself (the SSR build is tested with Vite), and any bundler other than Vite.
 - **Visual baselines were generated on Linux.** If CI renders slightly differently, regenerate them there.
@@ -247,7 +312,7 @@ npm install
 npm run build    # compile src/entries/* to dist/
 npm test         # build, exports check, size budget, publint, unit + contract + real-browser + visual tests
 npm run test:consumers  # pack the tarball, install it into a fresh project, use it from Vite/Sass/TS/Node (needs network)
-npm run playground  # after a build: open playground/dist/index.html (THEME=fluent|glass|all)
+npm run playground  # after a build: open playground/dist/index.html (THEME=elevated|fluent|glass|compact|all)
 npm run screens  # after a build: every theme and plain Buefy, every screen, as PNG files in playground/dist/screens
 npm run test:contract  # after a build: do the variables and selectors the themes use exist in the installed Buefy (or in BUEFY_DIR)
 npm run test:difference  # after a build: how much the themes differ from each other, in numbers

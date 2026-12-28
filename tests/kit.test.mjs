@@ -190,8 +190,9 @@ test('the oldest supported Sass builds every entry, without warnings', () => {
         (s) => s.compileString(`@use "pkg:@buefy/themes${entry};`, { importers: [new s.NodePackageImporter(app)], logger: { warn: (message) => warnings.push(message) } }).css
       )
       assert.deepEqual(warnings, [])
-      // Rounding differs a little between versions; the declarations must not.
-      const shape = (css) => css.replace(/[\d.]+/g, '0')
+      // Rounding differs a little between versions, and hsl(h s l / a) with variables may
+      // come out with commas; the declarations must not differ.
+      const shape = (css) => css.replace(/[\d.]+/g, '0').replace(/\s*[,/]\s*|\s+/g, ' ')
       assert.equal(shape(old), shape(current), entry)
     }
   } finally {

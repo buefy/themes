@@ -20,6 +20,8 @@ function normalize(selector) {
     .replace(/\s+/g, ' ')
     .replace(/::(before|after)/g, ':$1')
     .replace(/="([^"]*)"/g, '=$1')
+    // The minifier prints :nth-child(even) like this.
+    .replace(/\(2n\)/g, '(even)')
     // .is-danger.input is .input.is-danger
     .replace(/(\.[\w-]+){2,}(?![\w-]*\()/g, (classes) => classes.match(/\.[\w-]+/g).sort().join(''))
     .trim()
@@ -33,6 +35,9 @@ const ADDITIONS = new Set([
   '.navbar.is-glass',
   '.navbar.is-glass:not(.is-fixed-top):not(.is-fixed-bottom)',
   '.navbar.is-glass:before',
+  // The arrows in a datepicker read the variables of :root.
+  '.datepicker .pagination-previous',
+  '.datepicker .pagination-next',
   // A class of Bulma's docs that has no rule since version 1.
   '.heading'
 ].map(normalize))
@@ -86,6 +91,11 @@ const OWN = new Set([
   '.tabs li a',
   '+ .card-content',
   '.taginput .is-focused.taginput-container',
+  '.message .media',
+  '.message .media-left .icon.is-large',
+  '.message .media-left .icon.is-large > i',
+  '.message .media-left .icon.is-large > i:before',
+  ...COLORS.split(', ').map((color) => `.message .media-left .icon${color}`),
   // Bulma has this per color, and the attribute first.
   `.button:is(${COLORS})[disabled]`,
   `fieldset[disabled] .button:is(${COLORS})`
@@ -146,7 +156,9 @@ const SHEETS = {
   // Every row of the kit's tables, also those that no published theme uses yet.
   'the kit': fixture('@include kit.theme(looks.$dense);')
 }
-// The recipes, which style more of a control than Buefy does. Here the selectors count.
+// Recipes style more of a control than Buefy does. Where they are used, the selectors
+// count, not the properties.
+const TABLES_ONLY = new Set(['the kit'])
 const COLUMNS = Object.fromEntries(['elevated', 'fluent', 'glass', 'compact'].map((name) => [`the recipes of ${name}`, compileSass(`@use "src/kit"; @use "tests/fixtures/columns"; @include kit.theme(columns.$${name});`)]))
 
 for (const [theme, css] of Object.entries({ ...SHEETS, ...COLUMNS })) {
@@ -172,7 +184,7 @@ for (const [theme, css] of Object.entries({ ...SHEETS, ...COLUMNS })) {
           for (const [name] of base.matchAll(/\.[\w-]+/g)) if (!upstream.classes.has(name)) problems.push(`${base}: ${name} no longer exists in Buefy`)
           continue
         }
-        if (theme in COLUMNS && base && !HOST.test(rel)) {
+        if (!TABLES_ONLY.has(theme) && base && !HOST.test(rel)) {
           // An island sets every variable of a mode, whatever the element is.
           if (mapped.some((d) => d.prop === '--bulma-scheme-main-l')) continue
           if (OWN.has(rel)) {

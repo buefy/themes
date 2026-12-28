@@ -38,13 +38,7 @@ export const THUMBNAIL = { width: 160, height: 120, minDifference: 4, maxCorrela
 // `npm run test:difference` ignores the list and fails for every pair.
 export const STILL_ALIKE = [
   'plain / elevated',
-  'plain / fluent',
   'plain / glass',
-  'plain / compact',
-  'elevated / fluent',
   'elevated / glass',
-  'elevated / compact',
-  'fluent / glass',
-  'fluent / compact',
-  'glass / compact'
+  'fluent / glass'
 ]

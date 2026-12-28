@@ -28,7 +28,7 @@ const read = (page) =>
   page.evaluate(() =>
     [document.documentElement, document.getElementById('part')].map((el) => {
       const box = el.querySelector(':scope > .box, :scope > body > .box')
-      return [getComputedStyle(el).getPropertyValue('--buefy-focus-ring-color'), getComputedStyle(box).boxShadow, getComputedStyle(box).backgroundColor, getComputedStyle(box).color].join(' | ')
+      return [getComputedStyle(el).getPropertyValue('--buefy-focus-ring-color').replace(/\s+/g, ' '), getComputedStyle(box).boxShadow, getComputedStyle(box).backgroundColor, getComputedStyle(box).color].join(' | ')
     })
   )
 

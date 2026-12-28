@@ -6,7 +6,14 @@ import { SURFACES, launch, shutdown, open, shadow, style, rootVar } from './harn
 import { themeNames } from '../scripts/theme-names.mjs'
 
 // Themes whose page and cards are different layers. In the others both have Bulma's color.
-const LAYERED = ['fluent']
+const LAYERED = { fluent: ['light', 'dark'], compact: ['dark'] }
+// What a recipe draws without the shadow, or on a dark navbar. tests/recipe-*.test.mjs check it.
+const BY_RECIPE = {
+  fluent: ['.modal-card-head', '.switch .check'],
+  compact: ['.modal-card-head', '.switch .check', '.navbar .navbar-dropdown.is-boxed']
+}
+// Width and distance of the focus ring.
+const RING = { elevated: ['2px', '2px'], fluent: ['2px', '1px'], glass: ['2px', '2px'], compact: ['2px', '1px'] }
 
 before(launch)
 after(shutdown)
@@ -21,13 +28,13 @@ test('sanity baseline: without a theme Buefy has no modal-card shadow', async ()
 })
 
 for (const name of themeNames) {
-  const layered = LAYERED.includes(name)
   for (const os of ['light', 'dark']) {
     test(`${name}: surfaces use their elevation token (${os} OS)`, async () => {
       const { page, close } = await open({ theme: name, os })
       try {
         const failures = []
         for (const [selector, pseudo, level] of SURFACES) {
+          if (BY_RECIPE[name]?.includes(selector)) continue
           const expected = await shadow(page, `#probe-${level}`)
           const actual = await shadow(page, selector, pseudo)
           if (actual !== expected) failures.push(`${selector}${pseudo}: expected elevation-${level} (${expected}), got ${actual}`)
@@ -44,7 +51,7 @@ for (const name of themeNames) {
       try {
         const pageBg = (p) => style(p.page, 'html', 'backgroundColor')
         const cardBg = (p) => style(p.page, '.box', 'backgroundColor')
-        if (layered) {
+        if (LAYERED[name]?.includes(os)) {
           assert.notEqual(await pageBg(themed), await cardBg(themed), 'page and card should be different layers')
         } else {
           // Bulma's own colours exactly
@@ -108,8 +115,8 @@ for (const name of themeNames) {
           }, selector)
         const expectRing = (ring) => {
           assert.equal(ring.color, expected)
-          assert.equal(ring.width, '2px')
-          assert.equal(ring.offset, '2px')
+          assert.equal(ring.width, RING[name][0])
+          assert.equal(ring.offset, RING[name][1])
           assert.equal(ring.style, 'solid')
         }
 

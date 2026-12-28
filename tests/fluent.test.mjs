@@ -176,17 +176,17 @@ test('material fallbacks exist in the shipped CSS (static check)', () => {
     return found.join('\n')
   }
   const at = (name, re) => {
-    let match
+    const found = postcss.root()
     tree.walkAtRules(name, (rule) => {
-      if (re.test(rule.params)) match = rule
+      if (re.test(rule.params)) found.append(rule.clone())
     })
-    return match
+    return found.first && found
   }
 
   // blur is only applied inside a feature query, with the Safari prefix
   const supports = at('supports', /backdrop-filter/)
   assert.ok(supports, 'blur must sit behind @supports')
-  assert.match(supports.params, /-webkit-backdrop-filter/)
+  assert.match(supports.first.params, /-webkit-backdrop-filter/)
   assert.match(supports.toString(), /-webkit-backdrop-filter:\s*blur/)
 
   // reduced transparency and forced colours both remove blur

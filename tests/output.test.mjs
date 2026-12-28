@@ -132,16 +132,16 @@ test('manifest: themes match the package exports and the files on disk', () => {
   assert.match(manifest.disclaimer, /not affiliated/i)
 })
 
-test('manifest: token list is the schema, and the richest theme sets every token', () => {
+test('manifest: token list is the schema, and the themes together set every token', () => {
   assert.ok(manifest.tokens.length >= 25)
   for (const token of manifest.tokens) {
     assert.match(token.property, /^--buefy-/)
     assert.equal(token.property, `--buefy-${token.name}`)
     assert.ok(token.description.length > 5, `${token.name} needs a description`)
   }
-  // fluent sets all of them, so no token is documented but unused.
-  const fluent = declared(read('dist/fluent.css'))
-  const unused = manifest.tokens.map((t) => t.property).filter((p) => !fluent.has(p))
+  // No token is documented but unused.
+  const all = declared(read('dist/all.css'))
+  const unused = manifest.tokens.map((t) => t.property).filter((p) => !all.has(p))
   assert.deepEqual(unused, [])
 })
 
@@ -156,6 +156,6 @@ test('README: documents every public token, and only tokens that exist', () => {
 test('README: every screenshot it links exists', () => {
   const readme = read('README.md')
   const images = [...readme.matchAll(/raw\.githubusercontent\.com\/buefy\/themes\/main\/(docs\/images\/[\w-]+\.png)/g)].map((m) => m[1])
-  assert.equal(images.length, 7)
+  assert.equal(images.length, 1 + 2 * themeNames.length)
   for (const image of images) assert.ok(statSync(path.join(root, image)).size > 10_000, image)
 })

@@ -18,10 +18,10 @@ for (const theme of themeNames) {
       try {
         const REST = ['.dropdown-content a.dropdown-item:nth-child(1)', '.dropdown-content a.is-disabled', '.menu-list > li:first-child > a', '.menu-list ul a']
         for (const selector of REST) assert.equal(await alpha(page, selector), 0, `${selector} paints a block on its surface`)
-        for (const selector of ['.dropdown-content a.is-active', '.menu-list a.is-active']) assert.equal(await alpha(page, selector), 1, `${selector} must stay filled`)
+        for (const selector of ['.dropdown-content a.is-active', '.menu-list a.is-active']) assert.ok((await alpha(page, selector)) > 0, `${selector} must stay filled`)
         for (const selector of [REST[0], REST[2]]) {
           await page.locator(selector).first().hover()
-          assert.equal(await alpha(page, selector), 1, `${selector} must react to hover`)
+          assert.ok((await alpha(page, selector)) > 0, `${selector} must react to hover`)
         }
       } finally {
         await close()

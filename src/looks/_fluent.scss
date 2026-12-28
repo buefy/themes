@@ -2,76 +2,191 @@
 // Design System; not affiliated with or endorsed by Microsoft. No Microsoft fonts, icons
 // or assets are bundled: fonts are only named in a fallback stack.
 //
-// Gray surfaces in two layers, a blue accent, small corners, a hairline in every shadow,
-// motion that slows down, and frosted dropdowns.
+// White cards with a hairline on a pure gray page, a blue accent, 14px text and 32px
+// controls. A field has a strong bottom edge, what is active has a short accent bar, and
+// only dropdowns are frosted.
 
 // The hairline is part of each shadow, so it takes no space.
-$_line-light: 0 0 0 1px rgba(0, 0, 0, 0.06);
-$_line-dark: 0 0 0 1px rgba(255, 255, 255, 0.08);
+$_stroke-light: 0 0 0 1px rgba(0, 0, 0, 0.09);
+$_stroke-dark: 0 0 0 1px rgba(255, 255, 255, 0.09);
 
 $look: (
   palette: (
-    // Neutral grays instead of Bulma's blue-grays.
-    neutral: hsl(221, 0%, 50%),
+    neutral: hsl(0, 0%, 50%),
+    grays: neutral,
     light: (
-      // The page is the tinted layer, cards are the lighter one.
-      page: var(--bulma-background),
-      surface: var(--bulma-scheme-main),
-      // Bulma's lightness is made for a white page. On this one it had 3.9:1.
-      text-weak: hsl(221, 0%, 40%)
+      page: hsl(0, 0%, 96%),
+      surface: hsl(0, 0%, 100%),
+      overlay: hsl(0, 0%, 100%),
+      sunken: hsl(0, 0%, 96%),
+      text-strong: hsl(0, 0%, 14%),
+      text: hsl(0, 0%, 26%),
+      text-weak: hsl(0, 0%, 38%),
+      divider: hsl(0, 0%, 88%),
+      border: hsl(0, 0%, 82%),
+      border-strong: hsl(0, 0%, 38%),
+      field: hsl(0, 0%, 100%),
+      hover: rgba(0, 0, 0, 0.04),
+      chosen: rgba(0, 0, 0, 0.06),
+      soft: (fill: 95%, text: 22%, line: 78%),
+      inverse: hsl(0, 0%, 16%),
+      inverse-text: hsl(0, 0%, 100%),
+      inverse-accent: hsl(209, 90%, 72%),
+      info: hsl(209, 85%, 40%),
+      success: hsl(120, 78%, 27%),
+      warning: hsl(42, 100%, 50%),
+      danger: hsl(0, 73%, 42%)
     ),
     dark: (
-      // The page is the darkest layer, cards sit above it.
-      page: var(--bulma-scheme-main),
-      surface: var(--bulma-background),
-      text-weak: hsl(221, 0%, 60%)
+      page: hsl(0, 0%, 12%),
+      surface: hsl(0, 0%, 16%),
+      overlay: hsl(0, 0%, 16%),
+      sunken: hsl(0, 0%, 13%),
+      text-strong: hsl(0, 0%, 100%),
+      text: hsl(0, 0%, 84%),
+      text-weak: hsl(0, 0%, 68%),
+      divider: hsl(0, 0%, 24%),
+      border: hsl(0, 0%, 32%),
+      border-strong: hsl(0, 0%, 62%),
+      field: hsl(0, 0%, 16%),
+      hover: rgba(255, 255, 255, 0.05),
+      chosen: rgba(255, 255, 255, 0.08),
+      soft: (fill: 20%, text: 86%, line: 34%),
+      inverse: hsl(0, 0%, 92%),
+      inverse-text: hsl(0, 0%, 10%),
+      inverse-accent: hsl(209, 85%, 34%),
+      info: hsl(209, 90%, 66%),
+      success: hsl(120, 45%, 60%),
+      warning: hsl(42, 100%, 50%),
+      danger: hsl(0, 80%, 70%)
     )
   ),
   accent: (
     light: hsl(209, 85%, 40%), // #0f6cbd
-    dark: hsl(209, 90%, 61%),  // #479ef5
-    // Links are a little darker than the fill.
-    text-light: 35%,
-    ink: 6%
+    dark: hsl(209, 90%, 61%)   // #479ef5
   ),
   type: (
-    family: ("Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Roboto", "Helvetica Neue", sans-serif)
+    family: ("Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Roboto", "Helvetica Neue", "Noto Sans", sans-serif),
+    code: ("Cascadia Code", "Consolas", ui-monospace, monospace),
+    size: 0.875em,
+    line-height: 1.43,
+    heading-weight: 600,
+    label-weight: 400,
+    button-weight: 600,
+    caps-transform: none,
+    caps-size: 0.857em,
+    caps-weight: 600,
+    caps-tracking: normal,
+    chosen-weight: 600,
+    item-size: 1em,
+    card-title-size: 1em,
+    dialog-title-size: 1.43em,
+    toast-weight: 600
   ),
-  shape: (small: 2px, control: 4px, medium: 6px, surface: 8px),
+  density: (
+    control-height: 2.286em,
+    control-padding: 0.857em,
+    button-padding: 0.857em,
+    cell-padding: 0.57em 0.857em,
+    surface-padding: 1.143rem,
+    item-padding: 0.43em 0.7em,
+    menu-padding: 4px,
+    block-gap: 1.143rem,
+    coarse-control-height: 2.857em,
+    item-height: 2.571rem,
+    menu-item-padding: 0 0.857em,
+    tab-padding: 0.7em 0.857em,
+    message-padding: 0.7em 0.857em,
+    dialog-padding: 0.57rem 1.714rem 1.714rem,
+    dialog-head-padding: 1.714rem 1.714rem 0.57rem,
+    dialog-foot-padding: 1.143rem 1.714rem,
+    toast-padding: 0.6em 1em,
+    navbar-height: 3.43rem,
+    navbar-padding: 0 0.5rem,
+    check-size: 1.143em,
+    switch-width: 2.857em,
+    switch-height: 1.429em,
+    switch-thumb: 1em
+  ),
+  shape: (
+    small: 2px,
+    control: 4px,
+    surface: 8px,
+    dropdown: 8px,
+    dialog: 8px,
+    item: 4px,
+    tag: 4px,
+    check: 2px,
+    message: 4px,
+    toast: 4px,
+    snackbar: 4px,
+    progress: 4px
+  ),
+  borders: (check-width: 1px, marker-width: 3px, marker-inset: 0.65em),
   depth: (
     light: (
-      1: (0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.14), $_line-light),
-      2: (0 0 2px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.14), $_line-light),
-      3: (0 0 2px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.14), $_line-light),
-      4: (0 0 8px rgba(0, 0, 0, 0.12), 0 14px 28px rgba(0, 0, 0, 0.14), $_line-light)
+      1: ($_stroke-light, 0 1px 2px rgba(0, 0, 0, 0.06)),
+      2: ($_stroke-light, 0 4px 8px rgba(0, 0, 0, 0.14)),
+      3: ($_stroke-light, 0 8px 16px rgba(0, 0, 0, 0.14)),
+      4: ($_stroke-light, 0 32px 64px rgba(0, 0, 0, 0.24)),
+      scrim: rgba(0, 0, 0, 0.4)
     ),
     dark: (
-      1: (0 0 2px rgba(0, 0, 0, 0.24), 0 1px 2px rgba(0, 0, 0, 0.28), $_line-dark),
-      2: (0 0 2px rgba(0, 0, 0, 0.24), 0 4px 8px rgba(0, 0, 0, 0.28), $_line-dark),
-      3: (0 0 2px rgba(0, 0, 0, 0.24), 0 8px 16px rgba(0, 0, 0, 0.28), $_line-dark),
-      4: (0 0 8px rgba(0, 0, 0, 0.24), 0 14px 28px rgba(0, 0, 0, 0.28), $_line-dark)
+      1: ($_stroke-dark, 0 1px 2px rgba(0, 0, 0, 0.2)),
+      2: ($_stroke-dark, 0 4px 8px rgba(0, 0, 0, 0.3)),
+      3: ($_stroke-dark, 0 8px 16px rgba(0, 0, 0, 0.3)),
+      4: ($_stroke-dark, 0 32px 64px rgba(0, 0, 0, 0.5)),
+      scrim: rgba(0, 0, 0, 0.55)
     )
   ),
   material: (
     surfaces: (dropdown,),
     blur: 30px,
     saturate: 1.25,
-    light: (tint: rgba(255, 255, 255, 0.85), border: rgba(0, 0, 0, 0.06)),
-    // 0.9, not 0.85: there the text of a dropdown falls to 4.39:1 over a white page
-    // (found by tests/fluent.test.mjs).
-    dark: (tint: hsla(0, 0%, 16%, 0.9), border: rgba(255, 255, 255, 0.08))
+    light: (tint: rgba(255, 255, 255, 0.85), border: rgba(0, 0, 0, 0.09)),
+    // 0.9, not 0.85: there the text of a dropdown falls to 4.39:1 over a white page.
+    dark: (tint: rgba(41, 41, 41, 0.9), border: rgba(255, 255, 255, 0.09))
   ),
   states: (
     focus-width: 2px,
-    focus-gap: 2px,
-    focus-color: (light: hsl(0, 0%, 12%), dark: hsl(0, 0%, 96%))
+    focus-gap: 1px,
+    focus-color: (light: text, dark: text),
+    focus-inner: (light: hsl(0, 0%, 100%), dark: hsl(0, 0%, 0%)),
+    hover: darker,
+    hover-step: 4%,
+    disabled: gray
   ),
   motion: (
     fast: 100ms,
     normal: 150ms,
     slow: 250ms,
-    standard: cubic-bezier(0.1, 0.9, 0.2, 1),
+    standard: cubic-bezier(0.33, 0, 0.67, 1),
     enter: cubic-bezier(0.1, 0.9, 0.2, 1),
     leave: cubic-bezier(0.9, 0.1, 1, 0.2)
+  ),
+  controls: (
+    button: outlined,
+    text-button: plain,
+    tag: soft,
+    input: line,
+    select-arrow: thin,
+    check: field,
+    switch: outlined,
+    tabs: bar,
+    menu: bar,
+    navbar: plain,
+    navbar-marker: bar,
+    sidebar: plain,
+    table: rows,
+    table-head: plain,
+    table-stripes: none,
+    table-selected: tinted,
+    card-head: line,
+    dialog-head: plain,
+    dialog-foot: strip,
+    message: stroked,
+    dropdown: accent-text,
+    notices: inverse,
+    pagination: outlined
   )
 );

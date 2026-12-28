@@ -90,14 +90,14 @@ for (const theme of themeNames) {
       <div class="dropdown"><div class="dropdown-content"><a class="dropdown-item" id="item" href="#d">Item</a></div></div></body></html>`)
     try {
       const color = (selector) => style(page, selector, 'backgroundColor')
-      const gray = (l) => page.evaluate((l) => ((document.body.style.color = `hsl(var(--bulma-scheme-h), var(--bulma-scheme-s), ${l}%)`), getComputedStyle(document.body).color), l)
+      const gray = (l) => page.evaluate((l) => ((document.body.style.color = `hsl(var(--bulma-scheme-h), var(--bulma-scheme-s), ${l})`), getComputedStyle(document.body).color), l)
       for (const id of ['#item', '#menu']) assert.equal(await color(id), 'rgba(0, 0, 0, 0)', `${id} at rest`)
       await page.addStyleTag({ content: '.dropdown { --bulma-dropdown-item-background-l: 80%; --bulma-dropdown-content-background-color: rgb(1, 2, 3) } .menu { --bulma-menu-item-background-l: 70% }' })
       assert.equal(await color('.dropdown-content'), 'rgb(1, 2, 3)')
-      for (const [id, l] of [['#item', 80], ['#menu', 70]]) {
+      for (const [id, l] of [['#item', '80%'], ['#menu', '70%']]) {
         assert.equal(await color(id), await gray(l), id)
         await page.locator(id).hover()
-        assert.equal(await color(id), await gray(l - 5), `${id} under the pointer`)
+        assert.equal(await color(id), await gray(`calc(${l} + var(--bulma-hover-background-l-delta))`), `${id} under the pointer`)
       }
     } finally {
       await close()

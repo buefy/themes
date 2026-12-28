@@ -119,17 +119,17 @@ test('root entry: $fluent-accent configures only the fluent scope', async () => 
   } finally {
     await close()
   }
-  // The other themes keep Bulma's turquoise primary.
-  const bare = await open({})
+  // The other themes keep their own.
   for (const name of themeNames.filter((n) => n !== 'fluent')) {
+    const own = await open({ theme: name })
     const other = await open({ css: all(`$fluent-accent: ${PURPLE}`), htmlAttrs: `data-buefy-theme="${name}"` })
     try {
-      assert.equal(await style(other.page, '#btn-primary', 'backgroundColor'), await style(bare.page, '#btn-primary', 'backgroundColor'), name)
+      assert.equal(await style(other.page, '#btn-primary', 'backgroundColor'), await style(own.page, '#btn-primary', 'backgroundColor'), name)
     } finally {
+      await own.close()
       await other.close()
     }
   }
-  await bare.close()
 })
 
 test('invalid configuration fails the build with a helpful message', () => {

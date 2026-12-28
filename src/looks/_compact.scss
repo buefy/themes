@@ -1,5 +1,180 @@
 // compact: dense, exact, sober. Made for data that people work with all day.
 //
-// The values follow. Until then this look changes nothing.
+// 13px text, 28px controls and 29px rows. 1px rules and grid lines separate things, not
+// shadows or space. Ink instead of an accent color, a dark navbar, gray strips as heads,
+// nearly square corners.
 
-$look: ();
+// What lies over the page has the edge of a control.
+$_edge: 0 0 0 1px hsl(var(--bulma-scheme-h) var(--bulma-scheme-s) var(--buefy-border-strong-l));
+
+$look: (
+  palette: (
+    neutral: hsl(220, 10%, 50%),
+    grays: neutral,
+    light: (
+      page: hsl(0, 0%, 100%),
+      surface: hsl(0, 0%, 100%),
+      overlay: hsl(0, 0%, 100%),
+      sunken: hsl(220, 14%, 96%),
+      text-strong: hsl(220, 20%, 10%),
+      text: hsl(220, 12%, 20%),
+      text-weak: hsl(220, 8%, 38%),
+      divider: hsl(220, 10%, 84%),
+      border: hsl(220, 10%, 74%),
+      border-strong: hsl(220, 8%, 52%),
+      field: hsl(0, 0%, 100%),
+      hover: hsl(220, 12%, 92%),
+      chosen: hsl(220, 12%, 89%),
+      soft: (fill: 100%, text: 24%, line: 42%),
+      bar: hsl(220, 20%, 12%),
+      inverse: hsl(220, 20%, 12%),
+      inverse-text: hsl(0, 0%, 100%),
+      info: hsl(212, 80%, 42%),
+      success: hsl(145, 70%, 28%),
+      warning: hsl(44, 100%, 50%),
+      danger: hsl(0, 75%, 44%)
+    ),
+    dark: (
+      page: hsl(220, 12%, 8%),
+      surface: hsl(220, 10%, 11%),
+      overlay: hsl(220, 10%, 13%),
+      sunken: hsl(220, 10%, 14%),
+      text-strong: hsl(220, 10%, 96%),
+      text: hsl(220, 8%, 84%),
+      text-weak: hsl(220, 6%, 66%),
+      divider: hsl(220, 8%, 22%),
+      border: hsl(220, 8%, 32%),
+      border-strong: hsl(220, 6%, 52%),
+      field: hsl(220, 12%, 8%),
+      hover: hsl(220, 10%, 18%),
+      chosen: hsl(220, 10%, 21%),
+      soft: (fill: 11%, text: 80%, line: 55%),
+      bar: hsl(220, 14%, 4%),
+      inverse: hsl(220, 10%, 94%),
+      inverse-text: hsl(220, 20%, 10%),
+      info: hsl(212, 85%, 68%),
+      success: hsl(145, 55%, 58%),
+      warning: hsl(44, 100%, 50%),
+      danger: hsl(0, 80%, 68%)
+    )
+  ),
+  // Ink: no color signal, so links are underlined (type.link-decoration).
+  accent: (light: hsl(220, 20%, 14%), dark: hsl(220, 15%, 92%)),
+  type: (
+    family: (system-ui, -apple-system, "Segoe UI", "Roboto", "Helvetica Neue", "Noto Sans", sans-serif),
+    code: (ui-monospace, "Cascadia Code", "Menlo", "Consolas", monospace),
+    size: 0.8125em,
+    line-height: 1.38,
+    numeric: tabular-nums,
+    heading-weight: 600,
+    label-weight: 600,
+    button-weight: 500,
+    caps-transform: uppercase,
+    caps-size: 0.846em,
+    caps-weight: 600,
+    caps-tracking: 0.04em,
+    link-decoration: underline,
+    chosen-weight: 600,
+    item-size: 1em,
+    tag-size: 0.846rem,
+    dialog-title-size: 1.077em,
+    toast-size: 0.923rem,
+    toast-weight: 500
+  ),
+  density: (
+    control-height: 2.154em,
+    control-padding: 0.77em,
+    button-padding: 0.77em,
+    cell-padding: 0.385em 0.77em,
+    surface-padding: 0.923rem,
+    item-padding: 0.31em 0.77em,
+    menu-padding: 2px 0,
+    block-gap: 0.923rem,
+    coarse-control-height: 2.769em,
+    item-height: 2.154rem,
+    menu-item-padding: 0 0.923rem,
+    tab-padding: 0.46em 0.92em,
+    tag-height: 1.5em,
+    tag-padding: 0.5em,
+    message-padding: 0.6em 0.77em,
+    card-head-padding: 0.6rem 0.923rem,
+    dialog-padding: 0.923rem,
+    dialog-head-padding: 0.6rem 0.923rem,
+    dialog-foot-padding: 0.6rem 0.923rem,
+    toast-padding: 0.4em 0.9em,
+    navbar-height: 3.077rem,
+    navbar-padding: 0 0.25rem,
+    check-size: 1.077em,
+    switch-width: 2.154em,
+    switch-height: 1.231em,
+    switch-thumb: 0.923em
+  ),
+  shape: (
+    small: 2px,
+    control: 2px,
+    surface: 3px,
+    dropdown: 3px,
+    dialog: 3px,
+    item: 0,
+    tag: 2px,
+    check: 2px,
+    switch: 2px,
+    switch-thumb: 1px,
+    message: 2px,
+    toast: 2px,
+    snackbar: 2px,
+    progress: 2px
+  ),
+  borders: (button-edge: strong, check-width: 1px, marker-width: 2px),
+  // Rules, no shadows. Only what lies over the page has a small one.
+  depth: (
+    light: (
+      1: 0 0 0 1px var(--buefy-divider),
+      2: ($_edge, 0 2px 6px rgba(20, 24, 31, 0.12)),
+      3: (0 0 0 1px var(--buefy-divider), 0 4px 10px rgba(20, 24, 31, 0.14)),
+      4: ($_edge, 0 8px 24px rgba(20, 24, 31, 0.2)),
+      scrim: rgba(16, 19, 24, 0.5)
+    ),
+    dark: (
+      1: 0 0 0 1px var(--buefy-divider),
+      2: ($_edge, 0 2px 6px rgba(0, 0, 0, 0.4)),
+      3: (0 0 0 1px var(--buefy-divider), 0 4px 10px rgba(0, 0, 0, 0.4)),
+      4: ($_edge, 0 8px 24px rgba(0, 0, 0, 0.5)),
+      scrim: rgba(4, 5, 6, 0.65)
+    )
+  ),
+  states: (
+    focus-width: 2px,
+    focus-gap: 1px,
+    focus-color: (light: text, dark: text),
+    hover: darker,
+    hover-step: 4%,
+    disabled: gray
+  ),
+  motion: (fast: 0ms, normal: 80ms, slow: 120ms, standard: linear, enter: ease-out, leave: linear),
+  controls: (
+    button: outlined,
+    tag: soft,
+    input: box,
+    input-focus: edge,
+    select-arrow: small,
+    check: field,
+    switch: filled,
+    tabs: line,
+    menu: bar,
+    navbar: inverse,
+    navbar-marker: bar,
+    sidebar: ruled,
+    table: grid,
+    table-head: strip,
+    table-stripes: soft,
+    table-selected: chosen,
+    table-marker: bar,
+    card-head: strip,
+    dialog-head: strip,
+    dialog-foot: line,
+    message: bar,
+    dropdown: fill,
+    notices: inverse
+  )
+);

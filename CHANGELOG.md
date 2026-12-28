@@ -10,6 +10,8 @@ here.
 
 ### Added
 
+- **A fourth theme, `@buefy/themes/compact`:** small text, low rows, grid lines and ink, for apps with much data.
+- Public tokens for the parts that the new looks style: corners, small caps, items, tags, switches, notices and dialogs. The README lists them.
 - **Sass configuration of the `fluent` accent:** `@use "pkg:@buefy/themes/fluent" with ($accent: …, $accent-dark: …)`, `$accent: none` to keep your own Bulma palette, and `$fluent-accent` / `$fluent-accent-dark` on the root entry. A single `$accent` derives a dark-mode accent that is readable on the dark page, and filled-button text is chosen for contrast.
 - **The `fluent` accent as CSS tokens:** `--buefy-accent-h`, `-s` and `-l` change `primary` and `link` while the app runs. The browser works out readable text colours (`--buefy-accent-on-l`, `--buefy-accent-text-l`).
 - `--buefy-surface-overlay`: the surface of dropdowns and dialogs.
@@ -28,8 +30,9 @@ here.
 
 ### Changed
 
+- **`fluent` has a new look.** It now also styles buttons, fields, checkboxes, switches, tabs, tables, menus, messages and notices. Text is 14px and controls are 32px high, so pages get denser. Its colours, the accent and its settings stay.
 - **Load the theme after Buefy's CSS**, as the README always showed. A theme's selectors now weigh no more than Buefy's own, so `:root { --buefy-…: … }` and ordinary rules in your app win. `html:root:root:root:root:root` still works. Before, a theme also won when it was loaded first.
-- All themes are built by one kit from one map of values each. The looks stay the same. `fluent` and the root entry are smaller, `elevated` and `glass` larger.
+- All themes are built by one kit from one map of values each. `npm run test:difference` compares the results.
 - The foot of a dialog has the same colour as the rest of the dialog in `elevated` and `fluent`.
 - `fluent`: with a custom `$accent`, dark text on it is 6% instead of 3% light, and links use the lightest shade with enough contrast. In dark mode the palette shades (`has-text-primary-30`) are up to 1% lightness darker, two of their text shades up to 6%.
 - A `data-theme` with a name of your own on `<html>`, other than `auto` and `system`, is light in a dark system too. Before, the theme mixed both.
