@@ -29,7 +29,7 @@ here.
 - Datepicker: the days inside a range, the ends of a range while it is being chosen, and days of another month have at least 4.5:1 contrast.
 - Steps: number and icon of completed, current and upcoming steps are readable in every colour.
 - `glass`: status text and links are readable on the strongest colours of the wash, and messages, light notifications, soft tags and fields are solid when people ask for less transparency.
-- Slider thumbs and upload fields have an edge of at least 3:1.
+- Slider thumbs and drag-and-drop upload fields have an edge of at least 3:1. In `glass`, so do the button-style upload and the filled part of a slider in `primary`, `link` and `danger`.
 - `fluent`, and `glass` in dark mode: muted text (menu labels, days outside the month) has at least 4.5:1 contrast.
 
 ### Changed
@@ -37,11 +37,11 @@ here.
 - **`fluent` has a new look.** It now also styles buttons, fields, checkboxes, switches, tabs, tables, menus, messages and notices. Text is 14px and controls are 32px high, so pages get denser. The accent and its settings stay. Other colours change: status colours (`danger` buttons among them), the greys, and in dark mode the page and the boxes.
 - **`elevated` has a new look and its own colours.** It is warm and roomy: a cream page, warm shadows, a pine green accent instead of Bulma's turquoise and blue, 44px controls and tonal buttons.
 - **`glass` has a new look and its own colours.** The page has a colour wash, cards are translucent on it, controls are capsules, and the accent is indigo. Every navbar is frosted and floats. The class `is-glass` is no longer needed and does nothing more; the manifest lists no opt-in classes.
-- **The themes are larger**, because they now style controls too: one theme has about 75 to 88 KB instead of 5.6 KB, compressed 10 to 12 KB.
+- **The themes are larger**, because they now style controls too: one theme has about 74 to 87 KB (10 to 12 KB compressed). In 0.1.0 `elevated` had 5.6 KB, `glass` 12 KB and `fluent` 56 KB (1 to 5 KB compressed).
 - `glass`: the colour wash is a fixed layer behind the page (`html::before`) instead of a background of `<html>`, which Safari on iOS cannot fix. An app that removes it sets `--buefy-page-image: none`.
 - The accent tokens `--buefy-accent-h`, `-s` and `-l` work in all four themes.
 - `has-text-grey` is the muted text colour of the theme, readable in light and dark.
-- `glass`: in dark mode `danger` is the same deep red as in light mode, with white text. `has-text-danger` is the lighter red of an error message there.
+- `glass`: in dark mode `danger` is the same deep red as in light mode, with white text. As a text colour, `var(--bulma-danger)` is therefore darker there than before and hard to read. Use the class `has-text-danger`, which is the lighter red of an error message, or `hsl(var(--bulma-danger-h), var(--bulma-danger-s), var(--bulma-danger-on-scheme-l))`.
 - **Load the theme after Buefy's CSS**, as the README always showed. A theme's selectors now weigh no more than Buefy's own, so `:root { --buefy-…: … }` and ordinary rules in your app win. `html:root:root:root:root:root` still works. Before, a theme also won when it was loaded first.
 - All themes are built by one kit from one map of values each. `npm run test:difference` compares the results.
 - The foot of a dialog has the same colour as the rest of the dialog in `elevated` and `fluent`.
