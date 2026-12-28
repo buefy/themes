@@ -118,9 +118,13 @@ for (const [mode, edge] of MODES.flatMap((mode) => EDGES[mode].map((edge) => [mo
       for (const c of DEEP) {
         for (const part of ['cta', 'name']) {
           const { edge: line, behind } = await seen(`#${part}-${c}`)
-          apart(line, behind, `edge of ${part}, ${c}`)
+          if (mode === 'dark' || c === 'plain') apart(line, behind, `edge of ${part}, ${c}`)
+          else assert.equal(line, (await seen(`#tag-${c}`)).fill, `edge of ${part}, ${c}: the color itself`)
         }
-        if (c !== 'plain') apart((await seen(`#fill-${c}`)).fill, (await seen(`#track-${c}`)).fill, `slider, ${c}`)
+        if (c === 'plain') continue
+        const { fill } = await seen(`#fill-${c}`)
+        if (mode === 'dark') apart(fill, (await seen(`#track-${c}`)).fill, `slider, ${c}`)
+        else assert.equal(fill, (await seen(`#tag-${c}`)).fill, `slider, ${c}: the color itself`)
       }
     } finally {
       await close()

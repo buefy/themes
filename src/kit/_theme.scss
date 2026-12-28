@@ -854,6 +854,10 @@ $component-vars: (
   )
 );
 
+@function _lighter($name) {
+  @return hsl(var(--bulma-#{$name}-h) var(--bulma-#{$name}-s) #{"max(var(--bulma-#{$name}-l), var(--bulma-#{$name}-on-scheme-l))"});
+}
+
 // What is inside something that has, or can have, a color.
 $_on-color: ".hero[class*=is-] *, .notification *, .message *, .navbar *, .notices *, .button *, .is-selected *, [class*=has-background-] *, [class*=has-text-] *";
 
@@ -887,11 +891,12 @@ $rules: (
     ".heading:where(:not(#{$_on-color}))": ("color": var(--bulma-text-weak))
   ),
   "palette.dark.tonal-l": (
-    // Buefy and Bulma: the fill color, as the edge of a file field and next to a track.
-    ".b-slider.is-primary, .b-slider.is-link": ("--bulma-slider-fill-background": var(--bulma-link-text)),
-    ".b-slider.is-danger": ("--bulma-slider-fill-background": hsl(var(--bulma-danger-h), var(--bulma-danger-s), var(--bulma-danger-on-scheme-l))),
+    // Buefy and Bulma: the fill color, as the edge of a file field and next to a track. The
+    // lighter shade of the two is the one for text in dark mode, and the fill in light mode.
+    ".b-slider.is-primary, .b-slider.is-link": ("--bulma-slider-fill-background": _lighter(primary)),
+    ".b-slider.is-danger": ("--bulma-slider-fill-background": _lighter(danger)),
     ".file": ("--bulma-file-border-l": var(--buefy-border-strong-l)),
-    ".file.is-primary, .file.is-link, .file.is-danger": ("--bulma-file-border-l": var(--bulma-file-name-color-l)),
+    ".file.is-primary, .file.is-link, .file.is-danger": ("--bulma-file-border-l": max(var(--bulma-file-background-l), var(--bulma-file-name-color-l))),
     // Bulma: the fill color. Where the fill of danger is as deep in dark mode as in light
     // mode, it is 3.1:1 as text. As heavy and as important as Bulma's own rule.
     ".has-text-danger": ("color": hsl(var(--bulma-danger-h), var(--bulma-danger-s), var(--bulma-danger-on-scheme-l)) !important)

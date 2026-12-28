@@ -211,6 +211,24 @@ test("a disabled button in a color of the app's own is as gray as the others", a
   }
 })
 
+test('a disabled text button has no fill', async () => {
+  const kinds = ['is-text', 'is-ghost', 'is-brand is-text', 'is-brand is-ghost']
+  const body = kinds.map((kind, i) => `<button class="button ${kind}" id="k${i}" disabled>x</button> <fieldset disabled><button class="button ${kind}" id="f${i}">x</button></fieldset>`).join('')
+  for (const [look, mode] of EACH.filter(([look]) => look === 'fluent' || look === 'compact')) {
+    const { page, close, seen } = await openColumn(look, mode, body, { before: CUSTOM })
+    try {
+      await computes(page, kinds.flatMap((_, i) => [`#k${i}`, `#f${i}`]).map((id) => [id, 'backgroundImage', 'none']))
+      // Not #f1: Bulma gives a ghost button in a disabled fieldset a gray fill.
+      for (const id of ['#k0', '#f0', '#k1']) {
+        const { fill, behind } = await seen(id)
+        assert.equal(fill, behind, `${look}, ${mode}: ${id}`)
+      }
+    } finally {
+      await close()
+    }
+  }
+})
+
 test('a disabled button with a plain class of the app keeps the fill of that class', async () => {
   const body = `<button class="button mine" id="mine" disabled>x</button> <fieldset disabled><button class="button mine" id="inside">x</button></fieldset>
     <button class="button other" id="other" disabled>x</button> <button class="button" id="plain" disabled>x</button>`

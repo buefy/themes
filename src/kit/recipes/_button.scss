@@ -220,7 +220,7 @@ $_pages-off: ".pagination-previous.is-disabled, .pagination-next.is-disabled, .p
     .button:where([disabled], fieldset[disabled] *) {
       --bulma-button-background-l: initial;
     }
-    .button:where([disabled], fieldset[disabled] *):where(:not(#{$_colors})) {
+    .button:where([disabled], fieldset[disabled] *):where(:not(#{$_colors}, .is-text, .is-ghost, .is-static)) {
       --_buefy-none: hsl(0 0% var(--bulma-button-background-l) / 0);
       background-image: linear-gradient(var(--_buefy-none), var(--_buefy-none)), linear-gradient(var(--bulma-button-disabled-background-color), var(--bulma-button-disabled-background-color));
     }
