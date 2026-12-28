@@ -1,0 +1,69 @@
+// Dropdown, toast and snackbar.
+
+@use "../select";
+@use "marker";
+
+@mixin _each-item($state) {
+  a.dropdown-item#{$state},
+  button.dropdown-item#{$state},
+  .dropdown .dropdown-menu .has-link a#{$state} {
+    @content;
+  }
+}
+
+@mixin rules($looks) {
+  // --- dropdown ---
+  @include select.where($looks, "controls.dropdown", chosen, accent-text, fill) {
+    .dropdown {
+      --bulma-dropdown-divider-background-color: var(--buefy-divider);
+    }
+    @include _each-item(marker.$pointed) {
+      background-color: var(--buefy-hover);
+    }
+    @include _each-item(marker.$active) {
+      @include marker.chosen();
+    }
+  }
+  @include select.where($looks, "controls.dropdown", accent-text) {
+    @include _each-item(marker.$active) {
+      // Not the shade of links: on the fill it has less contrast than on the surface.
+      color: var(--buefy-tonal-text);
+    }
+  }
+  @include select.where($looks, "controls.dropdown", fill) {
+    @include _each-item(marker.$active) {
+      background-color: var(--bulma-primary);
+      box-shadow: none;
+      color: var(--bulma-primary-invert);
+    }
+  }
+
+  // --- toast and snackbar ---
+  @include select.where($looks, "controls.notices", inverse) {
+    .notices {
+      --bulma-toast-opacity: 1;
+      --bulma-toast-background-color: var(--buefy-inverse);
+      --bulma-notice-color: var(--buefy-inverse-text);
+      --bulma-snackbar-background-color: var(--buefy-inverse);
+      --bulma-snackbar-color: var(--buefy-inverse-text);
+      --bulma-snackbar-button-text-transform: none;
+    }
+    // The focus ring of the page is made for the page too.
+    :where(.notices .snackbar) {
+      --buefy-focus-ring-color: var(--buefy-inverse-accent);
+      --buefy-focus-inner: transparent;
+    }
+    // Buefy: the action has the color of the type, which is made for the page and not for
+    // the opposite of it.
+    .notices .snackbar .action .button,
+    .notices .snackbar .action .button:hover,
+    .notices .snackbar .action .button:active {
+      background: transparent;
+      box-shadow: none;
+      color: var(--buefy-inverse-accent);
+    }
+    .notices .snackbar .action .button:hover {
+      text-decoration: underline;
+    }
+  }
+}

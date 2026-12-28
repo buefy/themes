@@ -9,6 +9,7 @@
 @use "form";
 @use "marker";
 @use "navigation";
+@use "notice";
 @use "surface";
 @use "table";
 @use "tabs";
@@ -20,5 +21,6 @@
   @include table.rules($looks);
   @include navigation.rules($looks);
   @include surface.rules($looks);
+  @include notice.rules($looks);
   @include marker.focus($looks);
 }
