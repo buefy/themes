@@ -132,7 +132,7 @@ import manifest from '@buefy/themes/manifest' with { type: 'json' }
 | `@buefy/themes/compact` | Dense and exact, for data that people work with all day: 13px text, 28px controls, 29px rows, grid lines instead of shadows, ink instead of an accent colour, a dark navbar in both modes and nearly square corners. On touch screens controls are 36px. **Available now.** |
 | `@buefy/themes` | All four themes, inactive until `<html data-buefy-theme="…">` is set. |
 
-CSS sizes (unminified / gzipped): `elevated` 73.3 KB / 10.1 KB, `fluent` 74.6 KB / 10.0 KB, `glass` 84.4 KB / 11.3 KB, `compact` 77.4 KB / 10.3 KB, all four 262.0 KB / 25.4 KB. Exact figures for each build are in the manifest, and CI enforces a budget (`size-budget.json`) so growth has to be deliberate.
+CSS sizes (unminified / gzipped): `elevated` 75.1 KB / 10.4 KB, `fluent` 78.3 KB / 10.5 KB, `glass` 88.0 KB / 11.9 KB, `compact` 83.7 KB / 11.2 KB, all four 274.8 KB / 26.7 KB. Exact figures for each build are in the manifest, and CI enforces a budget (`size-budget.json`) so growth has to be deliberate.
 
 ## Screenshots
 
@@ -193,6 +193,7 @@ Every theme is a set of values for these public custom properties, and they are 
 | `--buefy-heading-weight` | Font weight of titles |
 | `--buefy-heading-tracking` | Letter spacing of titles |
 | `--buefy-label-weight` | Font weight of field labels |
+| `--buefy-label-size` | Font size of field labels |
 | `--buefy-caps-transform` | Small caps style: text-transform |
 | `--buefy-caps-size` | Small caps style: font size |
 | `--buefy-caps-weight` | Small caps style: font weight |
@@ -223,6 +224,10 @@ Every theme is a set of values for these public custom properties, and they are 
 | `--buefy-soft-line-l` | Status colors at low strength: lightness of the line |
 | `--buefy-soft-line-opacity` | Status colors at low strength: 0% without a line |
 | `--buefy-bar` | Fill of an inverse navbar |
+| `--buefy-bar-field` | Fill of a field in an inverse navbar |
+| `--buefy-bar-field-text-l` | The same: lightness of the text |
+| `--buefy-bar-field-weak-l` | The same: lightness of placeholder and icon |
+| `--buefy-bar-field-line` | The same: its edge |
 | `--buefy-inverse` | Fill of snackbars and plain toasts |
 | `--buefy-inverse-text` | Text of snackbars and plain toasts |
 | `--buefy-inverse-accent` | Action of a snackbar |
@@ -233,6 +238,7 @@ Every theme is a set of values for these public custom properties, and they are 
 | `--buefy-item-height` | Height of side menu items |
 | `--buefy-menu-padding` | Padding around the items of a dropdown |
 | `--buefy-tag-height` | Height of tags |
+| `--buefy-progress-small` | Height of small progress bars |
 | `--buefy-tag-padding` | Padding of tags |
 | `--buefy-card-title-size` | Font size of card titles |
 | `--buefy-dialog-head-padding` | Padding of the head of a dialog |
@@ -276,7 +282,7 @@ Themes follow Bulma's switch: the system setting, `data-theme="light"` or `"dark
 
 ## Frosted material and accessibility
 
-Frosted surfaces (the dropdowns of `fluent`; the bars, dropdowns, dialogs and plain notices of `glass`) are translucent over a blurred backdrop. The cards, boxes and messages of `glass` are translucent without blur, on the colour wash of the page. If you set your own page background in `glass`, check the text on them. Frosted surfaces fall back to a solid surface when `backdrop-filter` is unsupported, under `prefers-reduced-transparency`, and in forced-colors mode. Each fallback is exercised in a real browser.
+Frosted surfaces (the dropdowns of `fluent`; the bars, dropdowns, dialogs and plain notices of `glass`) are translucent over a blurred backdrop. The cards, boxes and messages of `glass` are translucent without blur, on the colour wash of the page. If you set your own page background in `glass`, check the text on them. The wash is a fixed layer, `html::before`; `--buefy-page-image: none` removes it. To give a floating navbar a colour of your own, set `--bulma-navbar-background-color` or use a class like `has-background-info`: the layer of the bar covers an ordinary `background-color`. Frosted surfaces fall back to a solid surface when `backdrop-filter` is unsupported, under `prefers-reduced-transparency`, and in forced-colors mode. Under `prefers-reduced-transparency`, the cards, boxes, messages, light notifications, soft tags and fields of `glass` are solid as well; its default buttons keep a translucent fill on that solid surface. Each fallback is exercised in a real browser.
 
 What the test suite checks, in light and dark:
 
@@ -284,7 +290,7 @@ What the test suite checks, in light and dark:
 - **axe-core audit** of a component gallery (WCAG 2.0, 2.1 and 2.2, levels A and AA). A theme must add no violation that plain Buefy does not already have. Plain Buefy itself has two contrast issues in the gallery (the default turquoise outlined button on white, and the `is-light` tag in dark mode); the themes replace the turquoise with their own accent.
 - **App screens:** the same contrast check, plus target size, on three whole screens rendered by Buefy.
 - **Visual regression:** screenshots of the gallery for every theme in light and dark, at desktop and mobile width, and right-to-left. Text is rendered transparent so results do not depend on installed fonts.
-- **Reduced motion, reduced transparency and forced colors** are emulated and verified. In forced-colors mode, surfaces keep an edge, and checked boxes, switches, active items and selected rows stay visible, also with versions of Buefy that do not do this themselves. With Buefy 3.1, progress bars and the selected day of a calendar are still not visible there.
+- **Reduced motion, reduced transparency and forced colors** are emulated and verified. In forced-colors mode, surfaces keep an edge, and checked boxes, switches, active items and selected rows stay visible, also with versions of Buefy that do not do this themselves. Buefy before 3.10 leaves some parts invisible there, and the themes do not add them: progress bars, the track of a slider, the dots of a carousel, the active step, the selected day of a calendar and the selected hour of the clock.
 
 Custom colours added through Bulma's `$custom-colors` are not part of the standard-colour exclusion list, so verify the contrast of any custom-coloured toast under `glass`.
 
@@ -301,7 +307,7 @@ Run the browser tests in Firefox yourself with `BROWSER=firefox npm run test:cas
 These are known and intentional:
 
 - **Coloured navbars** (`<nav class="navbar is-primary">` and the other colours, also those of `$custom-colors`) keep Bulma's look. The themes style the plain navbar.
-- **Buefy's text colour helpers** keep Bulma's fixed colours, which can be hard to read in dark mode. The exception is `has-text-grey`, which is the theme's muted text colour.
+- **Buefy's text colour helpers** keep Bulma's fixed colours, which can be hard to read in dark mode. The exceptions are `has-text-grey`, which is the theme's muted text colour, and `has-text-danger` in glass, which is as light or dark as an error message.
 - **From Sass, only the accent of `fluent` is configurable.** Everything else is customised through the CSS tokens above and Bulma's variables.
 - **Load the theme after Buefy.** Before it, only the tokens apply, and Buefy's own values win over the rest.
 - **One standalone theme per page.** Do not import two standalone entries. Use the root entry to switch.
