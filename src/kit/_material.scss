@@ -121,7 +121,12 @@ $_colored: ".is-white, .is-black, .is-light, .is-text, .is-primary, .is-link, .i
   }
 }
 
-// $name: one of schema.$material-surfaces.
+// A layer that a recipe draws behind a bar.
+@mixin layer($selector) {
+  @include _surface($selector);
+}
+
+// $name: one of schema.$material-surfaces. The recipes of navbar and sidebar call layer().
 @mixin surface($name) {
   @if $name == dropdown {
     @include _dropdown();

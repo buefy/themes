@@ -212,3 +212,12 @@ $white-below: 0.179;
   }
   @return $result;
 }
+
+// $c without its opacity, as it looks on $under.
+@function flatten($c, $under) {
+  $opacity: color.alpha($c);
+  @if $opacity == 1 {
+    @return $c;
+  }
+  @return color.mix(rgba($c, 1), $under, $opacity * 100%);
+}

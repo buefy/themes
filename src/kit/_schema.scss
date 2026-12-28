@@ -16,14 +16,30 @@
 // (`var(--bulma-background)`), which then keeps following the app's own Bulma settings.
 $_mode: (
   page: null,          // behind everything
-  surface: null,       // box, card
+  surface: null,       // box, card. May be translucent
+  surface-solid: null, // a translucent `surface` for people who want less transparency; worked out when missing
   overlay: null,       // dropdown, dialog; without a value: the same as `surface`
   sunken: null,        // tracks, strips
   text-strong: null,
   text: null,
   text-weak: null,     // menu labels, days outside the month
   divider: null,       // line between rows
-  border: null,        // edge of a control
+  border: null,        // Bulma's general border color
+  border-strong: null, // edge of a field, checkbox or switch, 3:1. Without a value: the same as `border`
+  field: null,         // fill of a field. May be translucent
+  control: null,       // fill of a button of the kind `glass`
+  edge: null,          // light inner edge of translucent things
+  hover: null,         // laid over an item under the pointer
+  chosen: null,        // fill of the active item: a color, or `tonal`
+  chosen-text: null,
+  chosen-shadow: null, // a shadow under the active item
+  tonal: null,         // how much of the accent is in tonal fills, for example 12%
+  // Status colors at low strength: tags, messages. Lightness; the hue is the color's own.
+  soft: (fill: null, opacity: null, text: null, line: null),
+  bar: null,           // fill of an inverse navbar
+  inverse: null,       // snackbar and toast in the opposite tone of the page
+  inverse-text: null,
+  inverse-accent: null,
   info: null,
   success: null,
   warning: null,
@@ -46,8 +62,8 @@ $_accent: (
 $defaults: (
   palette: (
     neutral: null,     // a color; its hue and saturation go to every gray and to text
-    grays: bulma,      // the named grays (--bulma-grey-light ...): Bulma's blue-grays, or `neutral`
-    outlined: fill,    // text of outlined buttons: the fill color, or the shade made for `text`
+    grays: bulma,      // the named grays (--bulma-grey-light, light, dark ...): Bulma's blue-grays, or `neutral`
+    outlined: fill,    // text of outlined buttons: the fill color, or the shade made for `text` (which a kind of button always takes)
     light: $_mode,
     dark: $_mode
   ),
@@ -66,7 +82,15 @@ $defaults: (
     caps-transform: null, // the small caps style: menu label, table head
     caps-size: null,
     caps-weight: null,
-    caps-tracking: null
+    caps-tracking: null,
+    link-decoration: null, // text-decoration of links in text and tables
+    chosen-weight: null,   // the active tab, menu item and dropdown item
+    item-size: null,       // dropdown items
+    card-title-size: null,
+    dialog-title-size: null,
+    toast-size: null,
+    tag-size: null,
+    tag-weight: null
   ),
   density: (
     control-height: null,
@@ -76,7 +100,26 @@ $defaults: (
     surface-padding: null,
     item-padding: null,
     block-gap: null,
-    coarse-control-height: null // control height for touch
+    coarse-control-height: null, // control height for touch
+    item-height: null,         // side menu
+    menu-item-padding: null,
+    menu-padding: null,        // around the items of a dropdown
+    tab-padding: null,
+    tag-height: null,
+    tag-padding: null,
+    message-padding: null,
+    card-head-padding: null,
+    dialog-padding: null,
+    dialog-head-padding: null, // without a value: dialog-padding
+    dialog-foot-padding: null,
+    toast-padding: null,
+    navbar-height: null,
+    navbar-padding: null,
+    bar-gap: null,             // around a floating navbar or sidebar
+    check-size: null,          // checkbox and radio
+    switch-width: null,        // these three belong together
+    switch-height: null,
+    switch-thumb: null
   ),
   shape: (
     small: null,
@@ -86,12 +129,26 @@ $defaults: (
     dropdown: null,
     dialog: null,
     item: null,
-    tag: null
+    tag: null,
+    textarea: null,    // fields of several lines, where a capsule does not fit
+    check: null,
+    switch: null,
+    switch-thumb: null,
+    message: null,
+    toast: null,
+    snackbar: null,
+    row: null,         // selected table row
+    bar: null          // floating navbar
   ),
   borders: (
     surface: null,     // a whole border value
     control-width: null,
-    button-width: null
+    button-width: null,
+    button-edge: soft,   // `border` or `border-strong`
+    outline-width: null, // outlined buttons
+    check-width: null,
+    marker-width: null,  // the bar next to an active item
+    marker-inset: null   // distance of the bar from the ends of the item
   ),
   // Shadows. 1: box, card. 2: dropdown, datepicker, tooltip. 3: toast, snackbar.
   // 4: dialog, sidebar. scrim: the color behind a dialog.
@@ -104,6 +161,7 @@ $defaults: (
     surfaces: (),
     blur: null,
     saturate: null,
+    scrim-blur: null,  // behind a dialog
     light: (tint: null, border: null),
     dark: (tint: null, border: null)
   ),
@@ -112,15 +170,89 @@ $defaults: (
     focus-width: null,
     focus-gap: null,
     focus-color: (light: null, dark: null),
-    pressed-scale: null
+    focus-inner: (light: null, dark: null), // second ring, in the gap of the first
+    pressed-scale: null,
+    hover: bulma,          // buttons under the pointer
+    hover-step: null,      // change of lightness, for example 4%
+    pressed-step: null,    // hover: darker has its own for buttons
+    disabled: bulma,
+    disabled-opacity: null
   ),
-  motion: (fast: null, normal: null, slow: null, standard: null, enter: null, leave: null)
+  motion: (fast: null, normal: null, slow: null, standard: null, enter: null, leave: null),
+  // Kinds of controls, see $kinds and kit/recipes. `bulma` leaves Bulma's own.
+  controls: (
+    button: bulma,
+    button-fill: bulma,
+    button-shadow: bulma,
+    text-button: bulma,
+    tag: bulma,
+    input: bulma,
+    input-focus: bulma,
+    select-arrow: bulma,
+    check: bulma,
+    switch: bulma,
+    tabs: bulma,
+    menu: bulma,
+    navbar: bulma,
+    navbar-marker: bulma,
+    sidebar: bulma,
+    table: bulma,
+    table-head: bulma,
+    table-stripes: bulma,
+    table-selected: bulma,
+    table-marker: bulma,
+    card-head: bulma,
+    dialog-head: bulma,
+    dialog-foot: bulma,
+    message: bulma,
+    dropdown: bulma,
+    notices: bulma
+  )
 );
 
 // Keys that take one of a few names.
 $kinds: (
   "palette.grays": (bulma, neutral),
-  "palette.outlined": (fill, text)
+  "palette.outlined": (fill, text),
+  "borders.button-edge": (soft, strong),
+  // darker: hover-step. lift: up, with a shadow. brighter: a translucent fill gets denser
+  "states.hover": (bulma, darker, lift, brighter),
+  // fade: the control as it is, faint. gray: gray fill and text
+  "states.disabled": (bulma, fade, gray),
+  // tonal: the accent at low strength. glass: translucent
+  "controls.button": (bulma, outlined, tonal, glass),
+  "controls.button-fill": (bulma, gradient),
+  "controls.button-shadow": (bulma, tinted),
+  "controls.text-button": (bulma, plain, accent),
+  "controls.tag": (bulma, soft),
+  // box: a strong edge on all sides. line: at the bottom only
+  "controls.input": (bulma, box, line),
+  "controls.input-focus": (bulma, glow, edge),
+  "controls.select-arrow": (bulma, thin, small),
+  "controls.check": (bulma, field),
+  // filled: a gray track. outlined: an edge and a gray thumb. raised: a white thumb with a shadow
+  "controls.switch": (bulma, filled, outlined, raised),
+  // line: a base line with a marker. bar: a marker only
+  "controls.tabs": (bulma, line, chips, bar, segmented),
+  // Active item. fill: `chosen`. bar: `chosen` with a marker
+  "controls.menu": (bulma, fill, bar),
+  // inverse: dark in both modes. floating: a bar with a gap around it
+  "controls.navbar": (bulma, surface, plain, inverse, floating),
+  "controls.navbar-marker": (bulma, fill, bar),
+  "controls.sidebar": (bulma, plain, ruled, floating),
+  "controls.table": (bulma, rows, grid),
+  "controls.table-head": (bulma, plain, strip),
+  "controls.table-stripes": (bulma, none, soft),
+  // tinted: like tonal, with the text of the page
+  "controls.table-selected": (bulma, chosen, tonal, tinted),
+  "controls.table-marker": (bulma, bar),
+  "controls.card-head": (bulma, plain, line, strip),
+  "controls.dialog-head": (bulma, plain, line, strip),
+  "controls.dialog-foot": (bulma, plain, line, strip),
+  "controls.message": (bulma, tonal, stroked, bar),
+  // Active item. accent-text: `chosen` with accent text. fill: the accent
+  "controls.dropdown": (bulma, chosen, accent-text, fill),
+  "controls.notices": (bulma, inverse)
 );
 
 // What the other keys take. `var()`, `calc()` and other CSS functions pass everywhere, and
@@ -129,23 +261,35 @@ $_types: (
   color: (
     "palette.neutral", "accent.light", "accent.dark", "states.focus-color.light", "states.focus-color.dark",
     "depth.light.scrim", "depth.dark.scrim", "material.light.tint", "material.light.border", "material.dark.tint",
-    "material.dark.border"
+    "material.dark.border", "states.focus-inner.light", "states.focus-inner.dark"
   ),
-  percentage: ("accent.text-light", "accent.text-dark", "accent.ink"),
+  percentage: (
+    "accent.text-light", "accent.text-dark", "accent.ink", "states.hover-step", "states.pressed-step", "palette.light.tonal",
+    "palette.dark.tonal", "palette.light.soft.fill", "palette.light.soft.opacity", "palette.light.soft.text", "palette.light.soft.line",
+    "palette.dark.soft.fill", "palette.dark.soft.opacity", "palette.dark.soft.text", "palette.dark.soft.line"
+  ),
   length: (
     "type.size", "type.heading-tracking", "type.caps-size", "type.caps-tracking", "density.control-height",
     "density.control-padding", "density.button-padding", "density.cell-padding", "density.surface-padding",
     "density.item-padding", "density.block-gap", "density.coarse-control-height", "shape.small", "shape.control",
     "shape.medium", "shape.surface", "shape.dropdown", "shape.dialog", "shape.item", "shape.tag",
-    "borders.control-width", "borders.button-width", "material.blur", "states.focus-width", "states.focus-gap"
+    "borders.control-width", "borders.button-width", "material.blur", "states.focus-width", "states.focus-gap",
+    "type.item-size", "type.card-title-size", "type.dialog-title-size", "type.toast-size", "type.tag-size", "density.item-height",
+    "density.menu-item-padding", "density.menu-padding", "density.tab-padding", "density.tag-height", "density.tag-padding",
+    "density.message-padding", "density.card-head-padding", "density.dialog-padding", "density.dialog-head-padding",
+    "density.dialog-foot-padding", "density.toast-padding", "density.navbar-height", "density.navbar-padding", "density.bar-gap",
+    "density.check-size", "density.switch-width", "density.switch-height", "density.switch-thumb", "shape.textarea", "shape.check",
+    "shape.switch", "shape.switch-thumb", "shape.message", "shape.toast", "shape.snackbar", "shape.row", "shape.bar",
+    "borders.outline-width", "borders.check-width", "borders.marker-width", "borders.marker-inset", "material.scrim-blur"
   ),
   time: ("motion.fast", "motion.normal", "motion.slow"),
   easing: ("motion.standard", "motion.enter", "motion.leave"),
-  number: ("material.saturate", "states.pressed-scale")
+  number: ("material.saturate", "states.pressed-scale", "states.disabled-opacity")
 );
 
 // Surfaces that can be translucent. navbar-opt-in: only with the class is-glass.
-$material-surfaces: (dropdown, dialog, toast, snackbar, navbar-opt-in);
+// navbar and sidebar: when they float.
+$material-surfaces: (dropdown, dialog, toast, snackbar, navbar-opt-in, navbar, sidebar);
 
 // The public tokens. Each is a CSS variable --buefy-<name> that an app can set. A
 // token exists where Bulma has no single variable for the idea.
@@ -193,13 +337,70 @@ $tokens: (
   "caps-tracking": "Small caps style: letter spacing",
   "numeric": "font-variant-numeric of the page",
   "item-padding": "Padding of dropdown items",
-  "pressed-scale": "Scale of a pressed button"
+  "pressed-scale": "Scale of a pressed button",
+  // With kinds of controls.
+  "border-strong-l": "Lightness of the edge of fields, checkboxes and switches",
+  "field": "Fill of fields",
+  "control-opacity": "Opacity of a tonal or glass button",
+  "control-opacity-hover": "The same under the pointer",
+  "edge": "Light inner edge of translucent things",
+  "hover": "Laid over an item under the pointer",
+  "tonal": "The accent at low strength",
+  "tonal-l": "The same: lightness, before it is made translucent",
+  "tonal-text-l": "Lightness of text on a tonal fill",
+  "tonal-text": "Text on a tonal fill",
+  "chosen": "Fill of the active item",
+  "chosen-text": "Text of the active item",
+  "chosen-shadow": "Shadow of the active item",
+  "chosen-weight": "Font weight of the active item",
+  "soft-fill-l": "Status colors at low strength: lightness of the fill",
+  "soft-opacity": "Status colors at low strength: opacity of the fill",
+  "soft-text-l": "Status colors at low strength: lightness of the text",
+  "soft-line-l": "Status colors at low strength: lightness of the line",
+  "soft-line-opacity": "Status colors at low strength: 0% without a line",
+  "bar": "Fill of an inverse navbar",
+  "inverse": "Fill of snackbars and plain toasts",
+  "inverse-text": "Text of snackbars and plain toasts",
+  "inverse-accent": "Action of a snackbar",
+  "focus-inner": "Color of the second focus ring",
+  "link-decoration": "Decoration of links in text and tables",
+  "item-size": "Font size of dropdown items",
+  "item-height": "Height of side menu items",
+  "menu-padding": "Padding around the items of a dropdown",
+  "tag-height": "Height of tags",
+  "tag-padding": "Padding of tags",
+  "card-title-size": "Font size of card titles",
+  "dialog-head-padding": "Padding of the head of a dialog",
+  "dialog-foot-padding": "Padding of the foot of a dialog",
+  "toast-padding": "Padding of toasts",
+  "toast-size": "Font size of toasts",
+  "tag-size": "Font size of tags",
+  "tag-weight": "Font weight of tags",
+  "navbar-padding": "Padding of the navbar",
+  "bar-gap": "Space around a floating navbar or sidebar",
+  "switch-width": "Width of a switch",
+  "switch-height": "Height of a switch",
+  "switch-thumb": "Size of the thumb of a switch",
+  "radius-textarea": "Corners of fields of several lines",
+  "radius-switch": "Corners of a switch",
+  "radius-switch-thumb": "Corners of the thumb of a switch",
+  "radius-row": "Corners of a selected table row",
+  "radius-bar": "Corners of a floating navbar",
+  "outline-width": "Border of outlined buttons",
+  "marker-width": "Thickness of the bar next to an active item",
+  "marker-inset": "Distance of that bar from the ends of the item",
+  "hover-shift": "How far a button moves under the pointer",
+  "disabled-opacity": "Opacity of disabled buttons",
+  "scrim-blur": "Blur behind a dialog"
 );
 
 // Keys that become a token with a rule reading it. A value in one mode only would
 // leave that rule with an undefined variable in the other.
 $_paired: (
-  palette: (page, surface, overlay, sunken, divider, wash),
+  palette: (
+    page, surface, overlay, sunken, divider, wash, border-strong, field, control, edge, hover, chosen, chosen-text, chosen-shadow, tonal,
+    bar, inverse, inverse-text, inverse-accent
+  ),
   depth: (1, 2, 3, 4, scrim),
   material: (tint, border)
 );
@@ -209,7 +410,11 @@ $_articles: (color: a, percentage: a, length: a, time: a, easing: an, number: a)
 @function _type-of-key($path) {
   @each $mode in (light, dark) {
     $start: "palette.#{$mode}.";
-    @if string.index($path, $start) == 1 and $path != "#{$start}wash" {
+    @if string.index($path, $start) == 1 and not list.index(map.get($_types, percentage), $path) {
+      $free: list.index(("#{$start}wash", "#{$start}chosen-shadow", "#{$start}soft"), $path);
+      @if $free {
+        @return null;
+      }
       @return color;
     }
   }
@@ -235,7 +440,7 @@ $_articles: (color: a, percentage: a, length: a, time: a, easing: an, number: a)
     @return true;
   }
   @if $type == color {
-    @return $is == color or list.index((accent, text, currentcolor, none), $value) != null;
+    @return $is == color or list.index((accent, text, tonal, currentcolor, none), $value) != null;
   }
   @if $type == easing {
     @return $is == string;
@@ -300,10 +505,28 @@ $_articles: (color: a, percentage: a, length: a, time: a, easing: an, number: a)
       @error '"material.surfaces" knows #{$material-surfaces}, not #{meta.inspect($surface)}';
     }
   }
+  $switch: map.get($look, density, switch-width) and map.get($look, density, switch-height) and map.get($look, density, switch-thumb);
+  @if map.get($look, controls, switch) != bulma and not $switch {
+    @error '"controls.switch" needs "density.switch-width", "switch-height" and "switch-thumb"';
+  }
+  @if map.get($look, controls, button) == glass and not map.get($look, palette, light, control) {
+    @error '"controls.button: glass" needs a color in "palette.light.control" and "palette.dark.control"';
+  }
   @if map.get($look, palette, grays) == neutral and not map.get($look, palette, neutral) {
     @error '"palette.grays: neutral" needs a color in "palette.neutral"';
   }
   @return $look;
+}
+
+// Does the look pick a kind of control or state? Then the rules of the recipes read the
+// tokens of the states, which have a value even where the look gives none.
+@function has-kinds($look) {
+  @each $kind in map.values(map.get($look, controls)) {
+    @if $kind != bulma {
+      @return true;
+    }
+  }
+  @return map.get($look, states, hover) != bulma or map.get($look, states, disabled) != bulma;
 }
 
 // A complete look: $look over $base (the defaults, or another look to start from).

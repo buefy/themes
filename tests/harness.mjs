@@ -185,8 +185,8 @@ export async function useTestFont(page) {
 }
 
 // Any HTML in a fresh page.
-export async function openPage(html, { os = 'light', forcedColors = 'none', viewport } = {}) {
-  const { page, context } = await newPage({ os, forcedColors, viewport })
+export async function openPage(html, { os = 'light', forcedColors = 'none', reducedMotion, reducedTransparency, viewport } = {}) {
+  const { page, context } = await newPage({ os, forcedColors, reducedMotion, reducedTransparency, viewport })
   await page.setContent(html)
   return { page, close: () => context.close() }
 }

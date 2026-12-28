@@ -1,0 +1,66 @@
+// Which looks a rule is for. A rule is in the output once, with all looks it applies to.
+
+@use "sass:list";
+@use "sass:map";
+@use "sass:string";
+@use "scope";
+
+// Map keys that are numbers.
+$_numbers: ("1": 1, "2": 2, "3": 3, "4": 4);
+
+// "depth.light.1" -> (depth light 1). Keys of a look are names or whole numbers.
+@function _split($path) {
+  $keys: ();
+  @each $part in string.split($path, ".") {
+    $keys: list.append($keys, map.get($_numbers, $part) or string.unquote($part));
+  }
+  @return $keys;
+}
+
+// The value at a path like "shape.item".
+@function value($look, $path) {
+  $value: $look;
+  @each $key in _split($path) {
+    $value: map.get($value, $key);
+  }
+  @return $value;
+}
+
+@function _applies($look, $path, $kinds) {
+  $value: value($look, $path);
+  @if list.length($kinds) == 0 {
+    @return $value != null;
+  }
+  @each $kind in $kinds {
+    // One value, or a list as in material.surfaces.
+    @if $value and list.index($value, $kind) {
+      @return true;
+    }
+  }
+  @return false;
+}
+
+// Content for the looks that have a value at $path or, with $kinds, one of these values.
+// $looks: name -> resolved look; the name null is the standalone entry.
+@mixin where($looks, $path, $kinds...) {
+  $names: ();
+  $standalone: false;
+  @each $name, $look in $looks {
+    @if _applies($look, $path, $kinds) {
+      @if $name {
+        $names: list.append($names, $name);
+      } @else {
+        $standalone: true;
+      }
+    }
+  }
+  @if $standalone {
+    @include scope.within(null) {
+      @content;
+    }
+  } @else if list.length($names) > 0 {
+    @include scope.within($names) {
+      @content;
+    }
+  }
+}

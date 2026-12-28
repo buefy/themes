@@ -14,15 +14,17 @@
 @use "sass:color";
 @use "sass:list";
 @use "sass:map";
+@use "sass:math";
 @use "sass:meta";
-@use "sass:string";
 @use "accent";
 @use "bulma";
 @use "color" as c;
 @use "forced";
 @use "material";
 @use "schema";
+@use "recipes";
 @use "scope";
+@use "select";
 
 $_statuses: (info, success, warning, danger);
 
@@ -39,6 +41,15 @@ $_statuses: (info, success, warning, danger);
   @return $result;
 }
 
+// Sass's own if() is deprecated, and Sass 1.72 does not know what replaces it. Here both
+// values are worked out, whichever is taken.
+@function _either($condition, $yes, $no) {
+  @if $condition {
+    @return $yes;
+  }
+  @return $no;
+}
+
 @function _lightness($color) {
   @return map.get(c.parts($color), l) * 1%;
 }
@@ -51,7 +62,13 @@ $_statuses: (info, success, warning, danger);
 // leaves alone. Used for contrast only.
 @function _surface-color($look, $mode, $key) {
   $value: map.get($look, palette, $mode, $key);
+  @if $key == surface and map.get($look, palette, $mode, surface-solid) {
+    @return map.get($look, palette, $mode, surface-solid);
+  }
   @if _is-color($value) {
+    @if color.alpha($value) < 1 {
+      @return c.flatten($value, _surface-color($look, $mode, _either($key == sunken, surface, page)));
+    }
     @return $value;
   }
   $fallback: (page: "scheme-main", surface: "scheme-main", overlay: "scheme-main", sunken: "background");
@@ -143,9 +160,43 @@ $_statuses: (info, success, warning, danger);
       "caps-weight": map.get($type, caps-weight),
       "caps-tracking": map.get($type, caps-tracking),
       "numeric": map.get($type, numeric),
-      "item-padding": map.get($look, density, item-padding)
+      "item-padding": map.get($look, density, item-padding),
+      "link-decoration": map.get($type, link-decoration),
+      "chosen-weight": map.get($type, chosen-weight),
+      "item-size": map.get($type, item-size),
+      "card-title-size": map.get($type, card-title-size),
+      "toast-size": map.get($type, toast-size),
+      "tag-size": map.get($type, tag-size),
+      "tag-weight": map.get($type, tag-weight),
+      "item-height": map.get($look, density, item-height),
+      "menu-padding": map.get($look, density, menu-padding),
+      "tag-height": map.get($look, density, tag-height),
+      "tag-padding": map.get($look, density, tag-padding),
+      "dialog-head-padding": _dialog-padding($look, dialog-head-padding),
+      "dialog-foot-padding": _dialog-padding($look, dialog-foot-padding),
+      "toast-padding": map.get($look, density, toast-padding),
+      "navbar-padding": map.get($look, density, navbar-padding),
+      "bar-gap": map.get($look, density, bar-gap),
+      "switch-width": map.get($look, density, switch-width),
+      "switch-height": map.get($look, density, switch-height),
+      "switch-thumb": map.get($look, density, switch-thumb),
+      "radius-textarea": map.get($shape, textarea),
+      "radius-switch": map.get($shape, switch),
+      "radius-switch-thumb": map.get($shape, switch-thumb),
+      "radius-row": map.get($shape, row),
+      "radius-bar": map.get($shape, bar),
+      "outline-width": map.get($look, borders, outline-width),
+      "marker-width": map.get($look, borders, marker-width),
+      "marker-inset": map.get($look, borders, marker-inset),
+      "hover-shift": _either(map.get($look, states, hover) == lift, -1px, null),
+      "disabled-opacity": map.get($look, states, disabled-opacity),
+      "scrim-blur": map.get($look, material, scrim-blur)
     )
   );
+}
+
+@function _dialog-padding($look, $key) {
+  @return map.get($look, density, $key) or map.get($look, density, dialog-padding);
 }
 
 // Bulma variables that Bulma sets on :root only.
@@ -177,6 +228,15 @@ $_statuses: (info, success, warning, danger);
   @if map.get($look, motion, slow) {
     $vars: map.set($vars, "speed-slower", var(--buefy-motion-duration-slow));
   }
+  $height: map.get($look, density, navbar-height);
+  @if $height {
+    // With the gap, so that content below a fixed navbar starts below it.
+    $gap: map.get($look, controls, navbar) == floating and map.get($look, density, bar-gap);
+    @if $gap {
+      $height: calc(#{$height} + #{$gap});
+    }
+    $vars: map.set($vars, "navbar-height", $height);
+  }
   @return _stated($vars);
 }
 
@@ -205,6 +265,11 @@ $_statuses: (info, success, warning, danger);
         "text-s": map.get($parts, s) * 1%
       )
     );
+    @if map.get($look, palette, grays) == neutral {
+      @each $name in (white, black, light, dark) {
+        $vars: map.merge($vars, ("#{$name}-h": var(--bulma-scheme-h), "#{$name}-s": var(--bulma-scheme-s)));
+      }
+    }
   }
   @if map.get($look, motion, fast) {
     $vars: map.set($vars, "speed", var(--buefy-motion-duration-fast));
@@ -238,7 +303,7 @@ $_statuses: (info, success, warning, danger);
     }
     $focus: hsl(var(--buefy-accent-h) calc(var(--buefy-accent-s) * 1%) var(--buefy-accent-text-l));
   }
-  @return _stated(
+  $tokens: _stated(
     (
       "surface-page": map.get($palette, page),
       "surface-raised": map.get($palette, surface),
@@ -256,6 +321,80 @@ $_statuses: (info, success, warning, danger);
       "material-border": map.get($look, material, $mode, border)
     )
   );
+  @if schema.has-kinds($look) {
+    $tokens: map.merge(_state-tokens($look, $mode), $tokens);
+  }
+  @return $tokens;
+}
+
+// What the recipes read. Every token has a value, so a look states what it cares about.
+@function _state-tokens($look, $mode) {
+  $palette: map.get($look, palette, $mode);
+  $soft: map.get($palette, soft);
+  $light: $mode == light;
+
+  $tonal: map.get($palette, tonal) or _either($light, 15%, 40%);
+  // Text on the tint has less contrast than on the surface, so it goes a step further.
+  $l: var(--bulma-primary-on-scheme-l);
+  $tonal-text-l: _either($light, calc(#{$l} * 0.8), calc(#{$l} * 0.4 + 60%));
+  $opacity: $tonal;
+  $denser: 8%;
+  @if map.get($look, controls, button) == glass {
+    $opacity: color.alpha(map.get($palette, control)) * 100%;
+    $denser: _either($light, 22%, 8%);
+  }
+
+  $chosen: map.get($palette, chosen);
+  $chosen-text: map.get($palette, chosen-text) or var(--bulma-text-strong);
+  @if $chosen == tonal {
+    $chosen: var(--buefy-tonal);
+    $chosen-text: map.get($palette, chosen-text) or var(--buefy-tonal-text);
+  }
+
+  $strong: map.get($palette, border-strong);
+  $strong-l: var(--bulma-border-l);
+  @if $strong {
+    $strong-l: _lightness($strong);
+  }
+  $line: map.get($soft, line);
+  $overlay: hsl(var(--bulma-text-h) var(--bulma-text-s) var(--bulma-text-strong-l) / _either($light, 0.05, 0.08));
+
+  @return (
+    "surface-page": var(--bulma-scheme-main),
+    "surface-raised": var(--bulma-scheme-main),
+    "surface-overlay": var(--buefy-surface-raised),
+    "surface-sunken": var(--bulma-background),
+    "divider": var(--bulma-border-weak),
+    "elevation-1": var(--bulma-shadow),
+    "elevation-2": var(--bulma-shadow),
+    "elevation-3": var(--bulma-shadow),
+    "elevation-4": var(--bulma-shadow),
+    "focus-ring-color": hsl(var(--bulma-focus-h) var(--bulma-focus-s) var(--bulma-focus-l)),
+    "border-strong-l": $strong-l,
+    "field": map.get($palette, field) or var(--bulma-scheme-main),
+    "control-opacity": $opacity,
+    "control-opacity-hover": math.min(100%, $opacity + $denser),
+    "edge": map.get($palette, edge) or transparent,
+    "hover": map.get($palette, hover) or $overlay,
+    // A middle shade of the accent, whatever the accent is: a dark one would look gray.
+    "tonal-l": _either($light, 45%, 40%),
+    "tonal": hsl(var(--bulma-primary-h) var(--bulma-primary-s) var(--buefy-tonal-l) / $tonal),
+    "tonal-text-l": $tonal-text-l,
+    "tonal-text": hsl(var(--bulma-primary-h) var(--bulma-primary-s) var(--buefy-tonal-text-l)),
+    "chosen": $chosen or $overlay,
+    "chosen-text": $chosen-text,
+    "chosen-shadow": map.get($palette, chosen-shadow) or none,
+    "soft-fill-l": map.get($soft, fill) or _either($light, 91%, 22%),
+    "soft-opacity": map.get($soft, opacity) or 100%,
+    "soft-text-l": map.get($soft, text) or _either($light, 20%, 84%),
+    "soft-line-l": $line or 50%,
+    "soft-line-opacity": _either($line, 100%, 0%),
+    "bar": map.get($palette, bar) or _either($light, hsl(var(--bulma-scheme-h) var(--bulma-scheme-s) 12%), hsl(var(--bulma-scheme-h) var(--bulma-scheme-s) 4%)),
+    "inverse": map.get($palette, inverse) or var(--bulma-text-strong),
+    "inverse-text": map.get($palette, inverse-text) or var(--bulma-scheme-main),
+    "inverse-accent": map.get($palette, inverse-accent) or var(--buefy-inverse-text),
+    "focus-inner": map.get($look, states, focus-inner, $mode) or transparent
+  );
 }
 
 // Bulma's root variables of one mode, as far as the look decides them.
@@ -266,6 +405,17 @@ $_statuses: (info, success, warning, danger);
   // A surface that names a color of Bulma leaves Bulma's variable alone.
   $surface: map.get($palette, surface);
   $sunken: map.get($palette, sunken);
+  // Bulma has a lightness only, so a translucent color counts as what it looks like.
+  @if _is-color($surface) {
+    $surface: _surface-color($look, $mode, surface);
+  }
+  @if _is-color($sunken) {
+    $sunken: _surface-color($look, $mode, sunken);
+  }
+  $divider: map.get($palette, divider);
+  @if _is-color($divider) and color.alpha($divider) < 1 {
+    $palette: map.set($palette, divider, c.flatten($divider, _surface-color($look, $mode, surface)));
+  }
   @if _is-color($surface) {
     $vars: map.set($vars, "scheme-main-l", _lightness($surface));
   }
@@ -300,6 +450,13 @@ $_statuses: (info, success, warning, danger);
         $l: 100% - $l;
       }
       $vars: map.set($vars, $name, hsl(var(--bulma-scheme-h), var(--bulma-scheme-s), $l));
+    }
+  }
+
+  @each $state, $key in ("hover": hover-step, "active": pressed-step) {
+    $step: map.get($look, states, $key);
+    @if $step {
+      $vars: map.set($vars, "#{$state}-background-l-delta", _either($mode == light, -$step, $step));
     }
   }
 
@@ -372,8 +529,8 @@ $_statuses: (info, success, warning, danger);
   }
 }
 
-@mixin _declare-mode-tokens($look, $mode) {
-  @include _declare("buefy", _mode-tokens($look, $mode));
+@mixin _declare-mode-tokens($look, $mode, $without: ()) {
+  @include _declare("buefy", map.remove(_mode-tokens($look, $mode), $without...));
   $accent: _accent($look, $mode);
   @if $accent {
     $all: map.get($look, accent);
@@ -428,6 +585,26 @@ $_statuses: (info, success, warning, danger);
     @include _declare-whole-mode($look, dark);
   }
 
+  // A translucent surface is solid for people who ask for less transparency.
+  $surface: map.get($look, palette, light, surface);
+  $surface-dark: map.get($look, palette, dark, surface);
+  @if (_is-color($surface) and color.alpha($surface) < 1) or (_is-color($surface-dark) and color.alpha($surface-dark) < 1) {
+    @media (prefers-reduced-transparency: reduce) {
+      @include scope.light($name, false) {
+        --buefy-surface-raised: #{_surface-color($look, light, surface)};
+      }
+      @include scope.dark-auto($name, false) {
+        --buefy-surface-raised: #{_surface-color($look, dark, surface)};
+      }
+      @include scope.dark($name, false) {
+        --buefy-surface-raised: #{_surface-color($look, dark, surface)};
+      }
+      @include scope.own-dark($name, false, $dark-themes) {
+        --buefy-surface-raised: #{_surface-color($look, dark, surface)};
+      }
+    }
+  }
+
   $coarse: map.get($look, density, coarse-control-height);
   @if $coarse {
     @media (pointer: coarse) {
@@ -450,9 +627,10 @@ $_statuses: (info, success, warning, danger);
         --bulma-duration: 0.01ms;
       }
     }
-    @if map.get($look, states, pressed-scale) {
+    @if map.get($look, states, pressed-scale) or map.get($look, states, hover) == lift {
       @include scope.root($name, false) {
         --buefy-pressed-scale: 1;
+        --buefy-hover-shift: 0px;
       }
     }
   }
@@ -463,11 +641,12 @@ $_statuses: (info, success, warning, danger);
 // Makes the elements of $selector a light or dark island: a dark bar on a light page, for
 // example. Everything inside reads the same variables as before and so follows, with no
 // rule per control.
-@mixin island($look, $mode, $selector, $name: null) {
+// $without: tokens that stay those of the page.
+@mixin island($look, $mode, $selector, $name: null, $without: ()) {
   $look: schema.resolve($look);
   @include scope.within($name) {
     :where(#{$selector}) {
-      @include _declare-mode-tokens($look, $mode);
+      @include _declare-mode-tokens($look, $mode, $without);
     }
     #{$selector} {
       @include _declare-whole-mode($look, $mode);
@@ -536,8 +715,8 @@ $component-vars: (
   "density.control-height": (
     // Buttons do not read the control height. Their padding makes up for it.
     ".button": (
-      "button-padding-vertical":
-        calc((var(--bulma-control-height) - var(--bulma-control-line-height) * 1em) / 2 - var(--bulma-button-border-width))
+      // Bulma takes the border off itself.
+      "button-padding-vertical": calc((var(--bulma-control-height) - var(--bulma-control-line-height) * 1em) / 2)
     )
   )
 );
@@ -608,17 +787,65 @@ $rules: (
     // Bulma: registers label-weight and reads weight-semibold.
     ".label": ("font-weight": var(--buefy-label-weight))
   ),
+  "type.link-decoration": (
+    // Bulma: link-decoration is not a variable. Links that look like a control keep theirs.
+    "a:where(.content *, .table *, p *, .message-body *):where(:not(.button, .tag, .dropdown-item, .menu-list *, .tabs *))":
+      ("text-decoration": var(--buefy-link-decoration), "text-underline-offset": 2px)
+  ),
+  "type.item-size": (
+    // Bulma: the size is a literal.
+    ".dropdown-item": ("font-size": var(--buefy-item-size))
+  ),
+  "type.card-title-size": (
+    ".card-header-title": ("font-size": var(--buefy-card-title-size))
+  ),
+  "type.tag-size": (
+    ".tag": ("font-size": var(--buefy-tag-size))
+  ),
+  "type.tag-weight": (
+    ".tag": ("font-weight": var(--buefy-tag-weight))
+  ),
+  "type.toast-size": (
+    ".notices .toast": ("font-size": var(--buefy-toast-size))
+  ),
+  "density.menu-padding": (
+    // Bulma: has the padding above and below only.
+    ".dropdown-content": ("padding": var(--buefy-menu-padding))
+  ),
+  "density.item-height": (
+    ".menu-list a, .menu-list button, .menu-list .menu-item":
+      ("display": flex, "align-items": center, "min-height": var(--buefy-item-height))
+  ),
+  "density.tag-height": (
+    // Bulma: height and padding are literals.
+    ".tag": ("height": var(--buefy-tag-height))
+  ),
+  "density.tag-padding": (
+    ".tag:where(:not(.is-delete))": ("padding-inline": var(--buefy-tag-padding))
+  ),
+  "density.toast-padding": (
+    // Buefy: the padding is a literal.
+    ".notices .toast": ("padding": var(--buefy-toast-padding))
+  ),
+  "density.dialog-padding": (
+    // Bulma: one variable for head and foot; Buefy's dialog has its own.
+    ".modal-card-head, .dialog .modal-card .modal-card-head": ("padding": var(--buefy-dialog-head-padding)),
+    ".modal-card-foot, .dialog .modal-card .modal-card-foot": ("padding": var(--buefy-dialog-foot-padding))
+  ),
+  "shape.textarea": (
+    ".textarea, .select select:where([multiple]), .taginput .taginput-container": ("border-radius": var(--buefy-radius-textarea))
+  ),
   "type.caps-transform": (
-    ".menu-label, .table thead th": ("text-transform": var(--buefy-caps-transform))
+    ".menu-label, .heading, .table thead th": ("text-transform": var(--buefy-caps-transform))
   ),
   "type.caps-size": (
-    ".menu-label, .table thead th": ("font-size": var(--buefy-caps-size))
+    ".menu-label, .heading, .table thead th": ("font-size": var(--buefy-caps-size))
   ),
   "type.caps-weight": (
-    ".menu-label, .table thead th, .b-table .table th:where(thead th)": ("font-weight": var(--buefy-caps-weight))
+    ".menu-label, .heading, .table thead th, .b-table .table th:where(thead th)": ("font-weight": var(--buefy-caps-weight))
   ),
   "type.caps-tracking": (
-    ".menu-label, .table thead th": ("letter-spacing": var(--buefy-caps-tracking))
+    ".menu-label, .heading, .table thead th": ("letter-spacing": var(--buefy-caps-tracking))
   ),
   "type.numeric": (
     "body": ("font-variant-numeric": var(--buefy-numeric))
@@ -642,60 +869,10 @@ $rules: (
   )
 );
 
-// Map keys that are numbers.
-$_numbers: ("1": 1, "2": 2, "3": 3, "4": 4);
-
-// Does the look have a value at a path like "shape.item"?
-@function _has($look, $path) {
-  $value: $look;
-  @each $key in _split($path) {
-    $value: map.get($value, $key);
-  }
-  @return $value != null;
-}
-
-// "depth.light.1" -> (depth light 1). Keys of a look are names or whole numbers.
-@function _split($path) {
-  $keys: ();
-  @each $part in string.split($path, ".") {
-    $keys: list.append($keys, map.get($_numbers, $part) or string.unquote($part));
-  }
-  @return $keys;
-}
-
-// Content for the looks that have a value at $path, or, with $material, that list this
-// surface. $looks: name -> resolved look; the name null is the standalone entry.
-@mixin _where($looks, $path: null, $material: null) {
-  $names: ();
-  $standalone: false;
-  @each $name, $look in $looks {
-    $applies: true;
-    @if $path {
-      $applies: _has($look, $path);
-    } @else if $material {
-      $applies: list.index(map.get($look, material, surfaces), $material) != null;
-    }
-    @if $applies and $name {
-      $names: list.append($names, $name);
-    } @else if $applies {
-      $standalone: true;
-    }
-  }
-  @if $standalone {
-    @include scope.within(null) {
-      @content;
-    }
-  } @else if list.length($names) > 0 {
-    @include scope.within($names) {
-      @content;
-    }
-  }
-}
-
 @mixin _shared($looks) {
   // An image over the page color, on <html> like the color itself.
   @each $name, $look in $looks {
-    @if _has($look, "palette.light.wash") {
+    @if select.value($look, "palette.light.wash") {
       @include scope.root($name) {
         background-image: var(--buefy-page-image);
         background-attachment: fixed;
@@ -703,7 +880,7 @@ $_numbers: ("1": 1, "2": 2, "3": 3, "4": 4);
     }
   }
   @each $path, $selectors in $component-vars {
-    @include _where($looks, $path) {
+    @include select.where($looks, $path) {
       @each $selector, $vars in $selectors {
         #{$selector} {
           @include _declare("bulma", $vars);
@@ -712,7 +889,7 @@ $_numbers: ("1": 1, "2": 2, "3": 3, "4": 4);
     }
   }
   @each $path, $selectors in $rules {
-    @include _where($looks, $path) {
+    @include select.where($looks, $path) {
       @each $selector, $declarations in $selectors {
         #{$selector} {
           @each $property, $value in $declarations {
@@ -723,16 +900,23 @@ $_numbers: ("1": 1, "2": 2, "3": 3, "4": 4);
     }
   }
   @each $surface in schema.$material-surfaces {
-    @include _where($looks, $material: $surface) {
+    @include select.where($looks, "material.surfaces", $surface) {
       @include material.surface($surface);
     }
   }
+  @include recipes.rules($looks);
 }
 
 // --- 3. own values ------------------------------------------------------------
 
 @mixin _own($look, $name) {
   $density: map.get($look, density);
+  $shape: map.get($look, shape);
+  $check: (
+    "size": map.get($density, check-size),
+    "border-width": map.get($look, borders, check-width),
+    "border-radius": map.get($shape, check)
+  );
   $all: (
     ".button": (
       "button-weight": map.get($look, type, button-weight),
@@ -741,12 +925,38 @@ $_numbers: ("1": 1, "2": 2, "3": 3, "4": 4);
     ),
     ".table": ("table-cell-padding": map.get($density, cell-padding)),
     ".box": ("box-padding": map.get($density, surface-padding)),
-    ".card": ("card-content-padding": map.get($density, surface-padding))
+    ".card": ("card-content-padding": map.get($density, surface-padding), "card-header-padding": map.get($density, card-head-padding)),
+    ".b-checkbox": (
+      "checkbox-size": map.get($check, "size"),
+      "checkbox-border-width": map.get($check, "border-width"),
+      "checkbox-border-radius": map.get($check, "border-radius")
+    ),
+    ".b-radio": ("radio-size": map.get($check, "size")),
+    ".tabs": ("tabs-link-padding": map.get($density, tab-padding)),
+    ".menu": ("menu-list-link-padding": map.get($density, menu-item-padding)),
+    ".message": (
+      "message-body-padding": map.get($density, message-padding),
+      "message-radius": map.get($shape, message),
+      "message-body-radius": map.get($shape, message),
+      "message-header-radius": map.get($shape, message)
+    ),
+    ".modal": (
+      "modal-card-body-padding": map.get($density, dialog-padding),
+      "modal-card-title-size": map.get($look, type, dialog-title-size)
+    ),
+    ".notices": ("toast-border-radius": map.get($shape, toast), "snackbar-border-radius": map.get($shape, snackbar))
   );
   @include scope.within($name) {
     @each $selector, $vars in $all {
       #{$selector} {
         @include _declare("bulma", _stated($vars));
+      }
+    }
+    $border: map.get($look, borders, check-width);
+    @if $border {
+      // Buefy: the width is a literal.
+      .b-radio.radio input[type="radio"] + .check {
+        border-width: $border;
       }
     }
     @if map.get($look, palette, outlined) == text {
@@ -758,6 +968,14 @@ $_numbers: ("1": 1, "2": 2, "3": 3, "4": 4);
         }
       }
     }
+  }
+}
+
+// A navbar that is dark in both modes: everything in it reads the variables of dark mode.
+// The static sidebar of Buefy has the class navbar too.
+@mixin _inverse-navbar($look, $name) {
+  @if map.get($look, controls, navbar) == inverse {
+    @include island($look, dark, ".navbar:where(:not(.sidebar-content))", $name, ("bar",));
   }
 }
 
@@ -774,12 +992,13 @@ $_numbers: ("1": 1, "2": 2, "3": 3, "4": 4);
   }
   @each $name, $look in $resolved {
     @include _host($look, $name, $dark-themes);
+    @include _inverse-navbar($look, $name);
   }
   @include _shared($resolved);
   @each $name, $look in $resolved {
     @include _own($look, $name);
   }
-  @include _where($resolved) {
+  @include select.where($resolved, "palette") {
     @include forced.rules();
   }
 }

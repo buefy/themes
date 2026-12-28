@@ -1,0 +1,10 @@
+// Kinds of controls. A look picks a kind by name (schema.$kinds); its rules are here, once.
+//
+// - Rules read tokens and Bulma's variables, never a mode or a number of a look.
+// - Where Bulma has a variable on the component, a recipe sets that: a class for a color
+//   (also one of the app's own) and an app's rule then win as usual.
+// - Otherwise a selector weighs what Bulma's or Buefy's own weighs.
+
+@mixin rules($looks) {
+  // One group of controls per file.
+}
