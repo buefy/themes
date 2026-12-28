@@ -60,6 +60,8 @@ const SELECTOR_ONLY = byNormalized({
   '.dropdown-item': ['border-radius'],
   'a.dropdown-item': ['padding'],
   'button.dropdown-item': ['padding'],
+  '.tabs li a': ['font-weight'],
+  '.table td a': ['font-weight'],
   '.title': ['letter-spacing'],
   '.subtitle': ['letter-spacing'],
   '.modal-card-title': ['font-weight', 'letter-spacing'],
@@ -91,6 +93,9 @@ const OWN = new Set([
   '.tabs li a',
   '+ .card-content',
   '.taginput .is-focused.taginput-container',
+  // Weighs like .navbar, which Buefy has on the same element.
+  '.sidebar-content',
+  '.sidebar-content:before',
   '.message .media',
   '.message .media-left .icon.is-large',
   '.message .media-left .icon.is-large > i',
@@ -100,8 +105,8 @@ const OWN = new Set([
   `.button:is(${COLORS})[disabled]`,
   `fieldset[disabled] .button:is(${COLORS})`
 ].map(normalize))
-// Bulma reads this on the component and declares it on :root only.
-const INHERITED = new Set(['--bulma-arrow-color'])
+// Bulma reads these on the component and declares them on a parent.
+const INHERITED = new Set(['--bulma-arrow-color', '--bulma-navbar-item-background-l-delta'])
 
 // Variables that Buefy declares but never reads, so setting them has no effect today.
 // Any other variable without a reader is a mistake, or was dropped upstream.

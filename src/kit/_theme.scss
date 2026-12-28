@@ -167,6 +167,7 @@ $_statuses: (info, success, warning, danger);
       "card-title-size": map.get($type, card-title-size),
       "toast-size": map.get($type, toast-size),
       "toast-weight": map.get($type, toast-weight),
+      "item-weight": map.get($type, item-weight),
       "tag-size": map.get($type, tag-size),
       "tag-weight": map.get($type, tag-weight),
       "item-height": map.get($look, density, item-height),
@@ -361,7 +362,7 @@ $_statuses: (info, success, warning, danger);
   $line: map.get($soft, line);
   $overlay: hsl(var(--bulma-text-h) var(--bulma-text-s) var(--bulma-text-strong-l) / _either($light, 0.05, 0.08));
 
-  @return (
+  $tokens: (
     "surface-page": var(--bulma-scheme-main),
     "surface-raised": var(--bulma-scheme-main),
     "surface-overlay": var(--buefy-surface-raised),
@@ -397,6 +398,23 @@ $_statuses: (info, success, warning, danger);
     "inverse-accent": map.get($palette, inverse-accent) or var(--buefy-inverse-text),
     "focus-inner": map.get($look, states, focus-inner, $mode) or transparent
   );
+
+  // Left out where no kind of the look reads them.
+  $kinds: map.get($look, controls);
+  $button: map.get($kinds, button);
+  @if map.get($kinds, navbar) != inverse {
+    $tokens: map.remove($tokens, "bar");
+  }
+  @if not list.index((tonal, glass), $button) {
+    $tokens: map.remove($tokens, "control-opacity", "control-opacity-hover");
+  }
+  @if $button != glass and map.get($kinds, message) != tonal {
+    $tokens: map.remove($tokens, "edge");
+  }
+  @if $button != tonal and map.get($palette, chosen) != tonal and not list.index((tonal, tinted), map.get($kinds, table-selected)) and map.get($kinds, dropdown) != accent-text {
+    $tokens: map.remove($tokens, "tonal", "tonal-l", "tonal-text", "tonal-text-l");
+  }
+  @return $tokens;
 }
 
 // Bulma's root variables of one mode, as far as the look decides them.
@@ -563,6 +581,9 @@ $_statuses: (info, success, warning, danger);
   @include _declare("bulma", $vars);
 }
 
+// The static sidebar of Buefy has the class navbar too.
+$_navbar: ".navbar:where(:not(.sidebar-content))";
+
 @mixin _host($look, $name, $dark-themes) {
   @include scope.root($name, false) {
     @include _declare("buefy", _root-tokens($look));
@@ -584,13 +605,32 @@ $_statuses: (info, success, warning, danger);
     // Bulma's own dark rule comes before the light one above, and is as heavy.
     @include _declare("bulma", _changed(_mode-bulma($look, dark), _mode-bulma($look, light)));
   }
-  @include scope.dark($name, false) {
-    @include _declare-mode-tokens($look, dark);
-  }
-  @include scope.dark($name) {
-    // Bulma does not declare a palette again on a dark part of the page. Its own colors
-    // are the same in both modes; those of a look are not.
-    @include _declare("bulma", map.merge(_palettes($look, dark), _mode-bulma($look, dark)));
+  @if map.get($look, controls, navbar) == inverse {
+    // The navbar is dark in both modes: everything in it reads the variables of dark mode.
+    @include scope.dark($name, false, $_navbar) {
+      @include _declare-mode-tokens($look, dark, ("bar",));
+    }
+    @include scope.dark($name, true, $_navbar) {
+      @include _declare-whole-mode($look, dark);
+    }
+    // Its own fill is that of the page's mode.
+    @include scope.dark($name, false) {
+      @include _declare("buefy", (bar: map.get(_mode-tokens($look, dark), "bar")));
+    }
+    @include scope.within($name) {
+      #{$_navbar} {
+        color: var(--bulma-text);
+      }
+    }
+  } @else {
+    @include scope.dark($name, false) {
+      @include _declare-mode-tokens($look, dark);
+    }
+    @include scope.dark($name) {
+      // Bulma does not declare a palette again on a dark part of the page. Its own colors
+      // are the same in both modes; those of a look are not.
+      @include _declare("bulma", map.merge(_palettes($look, dark), _mode-bulma($look, dark)));
+    }
   }
   @if _mode-tokens($look, dark) != () or _own-mode-bulma($look, dark) != () {
     @include scope.undo-dark-auto($name, $dark-themes) {
@@ -787,6 +827,11 @@ $rules: (
       ("background-color": _item-color("dropdown-item")),
     ".menu-list a#{$_pointed}, .menu-list button#{$_pointed}, .menu-list .menu-item#{$_pointed}": ("background-color": _item-color("menu-item"))
   ),
+  "palette.light.text-weak": (
+    // Bulma: one fixed gray for both modes, 3.2:1 on a dark card. As heavy and as important
+    // as Bulma's own rule, so an app overrides it as before.
+    ".has-text-grey": ("color": var(--bulma-text-weak) !important)
+  ),
   "palette.light.border-strong": (
     // Buefy: rate-color exists, but the icon does not use it.
     ".rate .icon": ("color": $_strong)
@@ -899,6 +944,9 @@ $rules: (
   ),
   "type.caps-weight": (
     ".menu-label, .heading, .table thead th, .b-table .table th:where(thead th)": ("font-weight": var(--buefy-caps-weight))
+  ),
+  "type.item-weight": (
+    ".tabs li a, .table td a, .table thead th, .b-table .table th:where(thead th)": ("font-weight": var(--buefy-item-weight))
   ),
   "type.caps-tracking": (
     ".menu-label, .heading, .table thead th": ("letter-spacing": var(--buefy-caps-tracking))
@@ -1023,20 +1071,7 @@ $rules: (
           --bulma-button-l: var(--bulma-#{$color}-on-scheme-l);
         }
       }
-      // Buefy: the arrows have .has-text-primary, which is the fill color and !important.
-      .datepicker .pagination-previous,
-      .datepicker .pagination-next {
-        --bulma-primary-l: var(--bulma-primary-on-scheme-l);
-      }
     }
-  }
-}
-
-// A navbar that is dark in both modes: everything in it reads the variables of dark mode.
-// The static sidebar of Buefy has the class navbar too.
-@mixin _inverse-navbar($look, $name) {
-  @if map.get($look, controls, navbar) == inverse {
-    @include island($look, dark, ".navbar:where(:not(.sidebar-content))", $name, ("bar",));
   }
 }
 
@@ -1053,7 +1088,6 @@ $rules: (
   }
   @each $name, $look in $resolved {
     @include _host($look, $name, $dark-themes);
-    @include _inverse-navbar($look, $name);
   }
   @include _shared($resolved);
   @each $name, $look in $resolved {

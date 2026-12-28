@@ -1,6 +1,7 @@
 // For the tests of the recipes: the four looks of tests/fixtures/_columns.scss in a
 // browser, and what a person sees of an element there.
 import assert from 'node:assert/strict'
+import postcss from 'postcss'
 import { compileSass } from './helpers.mjs'
 import { buefyCss, contrast, openPage } from './harness.mjs'
 
@@ -104,6 +105,19 @@ export function apart(color, others, label = '', least = 3) {
     assert.ok(ratio >= least, `${label}: ${ratio.toFixed(2)} (${color} next to ${other})`)
   }
 }
+
+// CSS of colors that an app adds with Bulma's $custom-colors: a copy of every rule that
+// Buefy has for is-primary. is-brand is dark and is-pale is light.
+export const CUSTOM = Object.entries({ brand: ['300deg', '60%', '30%', '100%'], pale: ['60deg', '90%', '85%', '0%'] })
+  .map(([name, [h, s, l, invert]]) => {
+    const copy = postcss.root()
+    postcss.parse(buefyCss).walkRules(/\.is-primary/, (rule) => {
+      if (rule.parent.type === 'root') copy.append(rule.clone({ selectors: rule.selectors.filter((selector) => selector.includes('.is-primary')) }))
+    })
+    const v = `--bulma-${name}`
+    return `:root { ${v}-h: ${h}; ${v}-s: ${s}; ${v}-l: ${l}; ${v}-invert-l: ${invert}; ${v}: hsl(${h} ${s} ${l}); ${v}-invert: hsl(${h} ${s} ${invert}) }\n${copy.toString().replaceAll('is-primary', `is-${name}`).replaceAll('--bulma-primary', v)}`
+  })
+  .join('\n')
 
 // What the browser computes for a table of [selector, property, value, pseudo].
 export async function computes(page, rows) {

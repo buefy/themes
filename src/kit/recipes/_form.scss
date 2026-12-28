@@ -7,8 +7,7 @@
 $_vars: ".control, .input, .textarea, .select";
 $_fields: ".input, .textarea, .select select, .taginput .taginput-container, .taginput .taginput-container.is-focusable";
 $_focused: ".input:focus, .textarea:focus, .select select:focus, .taginput .taginput-container:focus-within, .input.is-focused, .textarea.is-focused, .select select.is-focused, .taginput .taginput-container.is-focused";
-// Fields with a color keep it all around.
-$_plain: ":where(:not(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger, :disabled, .is-static, :is(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger) > select))";
+$_enabled: ":where(:not(.is-static, [disabled], fieldset[disabled] *))";
 
 $_check: '.b-checkbox.checkbox input[type="checkbox"]';
 $_radio: '.b-radio.radio input[type="radio"]';
@@ -33,7 +32,7 @@ $_switch: '.switch input[type="checkbox"]';
       --bulma-input-icon-color: var(--bulma-text-weak);
     }
     // With :where() the fields that Bulma makes transparent or gray keep that.
-    #{selector.append($_fields, ":where(:not(.is-static, [disabled], fieldset[disabled] *))")} {
+    #{selector.append($_fields, $_enabled)} {
       background-color: var(--buefy-field);
     }
     .input,
@@ -58,11 +57,17 @@ $_switch: '.switch input[type="checkbox"]';
     }
   }
   @include select.where($looks, "controls.input", line) {
+    // Empty until a color class or the app sets it. Such a field has that color all around.
     #{$_vars} {
-      --bulma-input-border-l: var(--bulma-border-l);
+      --bulma-input-border-l: initial;
+      --_buefy-line: hsl(var(--bulma-input-h) var(--bulma-input-s) calc(var(--bulma-input-border-l) + var(--bulma-input-border-l-delta)));
+      --bulma-input-border-color: var(
+        --_buefy-line,
+        hsl(var(--bulma-input-h) var(--bulma-input-s) calc(var(--bulma-border-l) + var(--bulma-input-border-l-delta)))
+      );
     }
-    #{selector.append($_fields, $_plain)} {
-      border-block-end-color: _strong();
+    #{selector.append($_fields, $_enabled)} {
+      border-block-end-color: var(--_buefy-line, #{_strong()});
     }
   }
 
@@ -140,6 +145,10 @@ $_switch: '.switch input[type="checkbox"]';
     #{$_check} + .check {
       border-color: _strong();
     }
+    // Buefy: the mark reaches the edge of the box.
+    #{$_check} + .check svg {
+      transform: scale(0.7);
+    }
     #{$_radio} + .check {
       background-color: var(--buefy-field);
     }
@@ -199,7 +208,8 @@ $_switch: '.switch input[type="checkbox"]';
       background-color: var(--_buefy-thumb-on);
       transform: translate3d(calc(var(--buefy-switch-width) - var(--buefy-switch-height)), 0, 0);
     }
-    :where([dir="rtl"]) #{$_switch}:checked + .check:before {
+    // As heavy as Buefy's rule for this.
+    [dir="rtl"] #{$_switch}:checked + .check:before {
       transform: translate3d(calc(var(--buefy-switch-height) - var(--buefy-switch-width)), 0, 0);
     }
     #{$_switch}:focus-visible + .check {

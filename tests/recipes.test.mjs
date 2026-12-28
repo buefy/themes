@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { compileSass, evaluateSass } from './helpers.mjs'
 import { buefyCss, diffSnapshots, launch, openPage, shutdown, snapshot } from './harness.mjs'
-import { columnCss, LOOKS, MODES } from './columns.mjs'
+import { columnCss, EACH, LOOKS, MODES, openColumn, readable } from './columns.mjs'
 import { LANES, sassWorker } from './sass-pool.mjs'
 
 before(launch)
@@ -47,6 +47,17 @@ test('all four looks in one file equal four files', async () => {
         await close()
       }
       assert.deepEqual(diffSnapshots(...snaps), [], `${look}, ${mode}`)
+    }
+  }
+})
+
+test("Buefy's helper for gray text is readable", async () => {
+  for (const [look, mode] of EACH) {
+    const { page, close } = await openColumn(look, mode, '<p class="has-text-grey" id="page">x</p><div class="card"><div class="card-content"><p class="has-text-grey" id="card">x</p></div></div>')
+    try {
+      await readable(page, ['#page', '#card'])
+    } finally {
+      await close()
     }
   }
 })

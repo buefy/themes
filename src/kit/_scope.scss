@@ -112,9 +112,14 @@ $_undecided: '[data-theme=""], [data-theme=auto], [data-theme=system]';
   }
 }
 
-// Dark by choice, on <html> or on a part of the page.
-@mixin dark($names, $weight: true) {
-  @include _emit((_any($names, "[data-theme=dark]"), _any($names, ".theme-dark")), $weight) {
+// Dark by choice, on <html> or on a part of the page. $also: a selector with one class for
+// elements that are always dark.
+@mixin dark($names, $weight: true, $also: null) {
+  $selectors: (_any($names, "[data-theme=dark]"), _any($names, ".theme-dark"));
+  @if $also {
+    $selectors: list.append($selectors, _any($names, $also), comma);
+  }
+  @include _emit($selectors, $weight) {
     @content;
   }
 }

@@ -287,8 +287,8 @@ Run the browser tests in Firefox yourself with `BROWSER=firefox npm run test:cas
 
 These are known and intentional:
 
-- **Coloured navbars** (`<nav class="navbar is-primary">` and the other colours) keep Bulma's look. The themes style the plain navbar.
-- **Buefy's text colour helpers** such as `has-text-grey` and `has-text-grey-light` keep Bulma's colours, which can be hard to read. For muted text, `color: var(--bulma-text-weak)` is readable in every theme.
+- **Coloured navbars** (`<nav class="navbar is-primary">` and the other colours, also those of `$custom-colors`) keep Bulma's look. The themes style the plain navbar.
+- **Buefy's text colour helpers** keep Bulma's fixed colours, which can be hard to read in dark mode. The exception is `has-text-grey`, which is the theme's muted text colour.
 - **Only the `fluent` accent is configurable from Sass.** Everything else is customised through the CSS tokens above and Bulma's variables.
 - **Load the theme after Buefy.** Before it, only the tokens apply, and Buefy's own values win over the rest.
 - **One standalone theme per page.** Do not import two standalone entries. Use the root entry to switch.

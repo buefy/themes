@@ -5,10 +5,14 @@
 $pointed: ":where(:hover, .is-hovered):where(:not(.is-active, .is-selected, .is-disabled, [disabled]))";
 $active: ":where(.is-active, .is-selected)";
 
-// $name: the item in Bulma's variables. The kit empties their lightness, so the first color
-// exists only while an app sets it.
-@mixin hovered($name) {
-  --_buefy-item: hsl(var(--bulma-#{$name}-h) var(--bulma-#{$name}-s) calc(var(--bulma-#{$name}-background-l) + var(--bulma-#{$name}-background-l-delta)));
+// --_buefy-item: what Bulma makes of an item. The kit empties the lightness, so the color
+// exists only while an app or a color class sets it. The names are those of Bulma's
+// variables for hue and saturation, for the lightness, and for the change of it.
+@mixin item($color, $fill: $color, $delta: $fill) {
+  --_buefy-item: hsl(var(--bulma-#{$color}-h) var(--bulma-#{$color}-s) calc(var(--bulma-#{$fill}-background-l) + var(--bulma-#{$delta}-background-l-delta)));
+}
+@mixin hovered($names...) {
+  @include item($names...);
   background-color: var(--_buefy-item, var(--buefy-hover));
 }
 
@@ -19,12 +23,14 @@ $active: ":where(.is-active, .is-selected)";
   font-weight: var(--buefy-chosen-weight, 600);
 }
 
+$bar: hsl(var(--bulma-primary-h) var(--bulma-primary-s) var(--bulma-primary-on-scheme-l));
+
 // The bar next to an active item, as ::before or ::after of it.
 @mixin bar() {
   content: "";
   position: absolute;
   border-radius: var(--buefy-marker-width, 3px);
-  background-color: hsl(var(--bulma-primary-h) var(--bulma-primary-s) var(--bulma-primary-on-scheme-l));
+  background-color: $bar;
   pointer-events: none;
 }
 @mixin bar-below() {

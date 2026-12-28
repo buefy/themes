@@ -52,6 +52,7 @@ for (const [look, mode] of EACH) {
       await readable(page, ['#two td:last-child', '#two a'])
       // The table scrolls below these.
       for (const cell of ['#head-sticky', '#head-last', '#one .is-sticky', '#two .is-sticky', '#chosen .is-sticky']) assert.match(await css(cell, 'backgroundColor'), /^rgb\(/, cell)
+      assert.equal((await seen('#chosen .is-sticky')).fill, (await seen('#chosen td:last-child')).fill, 'a cell that stays is selected too')
     } finally {
       await close()
     }
@@ -64,6 +65,7 @@ test('rows are cards on a phone, with an edge and no grid', async () => {
     try {
       await computes(page, [
         ['#one', 'borderTopWidth', '1px'],
+        ['#head', 'borderTopWidth', '0px'],
         ['#one td:last-child', 'borderLeftWidth', '0px'],
         ['.table', 'borderTopColor', look === 'compact' ? 'rgba(0, 0, 0, 0)' : /./]
       ])

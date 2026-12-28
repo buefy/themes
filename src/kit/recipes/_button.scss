@@ -27,12 +27,22 @@ $_pages: ".pagination-previous, .pagination-next, .pagination-link:where(:not(.i
     --bulma-button-border-width: 0px;
     --bulma-button-outer-shadow-a: 0;
     --_buefy-opacity: var(--buefy-control-opacity);
-    background-color: fill(
-      var(--bulma-button-h),
-      var(--bulma-button-s),
-      "(var(--bulma-button-background-l) + var(--bulma-button-background-l-delta))",
-      var(--_buefy-opacity)
-    );
+    --_buefy-fill: #{fill(
+        var(--bulma-button-h),
+        var(--bulma-button-s),
+        "(var(--bulma-button-background-l) + var(--bulma-button-background-l-delta))",
+        var(--_buefy-opacity)
+      )};
+    background-color: var(--_buefy-fill);
+  }
+  // In a navbar with a color, which would shine through, on the color of the page. Both
+  // values exist only there, see _navigation.scss.
+  .button#{$_flat}:where(:not(#{$_colors})) {
+    --_buefy-none: hsl(0 0% var(--bulma-navbar-item-color-l) / 0);
+    --_buefy-under: hsl(var(--bulma-scheme-h) var(--bulma-scheme-s) calc(var(--bulma-scheme-main-l) + 0 * var(--bulma-navbar-item-color-l)));
+    --_buefy-over: linear-gradient(var(--_buefy-fill), var(--_buefy-fill)), linear-gradient(var(--_buefy-none), var(--_buefy-none));
+    background-color: var(--_buefy-under, var(--_buefy-fill));
+    background-image: var(--_buefy-over, none);
   }
   .button:where(:hover, :active, .is-hovered) {
     --_buefy-opacity: var(--buefy-control-opacity-hover);
@@ -107,6 +117,13 @@ $_pages: ".pagination-previous, .pagination-next, .pagination-link:where(:not(.i
       background-color: transparent;
     }
   }
+  @include select.where($looks, "controls.button", outlined, tonal, glass) {
+    // Buefy: the arrows have .has-text-primary, which is the fill color and !important.
+    .datepicker .pagination-previous,
+    .datepicker .pagination-next {
+      --bulma-primary-l: var(--bulma-primary-on-scheme-l);
+    }
+  }
 
   // --- under the pointer, pressed, disabled ---
   @include select.where($looks, "states.hover", darker, lift, brighter) {
@@ -114,6 +131,15 @@ $_pages: ".pagination-previous, .pagination-next, .pagination-link:where(:not(.i
     #{$_filled} {
       --bulma-button-hover-background-l-delta: calc((50% - var(--bulma-button-color-l)) * 0.1);
       --bulma-button-active-background-l-delta: calc((50% - var(--bulma-button-color-l)) * 0.2);
+    }
+    // Here the two are the other way round, and white cannot get lighter. So a line shows
+    // the pointer.
+    .button:where(.is-inverted) {
+      --bulma-button-hover-background-l-delta: calc((var(--bulma-button-color-l) - 50%) * 0.1);
+      --bulma-button-active-background-l-delta: calc((var(--bulma-button-color-l) - 50%) * 0.2);
+    }
+    .button:where(.is-inverted:hover:not([disabled])) {
+      box-shadow: inset 0 0 0 1px currentColor;
     }
   }
   @include select.where($looks, "states.hover", lift) {
@@ -231,6 +257,9 @@ $_pages: ".pagination-previous, .pagination-next, .pagination-link:where(:not(.i
     .tag {
       --bulma-tag-background-l: #{marked(var(--buefy-soft-fill-l))};
       --bulma-tag-color-l: var(--buefy-soft-text-l);
+      // Away from the color of the text, as with buttons.
+      --bulma-tag-hover-background-l-delta: calc((50% - var(--bulma-tag-color-l)) * 0.1);
+      --bulma-tag-active-background-l-delta: calc((50% - var(--bulma-tag-color-l)) * 0.2);
       background-color: fill(
         var(--bulma-tag-h),
         var(--bulma-tag-s),

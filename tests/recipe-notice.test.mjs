@@ -9,7 +9,7 @@ after(shutdown)
 
 const COLORS = ['primary', 'link', 'info', 'success', 'warning', 'danger']
 const BODY = `<div class="dropdown is-active"><div class="dropdown-menu"><div class="dropdown-content">
-    <a class="dropdown-item" id="off" href="#1">One</a><a class="dropdown-item is-active" id="on" href="#2">Two</a><button class="dropdown-item" id="button">Three</button><hr class="dropdown-divider"><div class="has-link"><a href="#4" id="link">Four</a></div>
+    <a class="dropdown-item" id="off" href="#1">One</a><a class="dropdown-item is-active" id="on" href="#2">Two</a><button class="dropdown-item" id="button">Three</button><hr class="dropdown-divider"><div class="has-link"><a href="#4" id="link">Four</a></div><i id="hover" style="background: var(--buefy-hover)"></i>
     <div class="dropdown-item is-active" id="plain-on">Five</div>
   </div></div></div>
   <div class="notices" style="position: static; margin-top: 300px"><div class="toast" id="toast">Saved</div>${COLORS.map((c) => `<div class="toast is-${c}" id="toast-${c}">Saved</div>`).join('')}
@@ -33,7 +33,8 @@ for (const [look, mode] of EACH) {
       ])
       for (const id of ['off', 'button', 'link']) {
         await page.hover(`#${id}`)
-        assert.notEqual((await seen(`#${id}`)).fill, off.fill, `${id} under the pointer`)
+        assert.equal((await seen(`#${id}`)).fill, (await seen('#hover')).fill, `${id} under the pointer`)
+        assert.notEqual((await seen(`#${id}`)).fill, off.fill)
         await readable(page, [`#${id}`])
       }
       await page.hover('#on')
@@ -52,6 +53,7 @@ for (const [look, mode] of EACH) {
       await readable(page, ['plain', ...COLORS].flatMap((c) => [`#snackbar-${c}`, `#snackbar-${c} .button`]))
       await page.hover('#snackbar-danger .button')
       await readable(page, ['#snackbar-danger .button'])
+      assert.match(await css('#snackbar-danger .button', 'textDecoration'), /underline/)
       // The opposite of the page.
       apart((await seen('#toast')).fill, (await seen('#toast')).behind, 'plain toast', 7)
       assert.notEqual((await seen('#toast-danger')).fill, (await seen('#toast')).fill)

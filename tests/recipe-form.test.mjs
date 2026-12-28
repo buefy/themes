@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { launch, shutdown } from './harness.mjs'
-import { apart, computes, EACH, LOOKS, openColumn, readable, tab } from './columns.mjs'
+import { apart, computes, CUSTOM, EACH, LOOKS, openColumn, readable, tab } from './columns.mjs'
 
 before(launch)
 after(shutdown)
@@ -13,7 +13,7 @@ const check = (type, id, on, kind = '', input = '') =>
   `<label class="${type === 'switch' ? 'switch is-rounded' : `b-${type} ${type}`}" id="${id}-label"><input id="${id}-input" type="${type === 'radio' ? 'radio' : 'checkbox'}" ${on ? 'checked' : ''} ${input}><span class="check ${kind}" id="${id}">${type === 'checkbox' && on ? MARK : ''}</span><span class="control-label">Label</span></label>`
 const BODY = `<div class="card"><div class="card-content">
   <div class="control"><input class="input" id="input" value="text" placeholder="none"></div>
-  <div class="control"><input class="input" id="empty" placeholder="Placeholder"></div>
+  <i id="weak" style="color: var(--bulma-text-weak)"></i><div class="control"><input class="input" id="empty" placeholder="Placeholder"></div>
   <div class="control"><textarea class="textarea" id="textarea">text</textarea></div>
   <div class="control"><span class="select" id="select-box"><select id="select"><option>One</option></select></span></div>
   <div class="taginput control"><div class="taginput-container is-focusable" id="taginput"><input class="input" value=""></div></div>
@@ -34,6 +34,7 @@ for (const [look, mode] of EACH) {
       await readable(page, ['#input', '#textarea', '#select', '#input-danger', '#static'])
       const placeholder = await css('#empty', 'color', '::placeholder')
       apart(placeholder, (await seen('#empty')).fill, 'placeholder', 4.5)
+      assert.equal(placeholder, await css('#weak', 'color'), 'the placeholder has the weak text color')
 
       for (const id of ['input', 'textarea', 'select', 'taginput', ...COLORS.flatMap((c) => [`input-${c}`, `select-${c}`])]) {
         const { edge, behind, fill } = await seen(`#${id}`)
@@ -91,6 +92,8 @@ for (const [look, mode] of EACH) {
         ])
         apart(await css(`#${type}-off`, 'outlineColor'), off.behind, `focus of the ${type}`)
       }
+      const [mark, box] = await page.evaluate(() => ['#checkbox-on svg', '#checkbox-on'].map((s) => document.querySelector(s).getBoundingClientRect().width))
+      assert.ok(mark < box * 0.72, `the mark keeps away from the edge: ${mark} of ${box}`)
       assert.equal(await css('#checkbox-on', 'borderRadius'), { elevated: '7px', fluent: '2px', glass: '7px', compact: '2px' }[look])
     } finally {
       await close()
@@ -131,12 +134,40 @@ for (const [look, mode] of EACH) {
   })
 }
 
-test('the thumb of a switch goes to the left on a page from right to left', async () => {
+test('the thumb of a switch goes just as far to the left on a page from right to left', async () => {
   for (const look of LOOKS) {
-    const { page, close, css } = await openColumn(look, 'light', BODY, { dir: 'rtl' })
+    const x = []
+    for (const dir of ['ltr', 'rtl']) {
+      const { page, close, css } = await openColumn(look, 'light', BODY, { dir })
+      try {
+        x.push(await page.evaluate((m) => new DOMMatrix(m).e, await css('#switch-on', 'transform', '::before')))
+      } finally {
+        await close()
+      }
+    }
+    assert.ok(x[0] > 5 && Math.abs(x[0] + x[1]) < 0.1, `${look}: ${x}`)
+  }
+})
+
+test('a field with a color of the app has it on all sides', async () => {
+  const fields = ['brand', 'pale'].map((c) => `<input class="input is-${c}" id="input-${c}" value="x"><textarea class="textarea is-${c}" id="textarea-${c}">x</textarea><span class="select is-${c}"><select id="select-${c}"><option>x</option></select></span>`).join('')
+  for (const [look, mode] of EACH) {
+    const { page, close } = await openColumn(look, mode, fields, { before: CUSTOM })
     try {
-      const x = await page.evaluate((m) => new DOMMatrix(m).e, await css('#switch-on', 'transform', '::before'))
-      assert.ok(x < -10, `${look}: ${x}`)
+      const sides = (id) => [`#${id}`, id.endsWith('brand') ? 'rgb(122, 31, 122)' : 'rgb(251, 251, 182)']
+      await computes(page, ['input', 'textarea', 'select'].flatMap((f) => ['brand', 'pale'].map((c) => sides(`${f}-${c}`))).flatMap(([id, color]) => [[id, 'borderTopColor', color], [id, 'borderBottomColor', color]]))
+    } finally {
+      await close()
+    }
+  }
+})
+
+test('the second focus ring is on a switch too', async () => {
+  for (const look of ['fluent', 'glass']) {
+    const { page, close, css } = await openColumn(look, 'light', BODY)
+    try {
+      await tab(page, '#switch-off-input')
+      assert.match(await css('#switch-off', 'boxShadow'), /rgb.* 0px 0px 0px [12]px$/, look)
     } finally {
       await close()
     }
@@ -157,7 +188,6 @@ test("the look wins over Buefy's stronger borders, and an app over the look", as
     const app = '.input, .select { --bulma-input-border-l: 0% } .b-radio { --bulma-radio-border-color: black }'
     const black = 'rgb(0, 0, 0)'
     const own = await edges({ app })
-    // In fluent the strong line at the bottom has a color of its own.
-    assert.deepEqual(own.filter((_, i) => look !== 'fluent' || i % 2), look === 'fluent' ? [black, black] : [black, black, black, black], look)
+    assert.deepEqual(own, [black, black, black, black], look)
   }
 })

@@ -11,11 +11,12 @@ const COLORS = ['primary', 'link', 'info', 'success', 'warning', 'danger']
 const all = (fn) => COLORS.map(fn).join('')
 const BODY = `<div class="card"><div class="card-content">
   <button class="button" id="plain">Plain</button> <button class="button" id="plain-off" disabled>Plain</button>
-  ${all((c) => `<button class="button is-${c}" id="${c}">B</button> <button class="button is-${c} is-outlined" id="${c}-outlined">B</button> <button class="button is-${c} is-light" id="${c}-light">B</button> <button class="button is-${c}" id="${c}-off" disabled>B</button>`)}
+  ${all((c) => `<button class="button is-${c}" id="${c}">B</button> <button class="button is-${c} is-outlined" id="${c}-outlined">B</button> <button class="button is-${c} is-inverted" id="${c}-inverted">B</button> <button class="button is-${c} is-inverted is-outlined" id="${c}-both">B</button> <a class="tag is-${c}" href="#t" id="tag-${c}-link">tag</a> <button class="button is-${c} is-light" id="${c}-light">B</button> <button class="button is-${c}" id="${c}-off" disabled>B</button>`)}
   <button class="button is-white" id="white">B</button> <button class="button is-black" id="black">B</button> <button class="button is-dark" id="dark">B</button> <button class="button is-light" id="light">B</button>
   <button class="button is-text" id="text">Text</button> <button class="button is-ghost" id="ghost">Ghost</button> <button class="button is-static" id="static">Static</button>
   <button class="button is-brand" id="brand">Brand</button> <a class="button" id="anchor" href="#x">a</a>
   <span class="tag" id="tag">tag</span> <span class="tag is-brand" id="tag-brand">tag</span> ${all((c) => `<span class="tag is-${c}" id="tag-${c}">tag</span> <span class="tag is-${c} is-light" id="tag-${c}-light">tag</span>`)}
+  <div class="datepicker"><div class="dropdown-content"><a class="pagination-previous"><span class="icon has-text-primary" id="arrow">x</span></a></div></div>
   <nav class="pagination"><a class="pagination-previous" id="previous" href="#p">p</a><ul class="pagination-list"><li><a class="pagination-link is-current" id="current" href="#1">1</a></li><li><a class="pagination-link" id="page" href="#2">2</a></li></ul></nav>
 </div></div>`
 // A color of the app's own, as Bulma's $custom-colors builds it.
@@ -71,6 +72,19 @@ for (const [look, mode] of EACH) {
         await page.mouse.up()
         await page.mouse.move(0, 0)
       }
+      for (const id of COLORS.flatMap((c) => [`${c}-inverted`, `${c}-both`, `tag-${c}-link`])) {
+        const { fill, shadow } = await seen(`#${id}`)
+        await page.hover(`#${id}`)
+        assert.notEqual((await seen(`#${id}`)).fill + (await seen(`#${id}`)).shadow, fill + shadow, `${id} reacts`)
+        await readable(page, [`#${id}`])
+        await page.mouse.down()
+        await readable(page, [`#${id}`])
+        await page.mouse.up()
+      }
+      await page.hover('#ghost')
+      assert.match(await css('#ghost', 'textDecoration'), look === 'compact' ? /^underline/ : /^none/)
+      await page.mouse.move(0, 0)
+      apart(await css('#arrow', 'color'), (await seen('#arrow')).behind, 'arrow of a datepicker')
       await tab(page, '#plain')
       const outline = await css('#plain', 'outlineColor')
       assert.notEqual(await css('#plain', 'outlineStyle'), 'none')
@@ -82,6 +96,7 @@ for (const [look, mode] of EACH) {
       assert.equal(await css('#primary-off', 'opacity'), gray ? '1' : '0.4')
       assert.equal((await seen('#primary-off')).fill === (await seen('#danger-off')).fill, gray)
       assert.equal(await css('#plain-off', 'transform'), 'none')
+      if (!gray) assert.equal((await seen('#plain-off')).fill, (await seen('#plain')).fill, 'a faint button keeps its fill')
     } finally {
       await close()
     }

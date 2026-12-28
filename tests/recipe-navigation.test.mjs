@@ -1,8 +1,8 @@
 // Navbar, sidebar and side menu of the kit (src/kit/recipes/_navigation.scss).
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { canEmulateReducedTransparency, launch, shutdown } from './harness.mjs'
-import { apart, computes, EACH, LOOKS, openColumn, readable, tab } from './columns.mjs'
+import { contrast as contrastOf, canEmulateReducedTransparency, launch, shutdown } from './harness.mjs'
+import { apart, computes, CUSTOM, EACH, LOOKS, openColumn, readable, tab } from './columns.mjs'
 
 before(launch)
 after(shutdown)
@@ -14,7 +14,7 @@ const navbar = (id, kind = '') => `<nav class="navbar ${kind}" id="${id}"><div c
 const MENU = `<aside class="menu"><p class="menu-label">Label</p><ul class="menu-list"><li><a class="is-active on" href="#1">One</a></li><li><a class="off" href="#2">Two</a></li></ul></aside>`
 const BODY = `${navbar('bar')}<div style="height: 220px"></div>${navbar('colored', 'is-primary')}<div style="height: 220px"></div>
   <div class="b-sidebar" id="side"><div class="sidebar-content navbar is-static">${MENU}</div></div>
-  <div class="b-sidebar" id="over"><div class="sidebar-content is-absolute" style="top: 700px; left: 600px">${MENU.replace('On', 'In')}</div></div>
+  <div class="b-sidebar" id="over"><div class="sidebar-content navbar is-absolute" style="top: 700px; left: 600px">${MENU.replace('On', 'In')}</div></div>
   <p id="text">The text of the page</p>`
 
 for (const [look, mode] of EACH) {
@@ -37,7 +37,7 @@ for (const [look, mode] of EACH) {
           ['#bar', 'backdropFilter', 'none'],
           ['#bar', 'backdropFilter', 'blur(24px) saturate(1.6)', '::before'],
           ['#bar', 'top', '12px', '::before'],
-          ['#colored', 'backdropFilter', 'none', '::before']
+          ['#colored', 'backgroundColor', /^rgb\(/, '::before']
         ])
         assert.notEqual(layer.fill, layer.behind)
       }
@@ -49,11 +49,15 @@ for (const [look, mode] of EACH) {
         assert.equal(await css('#bar .on', 'height', '::before'), look === 'fluent' ? '3px' : '2px')
         apart((await seen('#bar .on', '::before')).fill, on.behind, 'marker')
       }
-      await page.hover('#bar .off')
-      await readable(page, ['#bar .off'])
+      for (const item of ['.off', '.sub']) {
+        const rest = await seen(`#bar ${item}`)
+        await page.hover(`#bar ${item}`)
+        assert.notEqual((await seen(`#bar ${item}`)).fill, rest.fill, `${item} under the pointer`)
+        await readable(page, [`#bar ${item}`])
+      }
       await tab(page, '#bar .off')
       apart(await css('#bar .off', 'outlineColor'), on.behind, 'focus')
-      assert.equal(await css('#colored .on', 'content', '::before'), 'none', 'a navbar with a color keeps its marker')
+      assert.equal((await seen('#colored .on', '::before')).fill, (await seen('#colored .on')).fill, 'a navbar with a color has no marker')
     } finally {
       await close()
     }
@@ -88,6 +92,71 @@ for (const [look, mode] of EACH) {
     }
   })
 }
+
+// is-brand and is-pale are colors that the kit does not know.
+for (const [look, mode] of EACH) {
+  test(`${look}, ${mode}: navbars and sidebars with a color, also one of the app`, async () => {
+    const kinds = ['is-primary', 'is-info', 'is-warning', 'is-danger', 'is-brand', 'is-pale']
+    const side = (kind) => `<div class="b-sidebar"><div class="sidebar-content navbar is-static ${kind}" id="side-${kind}">x</div></div>`
+    const body = kinds.map((kind) => navbar(kind, kind) + '<div style="height: 160px"></div>' + side(kind)).join('')
+    // Contrast of every item at rest, under the pointer and pressed.
+    const measure = async (name) => {
+      const { page, close, seen } = await openColumn(name, mode, body, { before: CUSTOM })
+      const ratios = {}
+      const note = async (key, selector) => {
+        const { text, fill } = await seen(selector)
+        ratios[key] = contrastOf(text, fill)
+      }
+      try {
+        for (const kind of kinds) {
+          for (const item of ['.brand', '.on', '.off', '.navbar-link', '.sub', '.sub-on', '.button']) {
+            const selector = `#${kind} ${item}`
+            await note(selector, selector)
+            await page.hover(selector)
+            await note(`${selector} hovered`, selector)
+            await page.mouse.down()
+            await note(`${selector} pressed`, selector)
+            await page.mouse.up()
+          }
+          const own = { 'is-brand': 'rgb(122, 31, 122)', 'is-pale': 'rgb(251, 251, 182)' }[kind]
+          if (name && own) for (const [what, color] of [['navbar', (await seen(`#${kind} .off`)).behind], ['sidebar', (await seen(`#side-${kind}`)).fill]]) assert.ok(contrastOf(color, own) < 1.02, `${what} ${kind}: ${color}`)
+        }
+      } finally {
+        await close()
+      }
+      return ratios
+    }
+    // Buefy's own menus in such a navbar can be hard to read; a look must not make it worse.
+    const [plain, ratios] = [await measure(null), await measure(look)]
+    assert.deepEqual(Object.keys(ratios).filter((key) => ratios[key] < Math.min(4.5, plain[key] - 0.05)).map((key) => `${key}: ${ratios[key].toFixed(2)}, plain ${plain[key].toFixed(2)}`), [])
+  })
+}
+
+test('an app changes the sidebar with the selector of Buefy', async () => {
+  const app = '.b-sidebar .sidebar-content { background-color: rgb(1, 2, 3); box-shadow: 0 0 1px red }'
+  for (const look of LOOKS) {
+    const { page, close } = await openColumn(look, 'light', BODY, { app })
+    try {
+      await computes(page, ['#side', '#over'].flatMap((id) => [[`${id} .sidebar-content`, 'backgroundColor', 'rgb(1, 2, 3)'], [`${id} .sidebar-content`, 'boxShadow', /rgb\(255, 0, 0\)/]]))
+    } finally {
+      await close()
+    }
+  }
+})
+
+test('a fixed navbar at the bottom and a sidebar on the right are the other way round', async () => {
+  for (const look of LOOKS) {
+    const side = '<div class="b-sidebar"><div class="sidebar-content navbar is-static is-right" id="right">x</div></div>'
+    const { page, close, css } = await openColumn(look, 'light', navbar('bar', 'is-fixed-bottom') + side)
+    try {
+      if (look === 'glass') await computes(page, [['#bar', 'top', '0px', '::before'], ['#bar', 'bottom', '12px', '::before'], ['#bar', 'paddingBottom', '12px']])
+      const line = look === 'compact' ? '1px' : '0px'
+      assert.deepEqual([await css('#right', 'borderLeftWidth'), await css('#right', 'borderRightWidth')], [line, '0px'], look)
+    } finally {
+      await close()
+    }
+  }
+})
 
 test('the open menu of a navbar covers the page on a phone', async () => {
   for (const [look, mode] of EACH) {

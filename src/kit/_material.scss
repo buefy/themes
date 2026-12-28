@@ -126,6 +126,29 @@ $_colored: ".is-white, .is-black, .is-light, .is-text, .is-primary, .is-link, .i
   @include _surface($selector);
 }
 
+// The same for a navbar: through Bulma's variable, so that a color class still wins.
+@mixin bar($navbar) {
+  @supports #{$support} {
+    #{$navbar} {
+      --bulma-navbar-background-color: var(--buefy-material-tint);
+    }
+    #{$navbar}:before {
+      @include _blur();
+    }
+  }
+  @each $query in ("(prefers-reduced-transparency: reduce)", "(forced-colors: active)") {
+    @media #{$query} {
+      #{$navbar} {
+        --bulma-navbar-background-color: var(--buefy-surface-overlay);
+      }
+      #{$navbar}:before {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
+  }
+}
+
 // $name: one of schema.$material-surfaces. The recipes of navbar and sidebar call layer().
 @mixin surface($name) {
   @if $name == dropdown {

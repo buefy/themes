@@ -90,6 +90,7 @@ $defaults: (
     dialog-title-size: null,
     toast-size: null,
     toast-weight: null,
+    item-weight: null,     // tabs, links in tables and table heads
     tag-size: null,
     tag-weight: null
   ),
@@ -380,6 +381,7 @@ $tokens: (
   "toast-padding": "Padding of toasts",
   "toast-size": "Font size of toasts",
   "toast-weight": "Font weight of toasts",
+  "item-weight": "Font weight of tabs, links in tables and table heads",
   "tag-size": "Font size of tags",
   "tag-weight": "Font weight of tags",
   "navbar-padding": "Padding of the navbar",
