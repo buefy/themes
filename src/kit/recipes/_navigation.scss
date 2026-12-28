@@ -36,6 +36,16 @@ $_menu-items: ".menu-list a, .menu-list button, .menu-list .menu-item";
 
 @mixin rules($looks) {
   // --- navbar ---
+  // The open menu on a phone is a part of the bar, not a sheet in it. A plain bar has the
+  // color of the page: there the shadow of the sheet shows where the menu ends.
+  @include select.where($looks, "controls.navbar", surface, inverse, floating) {
+    @media screen and (max-width: 1023px) {
+      .navbar-menu {
+        background-color: transparent;
+        box-shadow: none;
+      }
+    }
+  }
   @include select.where($looks, "controls.navbar", surface, plain, inverse, floating) {
     #{$_navbar} {
       padding: var(--buefy-navbar-padding, 0);
@@ -131,12 +141,6 @@ $_menu-items: ".menu-list a, .menu-list button, .menu-list .menu-item";
     #{$_navbar}:where(.is-fixed-bottom):before {
       inset-block: 0 var(--buefy-bar-gap, 0.75rem);
     }
-    @media screen and (max-width: 1023px) {
-      .navbar-menu {
-        background-color: transparent;
-        box-shadow: none;
-      }
-    }
   }
   @include select.where($looks, "material.surfaces", navbar) {
     @include material.bar($_navbar);
@@ -203,7 +207,8 @@ $_menu-items: ".menu-list a, .menu-list button, .menu-list .menu-item";
     .b-sidebar .sidebar-content.is-static {
       position: relative;
     }
-    #{$_static} {
+    // So that the menu stays off the edge, whatever .sidebar-content alone gets.
+    .b-sidebar .sidebar-content:where(.is-static) {
       isolation: isolate;
       padding: calc(var(--buefy-bar-gap, 0.75rem) * 2);
     }

@@ -7,6 +7,7 @@
 $_vars: ".control, .input, .textarea, .select";
 $_fields: ".input, .textarea, .select select, .taginput .taginput-container, .taginput .taginput-container.is-focusable";
 $_focused: ".input:focus, .textarea:focus, .select select:focus, .taginput .taginput-container:focus-within, .input.is-focused, .textarea.is-focused, .select select.is-focused, .taginput .taginput-container.is-focused";
+$_own-edge: ":where(.is-text, .is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger)";
 $_enabled: ":where(:not(.is-static, [disabled], fieldset[disabled] *))";
 
 $_check: '.b-checkbox.checkbox input[type="checkbox"]';
@@ -68,6 +69,12 @@ $_switch: '.switch input[type="checkbox"]';
     }
     #{selector.append($_fields, $_enabled)} {
       border-block-end-color: var(--_buefy-line, #{_strong()});
+    }
+    // Buefy 3.10 sets the border color of these with more weight; the line follows it.
+    .input#{$_own-edge}#{$_enabled},
+    .textarea#{$_own-edge}#{$_enabled},
+    .select#{$_own-edge} select#{$_enabled} {
+      border-block-end-color: var(--bulma-input-border-color);
     }
   }
 

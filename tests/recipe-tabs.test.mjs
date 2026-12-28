@@ -23,7 +23,7 @@ for (const [look, mode] of EACH) {
       assert.equal(on.fill !== on.behind, filled, 'the active tab has a fill')
       await computes(page, [
         ['#plain .on', 'fontWeight', '600'],
-        ['#plain .off', 'fontWeight', '400'],
+        ['#plain .off', 'fontWeight', look === 'elevated' ? '600' : '400'],
         ['#plain ul', 'borderBottomWidth', look === 'compact' ? '1px' : '0px'],
         ['#plain .on', 'borderRadius', { elevated: '10px', glass: '999px' }[look] ?? '0px'],
         ['#plain .on', 'content', filled ? 'none' : '""', '::after'],

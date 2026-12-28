@@ -39,7 +39,9 @@ const ADDITIONS = new Set([
   '.datepicker .pagination-previous',
   '.datepicker .pagination-next',
   // A class of Bulma's docs that has no rule since version 1.
-  '.heading'
+  '.heading',
+  // Bulma has links in tables only for selected rows.
+  '.table td a'
 ].map(normalize))
 
 // Properties we set on a selector that Buefy has, but without that property. The
@@ -61,7 +63,6 @@ const SELECTOR_ONLY = byNormalized({
   'a.dropdown-item': ['padding'],
   'button.dropdown-item': ['padding'],
   '.tabs li a': ['font-weight'],
-  '.table td a': ['font-weight'],
   '.title': ['letter-spacing'],
   '.subtitle': ['letter-spacing'],
   '.modal-card-title': ['font-weight', 'letter-spacing'],

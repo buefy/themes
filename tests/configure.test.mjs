@@ -99,7 +99,8 @@ test('$accent: none keeps the app\u2019s own Bulma palette (no accent is generat
       await style(themed.page, '#btn-primary', 'backgroundColor'),
       await style(defaults.page, '#btn-primary', 'backgroundColor')
     )
-    assert.ok(!/--bulma-(primary|link)-(h|s|l|rgb|invert-l):|--buefy-accent-/.test(fluent('$accent: none')), 'nothing about the accent is emitted')
+    // A rule may pick another shade of the app's own palette (datepicker arrows).
+    assert.ok(!/--bulma-(primary|link)-(h|s|l|rgb|invert-l):(?! var\(--bulma-)|--buefy-accent-/.test(fluent('$accent: none')), 'nothing about the accent is emitted')
   } finally {
     await bare.close()
     await themed.close()
