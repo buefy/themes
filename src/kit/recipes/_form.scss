@@ -4,9 +4,9 @@
 @use "../select";
 
 // Buefy and Bulma set the variables of a field on all of these.
-$_vars: ".control, .input, .textarea, .select";
+$vars: ".control, .input, .textarea, .select";
 $_fields: ".input, .textarea, .select select, .taginput .taginput-container, .taginput .taginput-container.is-focusable";
-$_focused: ".input:focus, .textarea:focus, .select select:focus, .taginput .taginput-container:focus-within, .input.is-focused, .textarea.is-focused, .select select.is-focused, .taginput .taginput-container.is-focused";
+$focused: ".input:focus, .textarea:focus, .select select:focus, .taginput .taginput-container:focus-within, .input.is-focused, .textarea.is-focused, .select select.is-focused, .taginput .taginput-container.is-focused";
 $_own-edge: ":where(.is-text, .is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger)";
 $_enabled: ":where(:not(.is-static, [disabled], fieldset[disabled] *))";
 
@@ -28,7 +28,7 @@ $_switch: '.switch input[type="checkbox"]';
 @mixin rules($looks) {
   // --- fields ---
   @include select.where($looks, "controls.input", box, line) {
-    #{$_vars} {
+    #{$vars} {
       --bulma-input-placeholder-color: var(--bulma-text-weak);
       --bulma-input-icon-color: var(--bulma-text-weak);
     }
@@ -53,13 +53,13 @@ $_switch: '.switch input[type="checkbox"]';
     }
   }
   @include select.where($looks, "controls.input", box) {
-    #{$_vars} {
+    #{$vars} {
       --bulma-input-border-l: var(--buefy-border-strong-l);
     }
   }
   @include select.where($looks, "controls.input", line) {
     // Empty until a color class or the app sets it. Such a field has that color all around.
-    #{$_vars} {
+    #{$vars} {
       --bulma-input-border-l: initial;
       --_buefy-line: hsl(var(--bulma-input-h) var(--bulma-input-s) calc(var(--bulma-input-border-l) + var(--bulma-input-border-l-delta)));
       --bulma-input-border-color: var(
@@ -80,30 +80,30 @@ $_switch: '.switch input[type="checkbox"]';
 
   // --- focus of fields ---
   @include select.where($looks, "controls.input-focus", glow, edge) {
-    #{$_vars} {
+    #{$vars} {
       --bulma-input-focus-h: var(--bulma-primary-h);
       --bulma-input-focus-s: var(--bulma-primary-s);
       --bulma-input-focus-l: var(--bulma-primary-on-scheme-l);
     }
   }
   @include select.where($looks, "controls.input-focus", glow) {
-    #{$_vars} {
+    #{$vars} {
       --bulma-input-focus-shadow-size: 0 0 0 3px;
       --bulma-input-focus-shadow-alpha: 0.2;
     }
   }
   @include select.where($looks, "controls.input-focus", edge) {
-    #{$_focused} {
+    #{$focused} {
       box-shadow: inset 0 0 0 1px _focus-line();
     }
   }
   @include select.where($looks, "controls.input", line) {
-    #{$_vars} {
+    #{$vars} {
       --bulma-input-focus-h: var(--bulma-primary-h);
       --bulma-input-focus-s: var(--bulma-primary-s);
       --bulma-input-focus-l: var(--bulma-primary-on-scheme-l);
     }
-    #{$_focused} {
+    #{$focused} {
       border-color: var(--bulma-input-border-color) var(--bulma-input-border-color) _focus-line();
       box-shadow: inset 0 -1px 0 _focus-line();
     }

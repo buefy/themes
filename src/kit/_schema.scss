@@ -34,6 +34,10 @@ $_mode: (
   chosen-text: null,
   chosen-shadow: null, // a shadow under the active item
   tonal: null,         // how much of the accent is in tonal fills, for example 12%
+  tonal-l: null,       // lightness of the accent there
+  // The darkest color of the wash in light mode, the brightest in dark mode. No rule reads
+  // it: text shades are worked out so that they are readable on it too.
+  wash-edge: null,
   // Status colors at low strength: tags, messages. Lightness; the hue is the color's own.
   soft: (fill: null, opacity: null, text: null, line: null),
   bar: null,           // fill of an inverse navbar
@@ -78,6 +82,7 @@ $defaults: (
     heading-weight: null,
     heading-tracking: null,
     label-weight: null,
+    label-size: null,
     button-weight: null,
     caps-transform: null, // the small caps style: menu label, table head
     caps-size: null,
@@ -102,6 +107,8 @@ $defaults: (
     surface-padding: null,
     item-padding: null,
     block-gap: null,
+    field-gap: null,           // between the fields of a form
+    label-gap: null,           // between a label and its field
     coarse-control-height: null, // control height for touch
     item-height: null,         // side menu
     menu-item-padding: null,
@@ -109,6 +116,7 @@ $defaults: (
     tab-padding: null,
     tag-height: null,
     tag-padding: null,
+    progress-small: null,      // height of a small progress bar
     message-padding: null,
     card-head-padding: null,
     dialog-padding: null,
@@ -270,8 +278,8 @@ $_types: (
     "material.dark.border", "states.focus-inner.light", "states.focus-inner.dark"
   ),
   percentage: (
-    "accent.text-light", "accent.text-dark", "accent.ink", "states.hover-step", "states.pressed-step", "palette.light.tonal",
-    "palette.dark.tonal", "palette.light.soft.fill", "palette.light.soft.opacity", "palette.light.soft.text", "palette.light.soft.line",
+    "accent.text-light", "accent.text-dark", "accent.ink", "states.hover-step", "states.pressed-step", "palette.light.tonal", "palette.light.tonal-l",
+    "palette.dark.tonal", "palette.dark.tonal-l", "palette.light.soft.fill", "palette.light.soft.opacity", "palette.light.soft.text", "palette.light.soft.line",
     "palette.dark.soft.fill", "palette.dark.soft.opacity", "palette.dark.soft.text", "palette.dark.soft.line"
   ),
   length: (
@@ -286,7 +294,7 @@ $_types: (
     "density.dialog-foot-padding", "density.toast-padding", "density.navbar-height", "density.navbar-padding", "density.bar-gap",
     "density.check-size", "density.switch-width", "density.switch-height", "density.switch-thumb", "shape.textarea", "shape.check",
     "shape.switch", "shape.switch-thumb", "shape.message", "shape.toast", "shape.snackbar", "shape.row", "shape.bar", "shape.progress",
-    "borders.outline-width", "borders.check-width", "borders.marker-width", "borders.marker-inset", "material.scrim-blur"
+    "type.label-size", "density.field-gap", "density.label-gap", "density.progress-small", "borders.outline-width", "borders.check-width", "borders.marker-width", "borders.marker-inset", "material.scrim-blur"
   ),
   time: ("motion.fast", "motion.normal", "motion.slow"),
   easing: ("motion.standard", "motion.enter", "motion.leave"),
@@ -337,6 +345,7 @@ $tokens: (
   "heading-weight": "Font weight of titles",
   "heading-tracking": "Letter spacing of titles",
   "label-weight": "Font weight of field labels",
+  "label-size": "Font size of field labels",
   "caps-transform": "Small caps style: text-transform",
   "caps-size": "Small caps style: font size",
   "caps-weight": "Small caps style: font weight",
@@ -365,6 +374,10 @@ $tokens: (
   "soft-line-l": "Status colors at low strength: lightness of the line",
   "soft-line-opacity": "Status colors at low strength: 0% without a line",
   "bar": "Fill of an inverse navbar",
+  "bar-field": "Fill of a field in an inverse navbar",
+  "bar-field-text-l": "The same: lightness of the text",
+  "bar-field-weak-l": "The same: lightness of placeholder and icon",
+  "bar-field-line": "The same: its edge",
   "inverse": "Fill of snackbars and plain toasts",
   "inverse-text": "Text of snackbars and plain toasts",
   "inverse-accent": "Action of a snackbar",
@@ -374,6 +387,7 @@ $tokens: (
   "item-height": "Height of side menu items",
   "menu-padding": "Padding around the items of a dropdown",
   "tag-height": "Height of tags",
+  "progress-small": "Height of small progress bars",
   "tag-padding": "Padding of tags",
   "card-title-size": "Font size of card titles",
   "dialog-head-padding": "Padding of the head of a dialog",

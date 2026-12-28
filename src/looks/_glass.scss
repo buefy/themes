@@ -29,7 +29,7 @@ $look: (
       chosen: rgba(255, 255, 255, 0.9),
       chosen-shadow: (0 1px 2px rgba(32, 32, 96, 0.12), 0 2px 8px rgba(32, 32, 96, 0.08)),
       tonal: 12%,
-      soft: (fill: 50%, opacity: 16%, text: 22%),
+      soft: (fill: 50%, opacity: 16%, text: 20%),
       inverse: hsl(235, 30%, 14%),
       inverse-text: hsl(0, 0%, 100%),
       inverse-accent: hsl(245, 100%, 86%),
@@ -37,12 +37,15 @@ $look: (
       success: hsl(150, 75%, 30%),
       warning: hsl(38, 100%, 60%),
       danger: hsl(350, 85%, 46%),
+      // In px: Firefox keeps the old rem in ::before of <html> when a theme with another font
+      // size is chosen at run time.
       wash: (
-        radial-gradient(60rem 42rem at 6% -8%, hsla(262, 95%, 84%, 0.95), transparent 62%),
-        radial-gradient(52rem 38rem at 98% 2%, hsla(198, 95%, 80%, 0.95), transparent 62%),
-        radial-gradient(60rem 42rem at 72% 108%, hsla(335, 95%, 86%, 0.9), transparent 62%),
-        radial-gradient(44rem 32rem at 12% 104%, hsla(38, 100%, 84%, 0.8), transparent 62%)
-      )
+        radial-gradient(960px 672px at 6% -8%, hsla(262, 95%, 84%, 0.95), transparent 62%),
+        radial-gradient(832px 608px at 98% 2%, hsla(198, 95%, 80%, 0.95), transparent 62%),
+        radial-gradient(960px 672px at 72% 108%, hsla(335, 95%, 86%, 0.9), transparent 62%),
+        radial-gradient(704px 512px at 12% 104%, hsla(38, 100%, 84%, 0.8), transparent 62%)
+      ),
+      wash-edge: rgb(205, 187, 252)
     ),
     dark: (
       page: hsl(235, 30%, 8%),
@@ -62,7 +65,8 @@ $look: (
       hover: rgba(255, 255, 255, 0.1),
       chosen: rgba(255, 255, 255, 0.18),
       chosen-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14),
-      tonal: 30%,
+      tonal: 22%,
+      tonal-l: 70%,
       soft: (fill: 60%, opacity: 22%, text: 88%),
       inverse: hsl(235, 20%, 90%),
       inverse-text: hsl(235, 30%, 12%),
@@ -70,16 +74,17 @@ $look: (
       info: hsl(200, 95%, 68%),
       success: hsl(150, 70%, 60%),
       warning: hsl(38, 100%, 60%),
-      danger: hsl(350, 95%, 72%),
+      danger: hsl(350, 85%, 46%),
       wash: (
-        radial-gradient(60rem 42rem at 6% -8%, hsla(262, 85%, 42%, 0.6), transparent 62%),
-        radial-gradient(52rem 38rem at 98% 2%, hsla(205, 95%, 38%, 0.5), transparent 62%),
-        radial-gradient(60rem 42rem at 72% 108%, hsla(325, 80%, 36%, 0.5), transparent 62%),
-        radial-gradient(44rem 32rem at 12% 104%, hsla(250, 80%, 30%, 0.5), transparent 62%)
-      )
+        radial-gradient(960px 672px at 6% -8%, hsla(262, 85%, 42%, 0.6), transparent 62%),
+        radial-gradient(832px 608px at 98% 2%, hsla(205, 95%, 38%, 0.5), transparent 62%),
+        radial-gradient(960px 672px at 72% 108%, hsla(325, 80%, 36%, 0.5), transparent 62%),
+        radial-gradient(704px 512px at 12% 104%, hsla(250, 80%, 30%, 0.5), transparent 62%)
+      ),
+      wash-edge: rgb(10, 63, 107)
     )
   ),
-  accent: (light: hsl(245, 85%, 62%), dark: hsl(245, 85%, 62%), text-dark: 84%),
+  accent: (light: hsl(245, 85%, 62%), dark: hsl(245, 85%, 62%), text-dark: 86%),
   type: (
     family: (-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", "Roboto", "Helvetica Neue", "Noto Sans", sans-serif),
     code: (ui-monospace, "SF Mono", Menlo, monospace),

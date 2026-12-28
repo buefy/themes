@@ -18,6 +18,7 @@ import { themeNames } from '../scripts/theme-names.mjs'
 function normalize(selector) {
   return selector
     .replace(/\s+/g, ' ')
+    .replace(/\( /g, '(')
     .replace(/::(before|after)/g, ':$1')
     .replace(/="([^"]*)"/g, '=$1')
     // The minifier prints :nth-child(even) like this.
@@ -40,6 +41,9 @@ const ADDITIONS = new Set([
   '.datepicker .pagination-next',
   // A class of Bulma's docs that has no rule since version 1.
   '.heading',
+  '+ .title:not(:last-child)',
+  // The color wash, a layer behind the page.
+  ':before',
   // Bulma has links in tables only for selected rows.
   '.table td a'
 ].map(normalize))
@@ -70,8 +74,9 @@ const SELECTOR_ONLY = byNormalized({
   '.menu-label': ['font-weight'],
   '.table thead th': ['text-transform', 'font-size', 'font-weight', 'letter-spacing'],
   '.button': ['transform'],
-  body: ['font-variant-numeric'],
-  '': ['background-attachment']
+  // The text of the whole fill, which is not readable on half of it.
+  '.datepicker .datepicker-table .datepicker-body .datepicker-cell.is-selected.is-within-selected': ['color'],
+  body: ['font-variant-numeric']
 })
 
 // Selectors of the recipes for what Buefy has no rule for: bars and layers, states that it
@@ -93,6 +98,7 @@ const OWN = new Set([
   '.table tr td',
   '.tabs li a',
   '+ .card-content',
+  '+ .message-body',
   '.taginput .is-focused.taginput-container',
   // Weighs like .navbar, which Buefy has on the same element.
   '.sidebar-content',
@@ -107,7 +113,14 @@ const OWN = new Set([
   `fieldset[disabled] .button:is(${COLORS})`
 ].map(normalize))
 // Bulma reads these on the component and declares them on a parent.
-const INHERITED = new Set(['--bulma-arrow-color', '--bulma-navbar-item-background-l-delta'])
+const INHERITED = new Set([
+  '--bulma-arrow-color',
+  '--bulma-navbar-item-background-l-delta',
+  '--bulma-strong-color',
+  '--bulma-label-color',
+  // Declared for a step with a color only.
+  '--bulma-step-previous-color'
+])
 
 // Variables that Buefy declares but never reads, so setting them has no effect today.
 // Any other variable without a reader is a mistake, or was dropped upstream.
@@ -163,7 +176,11 @@ const SHEETS = {
   'the kit': fixture('@include kit.theme(looks.$dense);')
 }
 // Recipes style more of a control than Buefy does. Where they are used, the selectors
-// count, not the properties.
+// count, not the properties. That includes the published themes: since they pick kinds of
+// controls, they set borders, sizes and shadows where Buefy leaves them to the browser, and
+// a list of these would only repeat the recipes. What such a property does is checked in a
+// browser by the tests of the recipes. The variables (--bulma-*) are compared everywhere,
+// and the tables of the kit, which replace single rules of Buefy, property by property.
 const TABLES_ONLY = new Set(['the kit'])
 const COLUMNS = Object.fromEntries(['elevated', 'fluent', 'glass', 'compact'].map((name) => [`the recipes of ${name}`, compileSass(`@use "src/kit"; @use "tests/fixtures/columns"; @include kit.theme(columns.$${name});`)]))
 

@@ -27,6 +27,8 @@
 @use "select";
 
 $_statuses: (info, success, warning, danger);
+// Tokens of an inverse navbar that follow the mode of the page.
+$_bar: ("bar", "bar-field", "bar-field-text-l", "bar-field-weak-l", "bar-field-line");
 
 // --- reading a look -----------------------------------------------------------
 
@@ -98,6 +100,13 @@ $_statuses: (info, success, warning, danger);
       $worst: $surface;
     }
   }
+  $edge: map.get($look, palette, $mode, wash-edge);
+  @if $edge {
+    $darker: c.luminance($edge) < c.luminance($worst);
+    @if ($mode == light and $darker) or ($mode == dark and not $darker) {
+      $worst: $edge;
+    }
+  }
   @return $worst;
 }
 
@@ -155,6 +164,7 @@ $_statuses: (info, success, warning, danger);
       "heading-weight": map.get($type, heading-weight),
       "heading-tracking": map.get($type, heading-tracking),
       "label-weight": map.get($type, label-weight),
+      "label-size": map.get($type, label-size),
       "caps-transform": map.get($type, caps-transform),
       "caps-size": map.get($type, caps-size),
       "caps-weight": map.get($type, caps-weight),
@@ -173,6 +183,7 @@ $_statuses: (info, success, warning, danger);
       "item-height": map.get($look, density, item-height),
       "menu-padding": map.get($look, density, menu-padding),
       "tag-height": map.get($look, density, tag-height),
+      "progress-small": map.get($look, density, progress-small),
       "tag-padding": map.get($look, density, tag-padding),
       "dialog-head-padding": _dialog-padding($look, dialog-head-padding),
       "dialog-foot-padding": _dialog-padding($look, dialog-foot-padding),
@@ -210,7 +221,9 @@ $_statuses: (info, success, warning, danger);
     "body-size": map.get($type, size),
     "body-line-height": map.get($type, line-height),
     "control-height": map.get($density, control-height),
-    "control-border-width": map.get($look, borders, control-width)
+    "control-border-width": map.get($look, borders, control-width),
+    "label-spacing": map.get($density, label-gap),
+    "field-block-spacing": map.get($density, field-gap)
   );
   @if map.get($look, palette, light, page) {
     $vars: map.set($vars, "body-background-color", var(--buefy-surface-page));
@@ -380,7 +393,7 @@ $_statuses: (info, success, warning, danger);
     "edge": map.get($palette, edge) or transparent,
     "hover": map.get($palette, hover) or $overlay,
     // A middle shade of the accent, whatever the accent is: a dark one would look gray.
-    "tonal-l": _either($light, 45%, 40%),
+    "tonal-l": map.get($palette, tonal-l) or _either($light, 45%, 40%),
     "tonal": hsl(var(--bulma-primary-h) var(--bulma-primary-s) var(--buefy-tonal-l) / $tonal),
     "tonal-text-l": $tonal-text-l,
     "tonal-text": hsl(var(--bulma-primary-h) var(--bulma-primary-s) var(--buefy-tonal-text-l)),
@@ -393,6 +406,12 @@ $_statuses: (info, success, warning, danger);
     "soft-line-l": $line or 50%,
     "soft-line-opacity": _either($line, 100%, 0%),
     "bar": map.get($palette, bar) or _either($light, hsl(var(--bulma-scheme-h) var(--bulma-scheme-s) 12%), hsl(var(--bulma-scheme-h) var(--bulma-scheme-s) 4%)),
+    // A field in an inverse navbar is one of the page, not of the dark bar. On a light page
+    // the fill shows its edge.
+    "bar-field": var(--buefy-field),
+    "bar-field-text-l": var(--bulma-text-strong-l),
+    "bar-field-weak-l": var(--bulma-text-weak-l),
+    "bar-field-line": _either($light, transparent, hsl(var(--bulma-scheme-h) var(--bulma-scheme-s) var(--buefy-border-strong-l))),
     "inverse": map.get($palette, inverse) or var(--bulma-text-strong),
     "inverse-text": map.get($palette, inverse-text) or var(--bulma-scheme-main),
     "inverse-accent": map.get($palette, inverse-accent) or var(--buefy-inverse-text),
@@ -403,7 +422,7 @@ $_statuses: (info, success, warning, danger);
   $kinds: map.get($look, controls);
   $button: map.get($kinds, button);
   @if map.get($kinds, navbar) != inverse {
-    $tokens: map.remove($tokens, "bar");
+    $tokens: map.remove($tokens, $_bar...);
   }
   @if not list.index((tonal, glass), $button) {
     $tokens: map.remove($tokens, "control-opacity", "control-opacity-hover");
@@ -584,6 +603,23 @@ $_statuses: (info, success, warning, danger);
 // The static sidebar of Buefy has the class navbar too.
 $_navbar: ".navbar:where(:not(.sidebar-content))";
 
+// What a translucent surface, and what lies on it, looks like without what is behind it.
+@mixin _solid-tokens($look, $mode) {
+  $surface: _surface-color($look, $mode, surface);
+  $palette: map.get($look, palette, $mode);
+  $field: map.get($palette, field);
+  $fill: map.get($palette, soft, fill) or _either($mode == light, 91%, 22%);
+  $opacity: map.get($palette, soft, opacity);
+  --buefy-surface-raised: #{$surface};
+  @if schema.has-kinds($look) and $field {
+    --buefy-field: #{c.flatten($field, $surface)};
+  }
+  @if $opacity {
+    --buefy-soft-fill-l: #{math.div($opacity, 100%) * $fill + (1 - math.div($opacity, 100%)) * _lightness($surface)};
+    --buefy-soft-opacity: 100%;
+  }
+}
+
 @mixin _host($look, $name, $dark-themes) {
   @include scope.root($name, false) {
     @include _declare("buefy", _root-tokens($look));
@@ -608,14 +644,17 @@ $_navbar: ".navbar:where(:not(.sidebar-content))";
   @if map.get($look, controls, navbar) == inverse {
     // The navbar is dark in both modes: everything in it reads the variables of dark mode.
     @include scope.dark($name, false, $_navbar) {
-      @include _declare-mode-tokens($look, dark, ("bar",));
+      @include _declare-mode-tokens($look, dark, $_bar);
     }
     @include scope.dark($name, true, $_navbar) {
       @include _declare-whole-mode($look, dark);
     }
-    // Its own fill is that of the page's mode.
+    // Its own fill and that of its fields are those of the page's mode.
     @include scope.dark($name, false) {
-      @include _declare("buefy", (bar: map.get(_mode-tokens($look, dark), "bar")));
+      $dark: _mode-tokens($look, dark);
+      @each $token in $_bar {
+        --buefy-#{$token}: #{map.get($dark, $token)};
+      }
     }
     @include scope.within($name) {
       #{$_navbar} {
@@ -650,16 +689,16 @@ $_navbar: ".navbar:where(:not(.sidebar-content))";
   @if (_is-color($surface) and color.alpha($surface) < 1) or (_is-color($surface-dark) and color.alpha($surface-dark) < 1) {
     @media (prefers-reduced-transparency: reduce) {
       @include scope.light($name, false) {
-        --buefy-surface-raised: #{_surface-color($look, light, surface)};
+        @include _solid-tokens($look, light);
       }
       @include scope.dark-auto($name, false) {
-        --buefy-surface-raised: #{_surface-color($look, dark, surface)};
+        @include _solid-tokens($look, dark);
       }
       @include scope.dark($name, false) {
-        --buefy-surface-raised: #{_surface-color($look, dark, surface)};
+        @include _solid-tokens($look, dark);
       }
       @include scope.own-dark($name, false, $dark-themes) {
-        --buefy-surface-raised: #{_surface-color($look, dark, surface)};
+        @include _solid-tokens($look, dark);
       }
     }
   }
@@ -774,10 +813,19 @@ $component-vars: (
     // Buefy: the lightest gray, which is hard to see in dark mode.
     ".b-slider": (
       "slider-track-background": var(--bulma-border),
-      "slider-thumb-border": 1px solid $_strong,
+      // On the track, which is darker than the page.
+      "slider-thumb-border": 1px solid var(--bulma-text-weak),
       "slider-tick-background": $_strong
     ),
-    ".b-steps": ("steps-maker-default-color": $_strong, "steps-default-color": var(--bulma-border))
+    ".b-steps": (
+      // The number of a step is in the color of the page.
+      "steps-maker-default-color": var(--bulma-text-weak),
+      "steps-default-color": var(--bulma-border),
+      // The fill color can be too close to the page for an edge.
+      "steps-active-color": hsl(var(--bulma-primary-h) var(--bulma-primary-s) var(--bulma-primary-on-scheme-l)),
+      // Buefy: missing without a color, so the icon of a completed step inherits one.
+      "step-previous-color": var(--bulma-primary-invert)
+    )
   ),
   "shape.surface": (
     // Bulma's default is a number, not radius-large.
@@ -815,6 +863,9 @@ $_pointed: ":where(:hover, :active, .is-hovered):where(:not(.is-active, .is-sele
   @return hsl(var(--bulma-#{$name}-h), var(--bulma-#{$name}-s), calc(var(--bulma-#{$name}-background-l, var(--bulma-scheme-main-l)) + var(--bulma-#{$name}-background-l-delta)));
 }
 
+// What is inside something that has, or can have, a color.
+$_on-color: ".hero[class*=is-] *, .notification *, .message *, .navbar *, .notices *, .button *, .is-selected *, [class*=has-background-] *, [class*=has-text-] *";
+
 // Key of the look -> selector -> (property -> value), for what no variable reaches. Each
 // says what is missing in Buefy or Bulma, so that it can go when it is there. A selector
 // weighs as much as the rule it replaces.
@@ -827,14 +878,36 @@ $rules: (
       ("background-color": _item-color("dropdown-item")),
     ".menu-list a#{$_pointed}, .menu-list button#{$_pointed}, .menu-list .menu-item#{$_pointed}": ("background-color": _item-color("menu-item"))
   ),
+  "palette.light.text-strong": (
+    // Buefy: the fill of a selected day at half its opacity, with the text of the whole fill.
+    ".datepicker .datepicker-table .datepicker-body .datepicker-cell.is-selected.is-within-selected": (
+      "background-color": hsl(var(--bulma-primary-h) var(--bulma-primary-s) var(--bulma-primary-l) / 0.25),
+      "color": var(--bulma-text-strong)
+    ),
+    // Buefy: the fill color, which can be as pale as the page.
+    ".b-steps .steps .step-items .step-item.is-active .step-marker": ("color": var(--bulma-text-strong))
+  ),
   "palette.light.text-weak": (
+    // Buefy: a gray that is too light, and two that are close to each other.
+    ".datepicker .datepicker-table .datepicker-body .datepicker-cell.is-nearby:not(.is-selected)": ("color": var(--bulma-text-weak)),
+    ".datepicker .datepicker-table .datepicker-body .datepicker-cell.is-selectable.is-within-hovered-range.is-first-hovered, .datepicker .datepicker-table .datepicker-body .datepicker-cell.is-selectable.is-within-hovered-range.is-last-hovered":
+      ("background-color": var(--bulma-text-weak), "color": var(--bulma-scheme-main)),
     // Bulma: one fixed gray for both modes, 3.2:1 on a dark card. As heavy and as important
     // as Bulma's own rule, so an app overrides it as before.
-    ".has-text-grey": ("color": var(--bulma-text-weak) !important)
+    ".has-text-grey": ("color": var(--bulma-text-weak) !important),
+    // Bulma: a class of its docs without a rule. On a color it takes the text of that color.
+    ".heading:where(:not(#{$_on-color}))": ("color": var(--bulma-text-weak))
+  ),
+  "palette.dark.tonal-l": (
+    // Bulma: the fill color. Where the fill of danger is as deep in dark mode as in light
+    // mode, it is 3.1:1 as text. As heavy and as important as Bulma's own rule.
+    ".has-text-danger": ("color": hsl(var(--bulma-danger-h), var(--bulma-danger-s), var(--bulma-danger-on-scheme-l)) !important)
   ),
   "palette.light.border-strong": (
     // Buefy: rate-color exists, but the icon does not use it.
-    ".rate .icon": ("color": $_strong)
+    ".rate .icon": ("color": $_strong),
+    // Buefy: the lightest gray.
+    ".upload .upload-draggable": ("border-color": $_strong)
   ),
   "shape.control": (
     // Buefy: no variable, see $component-vars.
@@ -876,7 +949,12 @@ $rules: (
   ),
   "type.heading-weight": (
     // Bulma: registers title-weight but not for every title.
-    ".title, .modal-card-title, .card-header-title": ("font-weight": var(--buefy-heading-weight))
+    // Bulma: no space between a title and its subtitle.
+    ".title:not(.is-spaced):has(+ .subtitle)": ("margin-bottom": 0.25em),
+    ".title, .modal-card-title, .card-header-title": ("font-weight": var(--buefy-heading-weight)),
+    // Bulma: the space of a block, also below the number in a box of figures. Not next to
+    // the rule above: a minifier would join them with :is(), which adds weight.
+    ":where(.heading) + .title:not(:last-child)": ("margin-bottom": 0.25em)
   ),
   "type.heading-tracking": (
     ".title, .subtitle, .modal-card-title, .card-header-title": ("letter-spacing": var(--buefy-heading-tracking))
@@ -884,6 +962,9 @@ $rules: (
   "type.label-weight": (
     // Bulma: registers label-weight and reads weight-semibold.
     ".label": ("font-weight": var(--buefy-label-weight))
+  ),
+  "type.label-size": (
+    ".label": ("font-size": var(--buefy-label-size))
   ),
   "type.link-decoration": (
     // Bulma: link-decoration is not a variable. Links that look like a control keep theirs.
@@ -921,6 +1002,10 @@ $rules: (
     // Bulma: height and padding are literals.
     ".tag": ("height": var(--buefy-tag-height))
   ),
+  "density.progress-small": (
+    // Bulma: the height is a font size.
+    ".progress.is-small, .is-small.progress-wrapper.is-not-native": ("height": var(--buefy-progress-small))
+  ),
   "density.tag-padding": (
     ".tag:where(:not(.is-delete))": ("padding-inline": var(--buefy-tag-padding))
   ),
@@ -937,19 +1022,19 @@ $rules: (
     ".textarea, .select select:where([multiple]), .taginput .taginput-container": ("border-radius": var(--buefy-radius-textarea))
   ),
   "type.caps-transform": (
-    ".menu-label, .heading, .table thead th": ("text-transform": var(--buefy-caps-transform))
+    ".menu-label, .table thead th": ("text-transform": var(--buefy-caps-transform))
   ),
   "type.caps-size": (
-    ".menu-label, .heading, .table thead th": ("font-size": var(--buefy-caps-size))
+    ".menu-label, .table thead th": ("font-size": var(--buefy-caps-size))
   ),
   "type.caps-weight": (
-    ".menu-label, .heading, .table thead th, .b-table .table th:where(thead th)": ("font-weight": var(--buefy-caps-weight))
+    ".menu-label, .table thead th, .b-table .table th:where(thead th)": ("font-weight": var(--buefy-caps-weight))
   ),
   "type.item-weight": (
     ".tabs li a, .table td a, .table thead th, .b-table .table th:where(thead th)": ("font-weight": var(--buefy-item-weight))
   ),
   "type.caps-tracking": (
-    ".menu-label, .heading, .table thead th": ("letter-spacing": var(--buefy-caps-tracking))
+    ".menu-label, .table thead th": ("letter-spacing": var(--buefy-caps-tracking))
   ),
   "type.numeric": (
     "body": ("font-variant-numeric": var(--buefy-numeric))
@@ -978,8 +1063,17 @@ $rules: (
   @each $name, $look in $looks {
     @if select.value($look, "palette.light.wash") {
       @include scope.root($name) {
-        background-image: var(--buefy-page-image);
-        background-attachment: fixed;
+        // Fixed, and as high as the window. `background-attachment: fixed` does not work in
+        // Safari on iOS. Everything in the page is above it, also with a negative z-index.
+        &::before {
+          content: "";
+          position: fixed;
+          inset: 0 0 auto;
+          z-index: -1;
+          height: 100vh;
+          pointer-events: none;
+          background-image: var(--buefy-page-image);
+        }
       }
     }
   }

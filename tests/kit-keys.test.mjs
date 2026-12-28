@@ -45,7 +45,7 @@ test('every key of a look has a visible effect', async () => {
     <button class="button is-info">i</button><button class="button is-success">s</button><button class="button is-warning">w</button><button class="button is-danger">d</button>
     <button class="button is-small">small</button><button class="button is-warning is-outlined">Outlined</button>
     <button class="button" id="pressed" style="position: fixed; z-index: 999; top: 0; left: 0; width: 200px; height: 60px" onmousedown="event.preventDefault()">Pressed</button>
-    <label class="label">Label</label><input class="input"><span class="tag">tag</span><span class="tag has-text-grey">gray</span><i style="color: var(--bulma-grey)">gray</i>
+    <div class="field"><label class="label">Label</label><input class="input"></div><div class="field">x</div><progress class="progress is-small" value="1" max="2"></progress><span class="tag">tag</span><span class="tag has-text-grey">gray</span><i style="color: var(--bulma-grey)">gray</i>
     <strong>strong</strong><aside class="menu"><p class="menu-label">Label</p><ul class="menu-list"><li><a href="#m">Item</a></li></ul></aside>
     <div class="dropdown"><div class="dropdown-content"><a class="dropdown-item" href="#d">Item</a></div></div>
     <table class="table"><thead><tr><th>Head</th></tr></thead><tbody><tr><td>Cell</td></tr></tbody></table>

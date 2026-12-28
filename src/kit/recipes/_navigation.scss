@@ -1,7 +1,9 @@
 // Navbar, sidebar and side menu.
 
+@use "sass:selector";
 @use "../material";
 @use "../select";
+@use "form";
 @use "marker";
 
 // A navbar can have a color, also one that the app adds to Bulma ($custom-colors), so no
@@ -15,6 +17,10 @@ $_sidebar: ":where(.b-sidebar) .sidebar-content";
 $_static: "#{$_sidebar}:where(.is-static)";
 $_in-bar: ":where(.navbar *)";
 $_top: "#{$_in-bar}:where(:not(.navbar-dropdown *, .is-tab))";
+$_colors: ".is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger";
+$_in: ":where(.navbar:not(.sidebar-content) *)";
+$_field: "#{selector.append(form.$vars, "#{$_in}:where(:not(.is-static))")}";
+$_field-focus: "#{selector.append(form.$focused, $_in)}";
 $_menu-items: ".menu-list a, .menu-list button, .menu-list .menu-item";
 
 @mixin _each-menu-item($state) {
@@ -65,6 +71,11 @@ $_menu-items: ".menu-list a, .menu-list button, .menu-list .menu-item";
       --bulma-navbar-dropdown-background-color: var(--buefy-surface-overlay);
       --bulma-navbar-dropdown-border-width: 0px;
     }
+    // Bulma: worked out on :root, so in a bar with other colors they stay those of the page.
+    #{$_navbar} {
+      --bulma-strong-color: currentColor;
+      --bulma-label-color: currentColor;
+    }
     // Bulma: in a navbar, the box is squared at the top and has a shadow of its own.
     @media screen and (min-width: 1024px) {
       .navbar-dropdown#{$_in-bar} {
@@ -107,6 +118,26 @@ $_menu-items: ".menu-list a, .menu-list button, .menu-list .menu-item";
     #{$_navbar} {
       --bulma-navbar-background-color: var(--buefy-bar);
     }
+    // In a navbar with a color, the edge and the focus ring have the color of its text.
+    :where(#{$_navbar}) {
+      --buefy-field: var(--buefy-bar-field);
+    }
+    #{$_field} {
+      --bulma-input-color-l: var(--buefy-bar-field-text-l);
+      --bulma-input-placeholder-color: hsl(var(--bulma-text-h) var(--bulma-text-s) var(--buefy-bar-field-weak-l));
+      --bulma-input-icon-color: var(--bulma-input-placeholder-color);
+      --bulma-input-icon-hover-color: var(--bulma-input-placeholder-color);
+      --bulma-input-icon-focus-color: var(--bulma-input-placeholder-color);
+      --bulma-arrow-color: var(--bulma-input-placeholder-color);
+    }
+    #{$_field}:where(:not(#{$_colors})) {
+      --bulma-input-border-color: var(--_buefy-own-text, var(--buefy-bar-field-line));
+    }
+    // The edge of a field in focus is made for a dark one.
+    #{$_field-focus} {
+      outline: var(--buefy-focus-ring-width, 2px) solid var(--_buefy-own-text, var(--buefy-focus-ring-color));
+      outline-offset: var(--buefy-focus-ring-offset, 1px);
+    }
   }
   @include select.where($looks, "controls.navbar", floating) {
     // The bar is a layer: a filter on the navbar itself would hold fixed menus inside it.
@@ -138,8 +169,40 @@ $_menu-items: ".menu-list a, .menu-list button, .menu-list .menu-item";
       background-color: var(--bulma-navbar-background-color);
       box-shadow: var(--buefy-elevation-2);
     }
+    // Bulma's helper for a background colors the navbar itself.
+    #{$_navbar}:where([class*="has-background-"]):before {
+      display: none;
+    }
     #{$_navbar}:where(.is-fixed-bottom):before {
       inset-block: 0 var(--buefy-bar-gap, 0.75rem);
+    }
+  }
+  @include select.where($looks, "controls.navbar", floating) {
+    // The bar does not touch its menus, so they are round on all sides.
+    @media screen and (min-width: 1024px) {
+      .navbar-dropdown#{$_in-bar} {
+        padding: var(--buefy-menu-padding, 0.5rem 0);
+        border-radius: var(--buefy-radius-dropdown, var(--bulma-radius-large));
+      }
+      .navbar-dropdown .navbar-item#{$_in-bar} {
+        border-radius: var(--buefy-radius-item, 0);
+      }
+    }
+  }
+  @include select.where($looks, "controls.navbar", floating) {
+    // The color of a navbar would shine through a translucent field, so there it is solid.
+    #{$_navbar} {
+      --_buefy-under-field: hsl(var(--bulma-scheme-h) var(--bulma-scheme-s) calc(var(--bulma-scheme-main-l) + 0 * var(--bulma-navbar-item-color-l)));
+    }
+    #{selector.append(".input, .textarea, .select select", "#{$_in}:where(:not(.is-static, [disabled], fieldset[disabled] *))")} {
+      background-color: var(--_buefy-under-field, var(--buefy-field));
+    }
+  }
+  @include select.where($looks, "controls.dropdown", fill) {
+    .navbar-dropdown a.navbar-item#{marker.$active}#{$_in-bar} {
+      background-color: var(--_buefy-item, var(--bulma-primary));
+      box-shadow: none;
+      color: var(--_buefy-own-text, var(--bulma-primary-invert));
     }
   }
   @include select.where($looks, "material.surfaces", navbar) {

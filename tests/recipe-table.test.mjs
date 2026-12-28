@@ -104,3 +104,14 @@ test("an app's own colors for a table win", async () => {
     }
   }
 })
+
+test('glass: the selected row is a light shade of the accent in dark mode', async () => {
+  const { page, close, css } = await openColumn('glass', 'dark', '<div class="b-table"><table class="table"><tbody><tr class="is-selected" id="row"><td id="cell">x</td></tr></tbody></table></div>')
+  try {
+    const colors = [await css('#row', 'backgroundColor'), await css('#cell', 'backgroundColor')]
+    assert.ok(colors.some((color) => /^rgba\(12\d, 11\d, 24\d, 0\.22\)$/.test(color)), colors.join(' '))
+    await readable(page, ['#cell'])
+  } finally {
+    await close()
+  }
+})

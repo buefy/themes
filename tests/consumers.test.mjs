@@ -238,7 +238,7 @@ test('the tarball contains what is needed and nothing else', () => {
   assert.deepEqual(unwanted, [], 'development files must not be published')
 
   assert.ok(packed.size < 150 * 1024, `tarball is ${packed.size} bytes`)
-  assert.ok(packed.unpackedSize < 820 * 1024, `unpacked is ${packed.unpackedSize} bytes`)
+  assert.ok(packed.unpackedSize < 830 * 1024, `unpacked is ${packed.unpackedSize} bytes`)
 })
 
 test('peer dependencies resolve cleanly (no warnings, buefy and bulma deduplicated)', () => {

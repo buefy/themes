@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { launch, shutdown, contrast } from './harness.mjs'
-import { apart, computes, EACH, openColumn, readable, tab } from './columns.mjs'
+import { apart, computes, CUSTOM, EACH, MODES, openColumn, readable, tab } from './columns.mjs'
 
 before(launch)
 after(shutdown)
@@ -161,5 +161,52 @@ test("without an accent, the look uses the app's own primary", async () => {
     await readable(page, ['#plain'])
   } finally {
     await close()
+  }
+})
+
+test('a disabled page button is the enabled one, faint', async () => {
+  const body = '<nav class="pagination"><a class="pagination-previous" id="on" href="#1">a</a><a class="pagination-previous is-disabled" id="off">a</a><button class="pagination-next" id="button" disabled>a</button><ul class="pagination-list"></ul></nav>'
+  for (const [look, mode] of EACH) {
+    const { page, close, css } = await openColumn(look, mode, body)
+    try {
+      for (const prop of ['backgroundColor', 'borderTopColor', 'borderTopWidth', 'color']) {
+        for (const id of ['#off', '#button']) assert.equal(await css(id, prop), await css('#on', prop), `${look}, ${mode}: ${id} ${prop}`)
+      }
+      if (look === 'glass') assert.equal(await css('#off', 'boxShadow'), await css('#on', 'boxShadow'))
+      await computes(page, [['#off', 'opacity', '0.5'], ['#button', 'opacity', '0.5']])
+    } finally {
+      await close()
+    }
+  }
+})
+
+test('glass: a danger button is red with white text in both modes', async () => {
+  for (const mode of MODES) {
+    const { page, close, seen } = await openColumn('glass', mode, '<button class="button is-danger" id="danger">Delete</button>')
+    try {
+      const check = async (state) => {
+        const { text, fill } = await seen('#danger')
+        assert.equal(text, 'rgb(255, 255, 255)', state)
+        assert.ok(contrast(text, fill) >= 4.5, `${state}: ${contrast(text, fill).toFixed(2)}`)
+      }
+      await check('at rest')
+      await page.hover('#danger')
+      await check('under the pointer')
+      await tab(page, '#danger')
+      await check('with the focus')
+    } finally {
+      await close()
+    }
+  }
+})
+
+test("a disabled button in a color of the app's own is as gray as the others", async () => {
+  for (const [look, mode] of EACH.filter(([look]) => look === 'fluent' || look === 'compact')) {
+    const { close, seen } = await openColumn(look, mode, ['primary', 'brand', 'pale'].map((c) => `<button class="button is-${c}" id="${c}" disabled>x</button>`).join(''), { before: CUSTOM })
+    try {
+      for (const id of ['#brand', '#pale']) for (const key of ['text', 'fill']) assert.equal((await seen(id))[key], (await seen('#primary'))[key], `${look}, ${mode}: ${id} ${key}`)
+    } finally {
+      await close()
+    }
   }
 })

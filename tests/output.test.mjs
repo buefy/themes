@@ -93,7 +93,7 @@ for (const [name, css] of Object.entries(SHEETS)) {
       // In contrast modes nothing may put an unreadable color back, see src/kit/_forced.scss.
       const forced = d.parent.parent.params?.includes('forced-colors')
       // Bulma's own helper is important too.
-      if (d.important && !forced && !/\.has-text-grey$/.test(d.parent.selector)) problems.push(`${d.prop}: !important`)
+      if (d.important && !forced && !/\.has-text-(grey|danger)$/.test(d.parent.selector)) problems.push(`${d.prop}: !important`)
       for (const selector of splitSelectors(d.parent.selector)) {
         const weight = specificity(selector)
         // Not the private variables that a recipe keeps on a control.

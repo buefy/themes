@@ -55,7 +55,18 @@ for (const os of OS) {
     try {
       for (const selector of UNBLURRED) assert.equal(await style(page, selector, 'backdropFilter'), 'none', `${selector} must not be frosted`)
       for (const selector of ['.box', '.card', '#input']) assert.ok((await alpha(page, selector)) < 1, `${selector} lets the wash through`)
-      assert.match(await style(page, 'html', 'backgroundImage'), /radial-gradient/, 'the page has a wash')
+      assert.match(await style(page, 'html', 'backgroundImage', '::before'), /radial-gradient/, 'the page has a wash')
+      // Safari on iOS cannot fix a background. The layer is below everything in the page.
+      assert.equal(await style(page, 'html', 'backgroundImage'), 'none')
+      assert.equal(await style(page, 'html', 'position', '::before'), 'fixed')
+      assert.equal(await style(page, 'html', 'height', '::before'), await page.evaluate(() => `${innerHeight}px`))
+      const top = await page.evaluate(() => {
+        const low = document.createElement('div')
+        low.style.cssText = 'position: fixed; inset: 0 auto auto 0; width: 9px; height: 9px; z-index: -1'
+        document.body.replaceChildren(low)
+        return document.elementFromPoint(4, 4) === low
+      })
+      assert.ok(top, 'also what an app puts at z-index -1')
     } finally {
       await close()
     }
@@ -161,7 +172,7 @@ test('forced-colors mode removes every blur layer and the wash', async () => {
   const { page, close } = await openGlass({ forcedColors: 'active' })
   try {
     await expectSolid(page)
-    assert.equal(await style(page, 'html', 'backgroundImage'), 'none')
+    assert.equal(await style(page, 'html', 'backgroundImage', '::before'), 'none')
   } finally {
     await close()
   }

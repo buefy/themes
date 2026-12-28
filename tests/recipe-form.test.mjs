@@ -191,3 +191,19 @@ test("the look wins over Buefy's stronger borders, and an app over the look", as
     assert.deepEqual(own, [black, black, black, black], look)
   }
 })
+
+test('compact: small labels, close fields, thin progress bars, and targets of 24px', async () => {
+  const body = `<div class="field"><label class="label" id="label">x</label><div class="control"><input class="input" id="input"></div></div><div class="field" id="last"><button class="button" id="button">x</button></div><progress class="progress is-small" value="1" max="2" id="progress"></progress>`
+  const { page, close, css } = await openColumn('compact', 'light', body)
+  try {
+    const rem = parseFloat(await css('html', 'fontSize'))
+    const near = async (selector, prop, wanted) => assert.ok(Math.abs(parseFloat(await css(selector, prop)) - wanted) < 0.1, `${selector} ${prop}: ${await css(selector, prop)}, not ${wanted}`)
+    await near('#label', 'fontSize', rem * 0.923)
+    await near('#label', 'marginBottom', rem * 0.923 * 0.23)
+    await near('.field', 'marginBottom', rem * 0.55)
+    await near('#progress', 'height', rem * 0.46)
+    for (const id of ['#input', '#button']) assert.ok(parseFloat(await css(id, 'height')) >= 24, id)
+  } finally {
+    await close()
+  }
+})

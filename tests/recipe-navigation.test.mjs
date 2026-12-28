@@ -211,3 +211,61 @@ test('every active item and bar can be seen in forced colors', async () => {
     }
   }
 })
+
+const FIELDS = `<div class="navbar-item"><strong class="strong">Shop</strong></div><div class="navbar-item"><div class="field"><label class="label">Find</label><div class="control has-icons-left"><input class="input" placeholder="Search"><span class="icon is-left">i</span></div></div><span class="select"><select><option>x</option></select></span></div>`
+const bar = (id, kind = '') => `<nav class="navbar ${kind}" id="${id}"><div class="navbar-brand">${FIELDS}</div></nav>`
+
+test('bold text, labels and fields in a navbar are readable, whatever its color', async () => {
+  for (const [look, mode] of EACH) {
+    const { page, close, seen, css } = await openColumn(look, mode, bar('plain') + bar('primary', 'is-primary') + bar('brand', 'is-brand') + bar('pale', 'is-pale'), { before: CUSTOM })
+    try {
+      const bars = ['#plain', '#primary', '#brand', '#pale']
+      await readable(page, bars.flatMap((id) => [`${id} .strong`, `${id} .label`, `${id} .input`, `${id} select`]))
+      for (const id of bars) {
+        const input = await seen(`${id} .input`)
+        assert.ok(contrastOf(await css(`${id} .input`, 'color', '::placeholder'), input.fill) >= 4.5, `${look}, ${mode}, ${id}: placeholder`)
+        // The icon lies on the field.
+        assert.ok(contrastOf(await css(`${id} .icon`, 'color'), input.fill) >= 3, `${look}, ${mode}, ${id}: icon`)
+        if (look !== 'compact') continue
+        assert.ok(Math.max(contrastOf(input.fill, input.behind), contrastOf(input.edge, input.behind)) >= 3, `${mode}, ${id}: the field shows`)
+        await tab(page, `${id} .input`)
+        assert.equal(await css(`${id} .input`, 'outlineStyle'), 'solid')
+        apart(await css(`${id} .input`, 'outlineColor'), input.behind, `${mode}, ${id}: focus`)
+      }
+    } finally {
+      await close()
+    }
+  }
+})
+
+test('compact: a field in the dark navbar of a light page is a light field without a line', async () => {
+  const { page, close, css } = await openColumn('compact', 'light', bar('plain') + '<input class="input" id="page">')
+  try {
+    await computes(page, [['#plain .input', 'backgroundColor', 'rgb(255, 255, 255)'], ['#plain .input', 'borderTopColor', 'rgba(0, 0, 0, 0)']])
+    assert.equal(await css('#plain .input', 'color'), await css('#page', 'color'))
+  } finally {
+    await close()
+  }
+})
+
+test('the menu of a floating navbar is round on all sides, and its active item is like that of a dropdown', async () => {
+  for (const [look, mode] of EACH) {
+    const { close, seen, css } = await openColumn(look, mode, `${BODY}<div class="dropdown is-active"><div class="dropdown-menu"><div class="dropdown-content"><a class="dropdown-item is-active" id="item" href="#1">x</a></div></div></div>`)
+    try {
+      assert.equal((await css('#bar .navbar-dropdown', 'borderTopLeftRadius')) === '0px', look !== 'glass', look)
+      if (look === 'glass') assert.equal((await seen('#bar .sub-on')).fill, (await seen('#item')).fill)
+      if (look === 'compact' && mode === 'dark') assert.equal((await seen('#bar .sub-on')).fill, (await seen('#item')).fill)
+    } finally {
+      await close()
+    }
+  }
+})
+
+test("glass: Bulma's helper for a background colors the navbar", async () => {
+  const { page, close } = await openColumn('glass', 'light', bar('plain', 'has-background-info'))
+  try {
+    await computes(page, [['#plain', 'display', 'none', '::before']])
+  } finally {
+    await close()
+  }
+})

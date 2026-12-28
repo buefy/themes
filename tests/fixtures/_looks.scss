@@ -20,7 +20,8 @@ $dense: (
       success: hsl(145, 70%, 28%),
       warning: hsl(44, 100%, 50%),
       danger: hsl(0, 75%, 44%),
-      wash: linear-gradient(hsl(30 80% 90%), transparent)
+      wash: linear-gradient(hsl(30 80% 90%), transparent),
+      wash-edge: hsl(30, 60%, 60%)
     ),
     dark: (
       page: hsl(30, 12%, 8%),
@@ -36,7 +37,8 @@ $dense: (
       success: hsl(145, 55%, 58%),
       warning: hsl(44, 100%, 50%),
       danger: hsl(0, 80%, 70%),
-      wash: linear-gradient(hsl(30 40% 14%), transparent)
+      wash: linear-gradient(hsl(30 40% 14%), transparent),
+      wash-edge: hsl(30, 40%, 40%)
     )
   ),
   accent: (light: hsl(280, 60%, 30%), dark: hsl(280, 60%, 80%)),
@@ -49,6 +51,7 @@ $dense: (
     heading-weight: 700,
     heading-tracking: -0.01em,
     label-weight: 500,
+    label-size: 0.9em,
     button-weight: 700,
     caps-transform: lowercase,
     caps-size: 0.8em,
@@ -63,6 +66,9 @@ $dense: (
     surface-padding: 0.9rem,
     item-padding: 0.3rem 0.8rem,
     block-gap: 1rem,
+    field-gap: 1.1rem,
+    label-gap: 0.7em,
+    progress-small: 0.4rem,
     coarse-control-height: 2.75em
   ),
   shape: (small: 1px, control: 2px, medium: 3px, surface: 4px, dropdown: 5px, dialog: 6px, item: 7px, tag: 8px),

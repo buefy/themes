@@ -21,6 +21,15 @@ $_colors: ".is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger
 $_filled: ".button:where(#{$_colors}):where(:not(.is-outlined, .is-inverted, .is-light, .is-text, .is-ghost, [disabled], fieldset[disabled] *))";
 $_flat: ":where(:not(.is-text, .is-ghost, .is-outlined, .is-static, [disabled], fieldset[disabled] *))";
 $_pages: ".pagination-previous, .pagination-next, .pagination-link:where(:not(.is-current))";
+// As heavy as Bulma's rule for them.
+$_pages-off: ".pagination-previous.is-disabled, .pagination-next.is-disabled, .pagination-link.is-disabled, .pagination-previous[disabled], .pagination-next[disabled], .pagination-link[disabled]";
+
+// Bulma: a gray block, at half its opacity. Here it is the page button at half its opacity.
+@mixin _disabled-page($fill) {
+  --bulma-pagination-disabled-background-color: #{$fill};
+  --bulma-pagination-disabled-border-color: hsl(var(--bulma-pagination-item-h) var(--bulma-pagination-item-s) var(--bulma-pagination-item-border-l));
+  --bulma-pagination-disabled-color: hsl(var(--bulma-pagination-item-h) var(--bulma-pagination-item-s) var(--bulma-pagination-item-color-l));
+}
 
 @mixin _translucent() {
   .button {
@@ -57,6 +66,7 @@ $_pages: ".pagination-previous, .pagination-next, .pagination-link:where(:not(.i
     }
     .pagination {
       --bulma-pagination-item-outer-shadow-a: 0;
+      @include _disabled-page(hsl(var(--bulma-pagination-item-h) var(--bulma-pagination-item-s) var(--bulma-pagination-item-background-l)));
     }
   }
   @include select.where($looks, "borders.button-edge", strong) {
@@ -80,6 +90,7 @@ $_pages: ".pagination-previous, .pagination-next, .pagination-link:where(:not(.i
     .pagination {
       --bulma-pagination-item-border-width: 0px;
       --bulma-pagination-item-outer-shadow-a: 0;
+      @include _disabled-page(var(--buefy-surface-sunken));
     }
     #{$_pages} {
       background-color: var(--buefy-surface-sunken);
@@ -100,9 +111,13 @@ $_pages: ".pagination-previous, .pagination-next, .pagination-link:where(:not(.i
     .pagination {
       --bulma-pagination-item-border-width: 0px;
       --bulma-pagination-item-outer-shadow-a: 0;
+      @include _disabled-page(hsl(0 0% 100% / var(--buefy-control-opacity)));
     }
     #{$_pages} {
       background-color: #{hsl(0 0% 100% / var(--buefy-control-opacity))};
+    }
+    #{$_pages},
+    #{$_pages-off} {
       box-shadow: inset 0 0 0 1px var(--buefy-edge);
     }
   }
@@ -196,6 +211,10 @@ $_pages: ".pagination-previous, .pagination-next, .pagination-link:where(:not(.i
     fieldset[disabled] .button:is(#{$_colors}) {
       background-color: var(--buefy-surface-sunken);
       border-color: var(--buefy-divider);
+    }
+    // The same for a color that the app adds, which no selector can name: over its fill.
+    .button:where([disabled], fieldset[disabled] *):where(:not(#{$_colors}, .is-text, .is-ghost, .is-static)) {
+      background-image: linear-gradient(var(--bulma-button-disabled-background-color), var(--bulma-button-disabled-background-color));
     }
   }
 

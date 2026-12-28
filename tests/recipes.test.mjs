@@ -22,7 +22,7 @@ const BODY = `<nav class="navbar"><a class="navbar-item is-active" href="#1">One
   <button class="button is-text">B</button> <button class="button is-ghost">B</button> ${check('checkbox')} ${check('radio')} ${check('switch')}
   <button class="button" id="pointer" style="position: fixed; z-index: 999; top: 0; left: 0; width: 200px; height: 60px" onmousedown="event.preventDefault()">Pointer</button>
   <button class="button is-small">B</button> <button class="button is-medium">B</button> <input class="input is-small" value="x"> <input class="input is-medium" value="x">
-  <label class="label" for="field">Label</label><textarea class="textarea">x</textarea><input class="input" placeholder="x" id="field"><span class="select"><select><option>x</option></select></span>
+  <div class="field"><label class="label" for="field">Label</label><b>x</b></div><div class="field">x</div><progress class="progress is-small" value="3" max="9">3</progress><textarea class="textarea">x</textarea><input class="input" placeholder="x" id="field"><span class="select"><select><option>x</option></select></span>
   <progress class="progress" value="3" max="9">3</progress><nav class="pagination"><ul class="pagination-list"><li><a class="pagination-link is-current" href="#1">1</a></li><li><a class="pagination-link" href="#2">2</a></li></ul></nav>
   <div class="b-tabs"><nav class="tabs"><ul><li class="is-active"><a href="#1">One</a></li><li><a href="#2">Two</a></li></ul></nav></div>
   <div class="card"><header class="card-header"><p class="card-header-title">Title</p></header><div class="card-content">x</div></div><div class="box">x</div>

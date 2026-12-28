@@ -56,6 +56,22 @@ const staticNotices = 'style="position:static !important;display:block;padding:0
 const staticMenu = 'style="position:static;display:block"'
 const staticModal = 'style="position:static;display:block;height:auto;overflow:visible"'
 
+// Steps with numbers: completed, current, upcoming.
+const steps = ['', 'is-success']
+  .map(
+    (c) => `<div class="b-steps"><nav class="steps is-rounded" aria-label="${c ? 'Coloured steps' : 'Steps'}"><ul class="step-items">
+          ${[['Cart', 'is-previous'], ['Address', 'is-active'], ['Pay', '']]
+            .map(([label, state], i) => `<li class="${cls('step-item', state, c)}"><a class="step-link" href="#h-more"${state === 'is-active' ? ' aria-current="step"' : ''}><div class="step-marker">${i + 1}</div><div class="step-details"><span class="step-title">${label}</span></div></a></li>`)
+            .join('\n          ')}
+        </ul></nav></div>`
+  )
+  .join('\n        ')
+
+// A calendar with a range of days.
+const days = ['', 'is-selected is-first-selected', 'is-selected is-within-selected', 'is-selected is-within-selected', 'is-selected is-last-selected', 'is-today', 'is-nearby']
+  .map((kind, i) => `<a class="${cls('datepicker-cell is-selectable', kind)}" href="#h-more"><span>${i + 10}</span></a>`)
+  .join('')
+
 const sections = `
     <section aria-labelledby="h-buttons">
       <h2 class="title is-4" id="h-buttons">Buttons</h2>
@@ -164,6 +180,29 @@ const sections = `
       </div>
     </section>
 
+    <section aria-labelledby="h-more">
+      <h2 class="title is-4" id="h-more">Navigation and states</h2>
+      <p class="subtitle is-6">A title with a subtitle</p>
+      <nav class="navbar g-bar" aria-label="Shop">
+        <div class="navbar-brand">
+          <div class="navbar-item"><strong>Harbor</strong></div>
+          <a class="navbar-item is-active" href="#h-more" aria-current="page">Orders</a>
+          <div class="navbar-item"><div class="control g-search"><input class="input" type="search" placeholder="Search" aria-label="Search orders"></div></div>
+        </div>
+      </nav>
+      <div class="columns">
+        <div class="column"><div class="box"><p class="heading">Orders</p><p class="title is-4">1,284</p><span class="tag is-success">+12%</span></div></div>
+        <div class="column">
+          <nav class="pagination" aria-label="Pages"><a class="pagination-previous is-disabled" aria-disabled="true">Previous</a><a class="pagination-next" href="#h-more">Next</a><ul class="pagination-list"><li><a class="pagination-link is-current" href="#h-more" aria-current="page" aria-label="Page 1">1</a></li><li><a class="pagination-link" href="#h-more" aria-label="Page 2">2</a></li></ul></nav>
+          <progress class="progress is-small is-primary" value="60" max="100" aria-label="Space used">60%</progress>
+          <div class="datepicker"><div class="datepicker-table"><div class="datepicker-body"><div class="datepicker-row">${days}</div></div></div></div>
+        </div>
+      </div>
+      ${steps}
+      <div class="notification">A notification without a colour.</div>
+      <article class="message"><div class="message-header"><p>Note</p></div><div class="message-body">A message without a colour.</div></article>
+    </section>
+
     <section id="backdrop-demo" class="g-backdrop" aria-label="Frosted surfaces over a colourful backdrop">
       <nav class="navbar is-glass g-glass-nav" aria-label="Glass navigation">
         <div class="navbar-brand"><a class="navbar-item" href="#backdrop-demo">Glass navbar</a><a class="navbar-item" href="#backdrop-demo">Docs</a></div>
@@ -183,6 +222,10 @@ main .g-modal-card{margin:0;width:100%;max-width:26rem}
 main .g-backdrop{padding:1.5rem;border-radius:1rem;background:linear-gradient(135deg,#ff6b6b,#feca57 35%,#48dbfb 70%,#5f27cd)}
 main .g-glass-nav{border-radius:.5rem}
 main .g-flyout{margin:1rem 0}
+main .g-bar{margin-block-end:1.5rem}
+main .g-search{width:5rem}
+/* Buefy's lines between steps reach past the first one in a right-to-left page. */
+main .b-steps{overflow:hidden;margin-block-end:1rem}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;animation:none !important}}
 `
 

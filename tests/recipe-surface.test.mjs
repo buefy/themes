@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { canEmulateReducedTransparency, launch, shutdown } from './harness.mjs'
-import { apart, computes, EACH, LOOKS, openColumn, readable } from './columns.mjs'
+import { apart, computes, CUSTOM, EACH, LOOKS, openColumn, readable } from './columns.mjs'
 
 before(launch)
 after(shutdown)
@@ -53,7 +53,8 @@ for (const [look, mode] of EACH) {
       if (look === 'compact') apart(await css('#message-danger .message-body', 'borderLeftColor'), body.fill, 'bar')
       assert.equal(body.ring !== body.behind, look !== 'elevated', `line: ${body.shadow}`)
       assert.equal(await css('#message-danger .message-body', 'borderTopRightRadius'), { elevated: '20px', fluent: '4px', glass: '24px', compact: '2px' }[look])
-      assert.equal(await css('#notification-danger', 'boxShadow'), 'none', 'a filled notification stays as it is')
+      const filled = await seen('#notification-danger')
+      assert.equal(filled.ring, filled.behind, 'a filled notification stays as it is')
     } finally {
       await close()
     }
@@ -125,6 +126,85 @@ test("an app's own colors win", async () => {
         ['#dialog .modal-card-head', 'backgroundColor', 'rgb(4, 5, 6)'],
         ['.message-body', 'backgroundColor', 'rgb(7, 8, 9)']
       ])
+    } finally {
+      await close()
+    }
+  }
+})
+
+const px = (value) => Math.round(parseFloat(value) * 100) / 100
+
+test('small gaps between a heading, its number and what follows, and between title and subtitle', async () => {
+  const body = '<div class="box"><p class="heading" id="heading">Orders</p><p class="title is-4" id="number">12</p><span class="tag">new</span></div><h1 class="title" id="title">T</h1><h2 class="subtitle" id="subtitle">S</h2><div class="notification is-info"><p class="heading" id="on-color">x</p></div><i id="weak" style="color: var(--bulma-text-weak)">x</i><b id="body">x</b>'
+  for (const [look, mode] of EACH) {
+    const { page, close, css } = await openColumn(look, mode, body)
+    try {
+      for (const id of ['#number', '#title']) assert.equal(px(await css(id, 'marginBottom')), px(parseFloat(await css(id, 'fontSize')) / 4), `${look}: ${id}`)
+      assert.equal(await css('#heading', 'color'), await css('#weak', 'color'), look)
+      assert.notEqual(await css('#on-color', 'color'), await css('#weak', 'color'), 'on a color, the text of that color')
+      const caps = look === 'compact'
+      await computes(page, [
+        ['#heading', 'textTransform', caps ? 'uppercase' : 'none'],
+        ['#heading', 'fontWeight', caps ? '600' : '400'],
+        ['#heading', 'letterSpacing', caps ? /px/ : 'normal']
+      ])
+      assert.equal((await css('#heading', 'fontSize')) === (await css('#body', 'fontSize')), !caps, look)
+    } finally {
+      await close()
+    }
+  }
+})
+
+test('the title of a message: like the text below it with a line between, or filled', async () => {
+  for (const [look, mode] of EACH) {
+    const { page, close, seen, css } = await openColumn(look, mode, BODY.replace('id="headed"', 'id="headed" style="--was: 1"'))
+    try {
+      const [head, body] = [await seen('#headed .message-header'), await seen('#headed .message-body')]
+      const like = look === 'fluent' || look === 'compact'
+      assert.equal(head.fill === body.fill, like, `${look}: fill`)
+      assert.equal(head.text === body.text, like, `${look}: text`)
+      if (like) {
+        await computes(page, [['#headed .message-header', 'borderBottomWidth', '1px'], ['#headed .message-header', 'fontWeight', '600']])
+        // The color itself, as in a notification.
+        assert.equal(await css('#headed .message-header', 'borderBottomColor'), await css('#notification-info', 'backgroundColor'))
+        assert.equal(await css('#headed .message-header', 'borderLeftWidth'), await css('#headed .message-body', 'borderLeftWidth'), 'the bar goes on')
+        // One line at each side, none between the parts except for the border.
+        assert.ok(!/0px 1px 0px 0px inset/.test(await css('#headed .message-body', 'boxShadow')), 'no line at the top of the text')
+      }
+    } finally {
+      await close()
+    }
+  }
+})
+
+test('fluent: a notification without a color is a surface with a line', async () => {
+  const body = `<div class="notification" id="plain">x <code id="code">c</code></div>${COLORS.map((c) => `<div class="notification is-${c}" id="n-${c}">x</div>`).join('')}<div class="notification is-brand" id="n-brand">x</div>`
+  for (const [mode, fill, line] of [['light', 'rgb(255, 255, 255)', 'rgb(209, 209, 209)'], ['dark', 'rgb(41, 41, 41)', 'rgb(82, 82, 82)']]) {
+    const { page, close, seen } = await openColumn('fluent', mode, body, { before: CUSTOM })
+    try {
+      const plain = await seen('#plain')
+      assert.equal(plain.fill, fill)
+      assert.equal(plain.ring, line)
+      assert.notEqual((await seen('#code')).fill, plain.fill)
+      for (const c of [...COLORS, 'brand']) {
+        const colored = await seen(`#n-${c}`)
+        assert.equal(colored.ring, colored.behind, `${c}: no line`)
+        assert.notEqual(colored.fill, plain.fill, c)
+      }
+      await readable(page, ['#plain', '#code', ...COLORS.map((c) => `#n-${c}`), '#n-brand'])
+    } finally {
+      await close()
+    }
+  }
+})
+
+test('less transparency: messages and light notifications are solid too', { skip: !canEmulateReducedTransparency }, async () => {
+  for (const mode of ['light', 'dark']) {
+    const { page, close } = await openColumn('glass', mode, BODY, { reducedTransparency: true })
+    try {
+      const all = COLORS.flatMap((c) => [`#message-${c} .message-body`, `#light-${c}`])
+      await computes(page, all.map((selector) => [selector, 'backgroundColor', /^rgb\(/]))
+      await readable(page, all)
     } finally {
       await close()
     }

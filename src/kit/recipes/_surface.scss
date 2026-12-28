@@ -12,7 +12,23 @@ $_dialog: ".dialog .modal-card";
   text-transform: var(--buefy-caps-transform, none);
 }
 
+// The edge of one of two parts: its sides, and the top (1px) or the bottom (-1px).
+@mixin _sides($y) {
+  box-shadow:
+    inset 1px 0 0 var(--_buefy-line),
+    inset -1px 0 0 var(--_buefy-line),
+    inset 0 $y 0 var(--_buefy-line);
+}
+
 @mixin rules($looks) {
+  // --- small heading ---
+  // Without capitals it is plain text in a weak color.
+  @include select.where($looks, "type.caps-transform", uppercase) {
+    .heading {
+      @include _caps();
+    }
+  }
+
   // --- card ---
   @include select.where($looks, "controls.card-head", plain) {
     .card {
@@ -142,6 +158,61 @@ $_dialog: ".dialog .modal-card";
       background-color: var(--buefy-surface-raised);
       box-shadow: inset 0 0 0 1px var(--buefy-divider);
       color: var(--bulma-text);
+    }
+  }
+  // A title in the colors of the text below it, with a line between the two. Each part
+  // draws its own sides of the edge, so that no line is there twice.
+  @include select.where($looks, "controls.message", stroked, bar) {
+    .message {
+      // The line in the middle has the color itself, not a darker one.
+      --bulma-message-border-l-delta: 0%;
+      --bulma-message-header-padding: var(--bulma-message-body-padding);
+    }
+    .message-header {
+      @include _sides(1px);
+      border-block-end: 1px solid hsl(var(--bulma-message-h) var(--bulma-message-s) var(--bulma-message-border-l));
+    }
+    :where(.message-header) + .message-body {
+      @include _sides(-1px);
+    }
+  }
+  @include select.where($looks, "controls.message", stroked) {
+    .message {
+      --_buefy-line: hsl(var(--bulma-message-h) var(--bulma-message-s) var(--buefy-soft-line-l) / var(--buefy-soft-line-opacity));
+    }
+    .message-header {
+      background-color: hsl(var(--bulma-message-h) var(--bulma-message-s) var(--buefy-soft-fill-l) / var(--buefy-soft-opacity));
+      color: hsl(var(--bulma-message-h) var(--bulma-message-s) var(--buefy-soft-text-l));
+    }
+  }
+  @include select.where($looks, "controls.message", bar) {
+    .message {
+      --_buefy-line: var(--buefy-divider);
+    }
+    .message-header {
+      border-inline-start: var(--buefy-marker-width, 3px) solid
+        hsl(var(--bulma-message-h) var(--bulma-message-s) var(--buefy-soft-line-l));
+      background-color: var(--buefy-surface-raised);
+      color: var(--bulma-text);
+    }
+    // Bulma: no border below a title.
+    .message-header + .message-body {
+      border-inline-start-width: var(--buefy-marker-width, 3px);
+    }
+  }
+
+  // --- notification without a color ---
+  @include select.where($looks, "controls.message", stroked) {
+    // Every color class sets the lightness, also one that the app adds. Without it the
+    // values made of it do not exist, and those of the surface count.
+    .notification:where(:not(.is-light)) {
+      --bulma-notification-background-l: initial;
+      --_buefy-own: hsl(var(--bulma-notification-h) var(--bulma-notification-s) var(--bulma-notification-background-l));
+      --_buefy-no-line: 0 0 hsl(0 0% var(--bulma-notification-background-l) / 0);
+      --_buefy-code: hsl(var(--bulma-scheme-h) var(--bulma-scheme-s) calc(var(--bulma-scheme-main-l) + 0 * var(--bulma-notification-background-l)));
+      --bulma-notification-code-background-color: var(--_buefy-code, var(--buefy-surface-sunken));
+      background-color: var(--_buefy-own, var(--buefy-surface-raised));
+      box-shadow: var(--_buefy-no-line, inset 0 0 0 1px var(--bulma-border));
     }
   }
 }
