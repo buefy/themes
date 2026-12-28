@@ -172,7 +172,9 @@ test('forced-colors mode removes every blur layer and the wash', async () => {
   const { page, close } = await openGlass({ forcedColors: 'active' })
   try {
     await expectSolid(page)
-    assert.equal(await style(page, 'html', 'backgroundImage', '::before'), 'none')
+    // Some versions of Chromium list `none` once for each layer that the wash had.
+    const images = (await style(page, 'html', 'backgroundImage', '::before')).split(', ')
+    assert.deepEqual([...new Set(images)], ['none'])
   } finally {
     await close()
   }
