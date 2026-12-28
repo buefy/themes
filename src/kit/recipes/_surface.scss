@@ -1,0 +1,125 @@
+// Card, dialog and message.
+
+@use "../select";
+@use "button";
+
+$_dialog: ".dialog .modal-card";
+
+@mixin _caps() {
+  font-size: var(--buefy-caps-size, inherit);
+  font-weight: var(--buefy-caps-weight, inherit);
+  letter-spacing: var(--buefy-caps-tracking, inherit);
+  text-transform: var(--buefy-caps-transform, none);
+}
+
+@mixin rules($looks) {
+  // --- card ---
+  @include select.where($looks, "controls.card-head", plain) {
+    .card {
+      --bulma-card-header-shadow: none;
+    }
+    // Head and content are one, so their paddings do not add up.
+    :where(.card-header) + .card-content {
+      padding-block-start: 0.75rem;
+    }
+  }
+  @include select.where($looks, "controls.card-head", line, strip) {
+    .card {
+      --bulma-card-header-shadow: inset 0 -1px 0 var(--buefy-divider);
+    }
+  }
+  @include select.where($looks, "controls.card-head", strip) {
+    .card {
+      --bulma-card-header-background-color: var(--buefy-surface-sunken);
+    }
+    .card-header-title {
+      @include _caps();
+    }
+  }
+
+  // --- dialog ---
+  @include select.where($looks, "controls.dialog-head", plain, line, strip) {
+    .modal-card-head,
+    #{$_dialog} .modal-card-head {
+      border-bottom: 0;
+      box-shadow: none;
+    }
+    // Buefy: the head of a dialog has corners of its own.
+    #{$_dialog} .modal-card-head {
+      border-top-left-radius: var(--bulma-modal-card-head-radius);
+      border-top-right-radius: var(--bulma-modal-card-head-radius);
+    }
+    .modal:where(.is-full-screen) {
+      --bulma-modal-card-head-radius: 0px;
+      --bulma-modal-card-foot-radius: 0px;
+    }
+  }
+  @include select.where($looks, "controls.dialog-head", line, strip) {
+    .modal-card-head,
+    #{$_dialog} .modal-card-head {
+      border-bottom: 1px solid var(--buefy-divider);
+    }
+  }
+  @include select.where($looks, "controls.dialog-head", strip) {
+    .modal {
+      --bulma-modal-card-head-background-color: var(--buefy-surface-sunken);
+    }
+  }
+  @include select.where($looks, "controls.dialog-foot", plain, line, strip) {
+    #{$_dialog} .modal-card-foot {
+      border-top: 0;
+    }
+  }
+  @include select.where($looks, "controls.dialog-foot", line, strip) {
+    .modal-card-foot,
+    #{$_dialog} .modal-card-foot {
+      border-top: 1px solid var(--buefy-divider);
+    }
+  }
+  @include select.where($looks, "controls.dialog-foot", strip) {
+    .modal {
+      --bulma-modal-card-foot-background-color: var(--buefy-surface-sunken);
+    }
+  }
+  @include select.where($looks, "material.scrim-blur") {
+    .modal-background {
+      -webkit-backdrop-filter: blur(var(--buefy-scrim-blur));
+      backdrop-filter: blur(var(--buefy-scrim-blur));
+
+      @media (prefers-reduced-transparency: reduce) {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      @media (forced-colors: active) {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
+  }
+
+  // --- message and light notification ---
+  @include select.where($looks, "controls.message", tonal, stroked, bar) {
+    .message-body {
+      @include button.soft("message");
+      border-inline-start-width: 0;
+    }
+    .notification:where(.is-light) {
+      @include button.soft("notification");
+    }
+  }
+  @include select.where($looks, "controls.message", tonal) {
+    .message-body,
+    .notification:where(.is-light) {
+      box-shadow: inset 0 0 0 1px var(--buefy-edge);
+    }
+  }
+  @include select.where($looks, "controls.message", bar) {
+    .message-body {
+      border-inline-start-width: var(--buefy-marker-width, 3px);
+      border-inline-start-color: hsl(var(--bulma-message-h) var(--bulma-message-s) var(--buefy-soft-line-l));
+      background-color: var(--buefy-surface-raised);
+      box-shadow: inset 0 0 0 1px var(--buefy-divider);
+      color: var(--bulma-text);
+    }
+  }
+}
