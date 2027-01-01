@@ -23,6 +23,8 @@ here.
 
 ### Fixed
 
+- The heading of a panel without a colour is readable in dark mode, and a panel has the surface of a card.
+- The clock of a clockpicker fills its dropdown.
 - A part from left to right on a page from right to left: the thumb of a switch and the marker of a selected row are on the right side.
 - Full screen dialogs have no round corners that show the page behind them.
 - Dropdown items and side menu items no longer paint an opaque block on a frosted or gray surface.
@@ -38,7 +40,7 @@ here.
 - **`fluent` has a new look.** It now also styles buttons, fields, checkboxes, switches, tabs, tables, menus, messages and notices. Text is 14px and controls are 32px high, so pages get denser. The accent and its settings stay. Other colours change: status colours (`danger` buttons among them), the greys, and in dark mode the page and the boxes.
 - **`elevated` has a new look and its own colours.** It is warm and roomy: a cream page, warm shadows, a pine green accent instead of Bulma's turquoise and blue, 44px controls and tonal buttons.
 - **`glass` has a new look and its own colours.** The page has a colour wash, cards are translucent on it, controls are capsules, and the accent is indigo. Every navbar is frosted and floats. The class `is-glass` is no longer needed and does nothing more; the manifest lists no opt-in classes.
-- **The themes are larger**, because they now style controls too: one theme has about 74 to 87 KB (10 to 12 KB compressed). In 0.1.0 `elevated` had 5.6 KB, `glass` 12 KB and `fluent` 56 KB (1 to 5 KB compressed).
+- **The themes are larger**, because they now style controls too: one theme has about 74 to 88 KB (10 to 12 KB compressed). In 0.1.0 `elevated` had 5.6 KB, `glass` 12 KB and `fluent` 56 KB (1 to 5 KB compressed).
 - `glass`: the colour wash is a fixed layer behind the page (`html::before`) instead of a background of `<html>`, which Safari on iOS cannot fix. An app that removes it sets `--buefy-page-image: none`.
 - The accent tokens `--buefy-accent-h`, `-s` and `-l` work in all four themes. They are numbers without a unit, for example `256`, `60` and `59`. With `256deg` or `60%`, buttons become transparent.
 - Disabled items of menus, dropdowns and navbars no longer get a fill under the pointer.

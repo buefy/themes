@@ -63,6 +63,9 @@ const SELECTOR_ONLY = byNormalized({
   // What Bulma leaves to the browser, or sets on a parent.
   '.box': ['border'],
   '.card': ['border'],
+  '.panel': ['border', 'background-color'],
+  '.b-clockpicker .card': ANY,
+  '.b-clockpicker .dropdown-content': ['padding'],
   '.dropdown-item': ['border-radius'],
   'a.dropdown-item': ['padding'],
   'button.dropdown-item': ['padding'],
@@ -118,6 +121,7 @@ const INHERITED = new Set([
   '--bulma-navbar-item-background-l-delta',
   '--bulma-strong-color',
   '--bulma-label-color',
+  '--bulma-card-radius',
   // Declared for a step with a color only.
   '--bulma-step-previous-color'
 ])

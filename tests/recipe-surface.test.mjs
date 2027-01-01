@@ -210,3 +210,39 @@ test('less transparency: messages and light notifications are solid too', { skip
     }
   }
 })
+
+const panel = (id, kind = '') => `<nav class="panel ${kind}" id="${id}"><p class="panel-heading">Heading</p><p class="panel-tabs"><a class="is-active">All</a><a>Some</a></p><a class="panel-block is-active">One</a><a class="panel-block">Two</a></nav>`
+
+test('a panel is a surface like a card, and all of it is readable', async () => {
+  const kinds = ['', ...COLORS.map((c) => `is-${c}`), 'is-brand', 'is-pale']
+  const body = `<div class="card" id="card"><div class="card-content">x</div></div>${kinds.map((kind) => panel(`panel-${kind}`, kind)).join('')}`
+  for (const [look, mode] of EACH) {
+    const { page, close, css } = await openColumn(look, mode, body, { before: CUSTOM })
+    try {
+      await readable(page, kinds.flatMap((kind) => ['.panel-heading', '.panel-tabs a.is-active', '.panel-tabs a:last-child', '.panel-block.is-active', '.panel-block:last-child'].map((part) => `#panel-${kind} ${part}`)))
+      for (const prop of ['backgroundColor', 'boxShadow', 'borderTopWidth', 'borderTopColor', 'borderTopLeftRadius']) assert.equal(await css('#panel-', prop), await css('#card', prop), `${look}, ${mode}: ${prop}`)
+    } finally {
+      await close()
+    }
+  }
+})
+
+test('the clock of a clockpicker fills its dropdown, which is the only surface', async () => {
+  const body = '<div class="b-clockpicker control" style="width: 320px"><div class="dropdown is-inline dropdown-menu-animation"><div class="dropdown-menu"><div class="dropdown-content" id="box"><div class="dropdown-item"><div class="card" id="clock"><header class="card-header" id="head">10:30</header><div class="card-content">x</div></div></div></div></div></div></div>'
+  for (const [look, mode] of EACH) {
+    const { page, close } = await openColumn(look, mode, body)
+    try {
+      await computes(page, [
+        ['#box', 'paddingLeft', '0px'],
+        ['#box', 'paddingTop', '0px'],
+        ['#clock', 'boxShadow', 'none'],
+        ['#clock', 'borderTopWidth', '0px'],
+        ['#clock', 'backgroundColor', 'rgba(0, 0, 0, 0)']
+      ])
+      const radius = await page.evaluate(() => ['box', 'clock', 'head'].map((id) => getComputedStyle(document.getElementById(id)).borderTopLeftRadius))
+      assert.deepEqual(radius, Array(3).fill(radius[0]), `${look}, ${mode}`)
+    } finally {
+      await close()
+    }
+  }
+})

@@ -1,7 +1,7 @@
 // Fields, select, checkbox, radio and switch of the kit (src/kit/recipes/_form.scss).
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { launch, shutdown } from './harness.mjs'
+import { contrast as contrastOf, launch, shutdown } from './harness.mjs'
 import { apart, computes, CUSTOM, EACH, LOOKS, openColumn, readable, tab } from './columns.mjs'
 
 before(launch)
@@ -220,5 +220,20 @@ test('compact: small labels, close fields, thin progress bars, and targets of 24
     for (const id of ['#input', '#button']) assert.ok(parseFloat(await css(id, 'height')) >= 24, id)
   } finally {
     await close()
+  }
+})
+
+test('a disabled field can be seen on the page and on a card', async () => {
+  const fields = (id) => `<input class="input" id="input-${id}" disabled value="x"><textarea class="textarea" id="textarea-${id}" disabled>x</textarea><span class="select"><select id="select-${id}" disabled><option>x</option></select></span>`
+  for (const [look, mode] of EACH) {
+    const { close, seen } = await openColumn(look, mode, `${fields('page')}<div class="card"><div class="card-content">${fields('card')}</div></div>`)
+    try {
+      for (const id of ['page', 'card'].flatMap((place) => ['input', 'textarea', 'select'].map((field) => `#${field}-${place}`))) {
+        const { fill, edge, behind } = await seen(id)
+        assert.ok(Math.max(contrastOf(fill, behind), contrastOf(edge, behind)) >= 1.04, `${look}, ${mode}, ${id}: fill ${fill}, edge ${edge}, on ${behind}`)
+      }
+    } finally {
+      await close()
+    }
   }
 })

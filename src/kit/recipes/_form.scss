@@ -66,6 +66,8 @@ $_switch: '.switch input[type="checkbox"]';
         --_buefy-line,
         hsl(var(--bulma-input-h) var(--bulma-input-s) calc(var(--bulma-border-l) + var(--bulma-input-border-l-delta)))
       );
+      // Bulma: the fill, which can be the color of the page.
+      --bulma-input-disabled-border-color: var(--bulma-border);
     }
     #{selector.append($_fields, $_enabled)} {
       border-block-end-color: var(--_buefy-line, #{_strong()});

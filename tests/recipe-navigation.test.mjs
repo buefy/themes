@@ -269,3 +269,20 @@ test("glass: Bulma's helper for a background colors the navbar", async () => {
     await close()
   }
 })
+
+test('a navbar in a color of Bulma has the fill of that color in the mode of the page', async () => {
+  const colors = ['primary', 'link', 'info', 'success', 'warning', 'danger']
+  const body = colors.map((c) => `<nav class="navbar is-${c}" id="bar-${c}"><div class="navbar-brand"><a class="navbar-item" href="#1">x</a></div></nav><p class="has-background-${c}" id="fill-${c}">x</p>`).join('')
+  for (const [look, mode] of EACH) {
+    const { page, close, seen } = await openColumn(look, mode, body)
+    try {
+      for (const c of colors) {
+        const { behind } = await seen(`#bar-${c} .navbar-item`)
+        assert.ok(contrastOf(behind, (await seen(`#fill-${c}`)).fill) < 1.02, `${look}, ${mode}, ${c}: ${behind}`)
+      }
+      await readable(page, colors.map((c) => `#bar-${c} .navbar-item`))
+    } finally {
+      await close()
+    }
+  }
+})

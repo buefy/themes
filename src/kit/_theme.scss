@@ -602,6 +602,8 @@ $_bar: ("bar", "bar-field", "bar-field-text-l", "bar-field-weak-l", "bar-field-l
 
 // The static sidebar of Buefy has the class navbar too.
 $_navbar: ".navbar:where(:not(.sidebar-content))";
+// Without a color of Bulma. Those have a shade per mode, and the one of the page is meant.
+$_plain-navbar: ".navbar:where(:not(.sidebar-content, .is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger))";
 
 // What a translucent surface, and what lies on it, looks like without what is behind it.
 @mixin _solid-tokens($look, $mode) {
@@ -643,10 +645,10 @@ $_navbar: ".navbar:where(:not(.sidebar-content))";
   }
   @if map.get($look, controls, navbar) == inverse {
     // The navbar is dark in both modes: everything in it reads the variables of dark mode.
-    @include scope.dark($name, false, $_navbar) {
+    @include scope.dark($name, false, $_plain-navbar) {
       @include _declare-mode-tokens($look, dark, $_bar);
     }
-    @include scope.dark($name, true, $_navbar) {
+    @include scope.dark($name, true, $_plain-navbar) {
       @include _declare-whole-mode($look, dark);
     }
     // Its own fill and that of its fields are those of the page's mode.
@@ -773,6 +775,10 @@ $component-vars: (
       "modal-card-foot-background-color": transparent
     )
   ),
+  "palette.light.text-strong": (
+    // Bulma: the fill follows the mode and the text on it does not.
+    ".panel": ("panel-heading-color-l": var(--bulma-scheme-main-l))
+  ),
   "palette.light.text-weak": (
     ".subtitle": ("subtitle-color": var(--bulma-text-weak)),
     // Buefy: the names of the days are a gray that is too light for text.
@@ -783,6 +789,7 @@ $component-vars: (
   ),
   "depth.light.1": (
     ".box": ("box-shadow": var(--buefy-elevation-1)),
+    ".panel": ("panel-shadow": var(--buefy-elevation-1)),
     ".card": ("card-shadow": var(--buefy-elevation-1))
   ),
   "depth.light.2": (
@@ -868,7 +875,11 @@ $rules: (
   "palette.light.surface": (
     // Bulma: modal.scss paints head, body and foot, each on its own. One fill for the card
     // instead has no bands. The second selector is Buefy's for a full screen dialog.
-    ".modal-card, .modal.is-full-screen > .animation-content > .modal-card": ("background-color": var(--buefy-surface-overlay))
+    ".modal-card, .modal.is-full-screen > .animation-content > .modal-card": ("background-color": var(--buefy-surface-overlay)),
+    // Bulma: a panel has no fill.
+    ".panel": ("background-color": var(--buefy-surface-raised)),
+    // Buefy: a card in a dropdown, two surfaces with one outline.
+    ".b-clockpicker .card": ("background-color": transparent, "box-shadow": none)
   ),
   "palette.light.text-strong": (
     // Buefy: the fill of a selected day at half its opacity, with the text of the whole fill.
@@ -929,6 +940,10 @@ $rules: (
     // Buefy: a full screen dialog fills the window, so corners would show what is behind it.
     ".modal.is-full-screen > .animation-content > .modal-card": ("border-radius": 0)
   ),
+  "shape.dropdown": (
+    // The head has the corners of the card.
+    ".b-clockpicker .card": ("--bulma-card-radius": var(--buefy-radius-dropdown))
+  ),
   "shape.item": (
     // Bulma: a dropdown item has no corners at all.
     ".dropdown-item": ("border-radius": var(--buefy-radius-item))
@@ -939,7 +954,8 @@ $rules: (
   ),
   "borders.surface": (
     // Bulma: surfaces have no border.
-    ".box, .card, .dropdown-content, .modal-card": ("border": var(--buefy-border-surface))
+    ".box, .card, .dropdown-content, .modal-card, .panel": ("border": var(--buefy-border-surface)),
+    ".b-clockpicker .card": ("border": 0)
   ),
   "density.item-padding": (
     // Bulma: the padding is a literal. Items that are links have room for an icon.
@@ -990,7 +1006,9 @@ $rules: (
   ),
   "density.menu-padding": (
     // Bulma: has the padding above and below only.
-    ".dropdown-content": ("padding": var(--buefy-menu-padding))
+    ".dropdown-content": ("padding": var(--buefy-menu-padding)),
+    // Buefy: the clock has no space around it.
+    ".b-clockpicker .dropdown-content": ("padding": 0)
   ),
   "density.item-height": (
     ".menu-list a, .menu-list button, .menu-list .menu-item":
