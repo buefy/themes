@@ -26,6 +26,14 @@ $_rgb: ("red", "green", "blue");
   @return meta.call(meta.get-function("channel", $module: "color"), $c, $name, $space: $space);
 }
 
+// color.alpha(), which Sass deprecated in 1.109.
+@function alpha($c) {
+  @if not $_spaces {
+    @return meta.call(meta.get-function("alpha", $module: "color"), $c);
+  }
+  @return meta.call(meta.get-function("channel", $module: "color"), $c, "alpha");
+}
+
 @function _is-missing($c, $name) {
   @return $_spaces and meta.call(meta.get-function("is-missing", $module: "color"), $c, $name);
 }
@@ -216,7 +224,7 @@ $white-below: 0.179;
 // $c without its opacity, as it looks on $under. In whole steps per channel, as a browser
 // paints it; newer versions of Sass would write the fractions.
 @function flatten($c, $under) {
-  $opacity: color.alpha($c);
+  $opacity: alpha($c);
   @if $opacity == 1 {
     @return $c;
   }

@@ -68,7 +68,7 @@ $_bar: ("bar", "bar-field", "bar-field-text-l", "bar-field-weak-l", "bar-field-l
     @return map.get($look, palette, $mode, surface-solid);
   }
   @if _is-color($value) {
-    @if color.alpha($value) < 1 {
+    @if c.alpha($value) < 1 {
       @return c.flatten($value, _surface-color($look, $mode, _either($key == sunken, surface, page)));
     }
     @return $value;
@@ -356,7 +356,7 @@ $_bar: ("bar", "bar-field", "bar-field-text-l", "bar-field-weak-l", "bar-field-l
   $opacity: $tonal;
   $denser: 8%;
   @if map.get($look, controls, button) == glass {
-    $opacity: color.alpha(map.get($palette, control)) * 100%;
+    $opacity: c.alpha(map.get($palette, control)) * 100%;
     $denser: _either($light, 22%, 8%);
   }
 
@@ -452,7 +452,7 @@ $_bar: ("bar", "bar-field", "bar-field-text-l", "bar-field-weak-l", "bar-field-l
     $sunken: _surface-color($look, $mode, sunken);
   }
   $divider: map.get($palette, divider);
-  @if _is-color($divider) and color.alpha($divider) < 1 {
+  @if _is-color($divider) and c.alpha($divider) < 1 {
     $palette: map.set($palette, divider, c.flatten($divider, _surface-color($look, $mode, surface)));
   }
   @if _is-color($surface) {
@@ -686,7 +686,7 @@ $_navbar: ".navbar:where(:not(.sidebar-content))";
   // A translucent surface is solid for people who ask for less transparency.
   $surface: map.get($look, palette, light, surface);
   $surface-dark: map.get($look, palette, dark, surface);
-  @if (_is-color($surface) and color.alpha($surface) < 1) or (_is-color($surface-dark) and color.alpha($surface-dark) < 1) {
+  @if (_is-color($surface) and c.alpha($surface) < 1) or (_is-color($surface-dark) and c.alpha($surface-dark) < 1) {
     @media (prefers-reduced-transparency: reduce) {
       @include scope.light($name, false) {
         @include _solid-tokens($look, light);
