@@ -66,7 +66,7 @@ export const seen = (page, selector, pseudo) =>
       for (let e = ps ? el : el.parentElement; e; e = e.parentElement) {
         // The layer that a floating bar draws behind its content.
         const layer = getComputedStyle(e, '::before')
-        if (layer.content !== 'none' && layer.zIndex === '-1') layers.unshift(parse(layer.backgroundColor))
+        if (layer.content !== 'none' && layer.display !== 'none' && layer.zIndex === '-1') layers.unshift(parse(layer.backgroundColor))
         layers.unshift(parse(getComputedStyle(e).backgroundColor))
       }
       const cs = getComputedStyle(el, ps ?? null)

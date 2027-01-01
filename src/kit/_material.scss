@@ -79,6 +79,38 @@ $_colored: ".is-white, .is-black, .is-light, .is-text, .is-primary, .is-link, .i
   }
 }
 
+// A dialog can hold a dropdown, which is fixed on a phone. So the blur is on a layer. That
+// lies over the fill of the dialog, so it has no fill and does not change colors: an app
+// that sets a background for the dialog sees just that.
+@mixin _dialog() {
+  @supports #{$support} {
+    .modal-card {
+      isolation: isolate;
+      background-color: var(--buefy-material-tint);
+    }
+    .modal-card:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      border-radius: inherit;
+      -webkit-backdrop-filter: blur(var(--buefy-material-blur));
+      backdrop-filter: blur(var(--buefy-material-blur));
+    }
+  }
+  @each $query in ("(prefers-reduced-transparency: reduce)", "(forced-colors: active)") {
+    @media #{$query} {
+      .modal-card {
+        background-color: var(--buefy-surface-overlay);
+      }
+      .modal-card:before {
+        display: none;
+      }
+    }
+  }
+}
+
 @mixin _notice($selector, $color) {
   @include _surface($selector, $color, color-mix(in srgb, $color $notice-opacity, transparent), "#{$support} and #{$_color-mix}");
 }
@@ -154,7 +186,7 @@ $_colored: ".is-white, .is-black, .is-light, .is-text, .is-primary, .is-link, .i
   @if $name == dropdown {
     @include _dropdown();
   } @else if $name == dialog {
-    @include _surface(".modal-card");
+    @include _dialog();
   } @else if $name == toast {
     @include _notice(".notices .toast:where(:not(#{$_colored}))", var(--bulma-toast-background-color));
   } @else if $name == snackbar {

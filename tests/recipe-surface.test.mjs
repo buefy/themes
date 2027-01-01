@@ -82,8 +82,9 @@ for (const [look, mode] of EACH) {
         ['#full .modal-card-head', 'borderTopLeftRadius', '0px'],
         ['#full .modal-card-foot', 'borderBottomLeftRadius', '0px'],
         ['#dialog .modal-background', 'backdropFilter', look === 'glass' ? 'blur(6px)' : 'none'],
-        ['#dialog .modal-card', 'backdropFilter', look === 'glass' ? /blur\(24px\)/ : 'none']
+        ['#dialog .modal-card', 'backdropFilter', 'none']
       ])
+      if (look === 'glass') assert.match(await css('#dialog .modal-card', 'backdropFilter', '::before'), /blur\(24px\)/)
       assert.match(await css('#dialog .modal-background', 'backgroundColor'), /rgba/)
     } finally {
       await close()

@@ -92,7 +92,7 @@ for (const theme of themeNames) {
     without.walkAtRules('media', (media) => {
       if (!media.params.includes('forced-colors')) return
       media.walkRules((rule) => {
-        if (!/backdrop-filter|is-glass|--bulma-(dropdown-content|datepicker|navbar)-background/.test(rule.toString())) (removed++, rule.remove())
+        if (!/^\.modal-card(:before)?\s*\{|backdrop-filter|is-glass|--bulma-(dropdown-content|datepicker|navbar)-background/.test(rule.toString())) (removed++, rule.remove())
       })
     })
     assert.ok(removed > 10)

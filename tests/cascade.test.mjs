@@ -47,6 +47,18 @@ for (const [entry, css, host] of [...themeNames.map((name) => [name, themeCss(na
     }
     const modes = { light: (await look(CASES[0]))[0], dark: (await look(CASES[1]))[0] }
     assert.notEqual(modes.light, modes.dark)
-    for (const c of CASES) assert.deepEqual(await look(c), [modes[c[3]], modes[c[4]]], c.slice(0, 3).join(', '))
+    for (const c of CASES) {
+      const name = c.slice(0, 3).join(', ')
+      let [page, part] = await look(c)
+      let expected = modes[c[4]]
+      if (c[2] && entry.startsWith('glass')) {
+        // The page would show through a box in a part with a mode of its own, so it is solid
+        // there (tests/on-color.test.mjs).
+        const fill = /\| (rgba?\([^)]*\)) \|(?= [^|]*$)/
+        assert.match(part.match(fill)[1], /^rgb\(/, name)
+        ;[part, expected] = [part.replace(fill, '|'), expected.replace(fill, '|')]
+      }
+      assert.deepEqual([page, part], [modes[c[3]], expected], name)
+    }
   })
 }

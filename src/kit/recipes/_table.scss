@@ -1,5 +1,6 @@
 // Tables.
 
+@use "../ground";
 @use "../select";
 @use "marker";
 
@@ -25,6 +26,9 @@ $_card-row: "tr:not(.detail):not(.is-empty):not(.table-footer) td";
       --bulma-table-foot-cell-border-width: 1px 0 0;
       --bulma-table-row-hover-background-color: var(--buefy-hover);
       --bulma-table-striped-row-even-hover-background-color: var(--buefy-hover);
+    }
+    .table#{ground.$on-other} {
+      --bulma-table-background-color: var(--buefy-surface-raised);
     }
     // The table scrolls below these, so they are solid.
     .b-table .table-wrapper.has-sticky-header tr:first-child th,

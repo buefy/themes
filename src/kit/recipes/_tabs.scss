@@ -16,6 +16,13 @@ $_vertical: ":where(.b-tabs.is-vertical > .tabs *)";
     #{$_tabs} li:where(.is-active) a {
       font-weight: var(--buefy-chosen-weight, 600);
     }
+    // Buefy before 3.6: a tab that has the focus loses its fill, under text made for it.
+    .tabs {
+      --bulma-tabs-toggle-link-focus-active-background-color: var(--bulma-tabs-toggle-link-active-background-color);
+      --bulma-tabs-toggle-link-focus-active-border-color: var(--bulma-tabs-toggle-link-active-border-color);
+      --bulma-tabs-toggle-link-focus-background-color: var(--bulma-tabs-toggle-link-hover-background-color);
+      --bulma-tabs-toggle-link-focus-border-color: var(--bulma-tabs-toggle-link-hover-border-color);
+    }
     // Buefy: no outline, and the border that shows the focus is gone in most kinds.
     .b-tabs .tabs li a:focus-visible {
       outline: var(--buefy-focus-ring-width, 2px) solid var(--buefy-focus-ring-color);

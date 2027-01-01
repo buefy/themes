@@ -42,6 +42,8 @@ const ADDITIONS = new Set([
   // A class of Bulma's docs that has no rule since version 1.
   '.heading',
   '+ .title:not(:last-child)',
+  // The layer with the blur of a dialog.
+  '.modal-card:before',
   // The color wash, a layer behind the page.
   ':before',
   // Bulma has links in tables only for selected rows.
@@ -53,6 +55,8 @@ const ADDITIONS = new Set([
 const ANY = ['*']
 const SELECTOR_ONLY = byNormalized({
   '.modal-card': ANY,
+  '.menu-list': ['background-color', 'border-radius'],
+  '.panel-heading': ['--bulma-strong-color'],
   // Buefy makes it fill the screen; the corners come from the theme.
   '.modal.is-full-screen > .animation-content > .modal-card': ['border-radius'],
   '.dropdown-content': ANY,
@@ -93,6 +97,8 @@ const OWN = new Set([
   '.menu-list .menu-item:before',
   '.tabs li a:after',
   '.navbar:before',
+  // Buefy: no fill. On a color they need one.
+  ':is(.pagination-previous, .pagination-next, .pagination-link)',
   '.b-sidebar .sidebar-content.is-static:before',
   '.b-checkbox.checkbox input[type=checkbox]:focus-visible + .check',
   '.b-radio.radio input[type=radio]:focus-visible + .check',
@@ -122,6 +128,11 @@ const INHERITED = new Set([
   '--bulma-strong-color',
   '--bulma-label-color',
   '--bulma-card-radius',
+  // On .b-tabs, from variables that only .tabs has.
+  '--bulma-tabs-toggle-link-focus-active-background-color',
+  '--bulma-tabs-toggle-link-focus-active-border-color',
+  '--bulma-tabs-toggle-link-focus-background-color',
+  '--bulma-tabs-toggle-link-focus-border-color',
   // Declared for a step with a color only.
   '--bulma-step-previous-color'
 ])

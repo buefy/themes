@@ -1,8 +1,8 @@
 {
   "_comment": "Maximum size of each CSS file in bytes (raw and gzipped). `npm run verify` fails if a build exceeds it. They are close to the real sizes, at most 5% above them. Raise one only in the commit that explains why.",
-  "elevated": { "bytes": 77000, "gzip": 10600 },
-  "fluent": { "bytes": 80000, "gzip": 10750 },
-  "glass": { "bytes": 91500, "gzip": 12400 },
-  "compact": { "bytes": 85000, "gzip": 11400 },
-  "all": { "bytes": 285000, "gzip": 27900 }
+  "elevated": { "bytes": 86000, "gzip": 11500 },
+  "fluent": { "bytes": 90000, "gzip": 11700 },
+  "glass": { "bytes": 102000, "gzip": 13400 },
+  "compact": { "bytes": 95500, "gzip": 12400 },
+  "all": { "bytes": 297000, "gzip": 28700 }
 }

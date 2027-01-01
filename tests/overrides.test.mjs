@@ -45,6 +45,22 @@ for (const [label, theme, attrs] of ENTRIES) {
   })
 }
 
+// README, Limitations: three themes set the text size on <html>, which is what rem is made of.
+for (const [label, theme, attrs] of ENTRIES) {
+  test(`${label}: an app can keep 1rem at 16px`, async () => {
+    const { page, close } = await open({ theme, htmlAttrs: attrs })
+    try {
+      const size = { elevated: '16px', fluent: '14px', glass: '15px', compact: '13px' }[label.split(' ')[0]]
+      assert.equal(await style(page, 'html', 'fontSize'), size)
+      await page.addStyleTag({ content: ':root { --bulma-body-size: 1em }' })
+      assert.equal(await style(page, 'html', 'fontSize'), '16px')
+      assert.equal(await style(page, 'body', 'fontSize'), '16px')
+    } finally {
+      await close()
+    }
+  })
+}
+
 test('a token can have a value per mode', async () => {
   const app = ':root { --buefy-elevation-1: 0 0 0 7px red } [data-theme="dark"] { --buefy-elevation-1: 0 0 0 7px blue }'
   for (const [mode, expected] of [['light', COMPUTED], ['dark', 'rgb(0, 0, 255) 0px 0px 0px 7px']]) {

@@ -39,7 +39,10 @@ for (const os of OS) {
   test(`frosted: dropdowns, dialogs, plain notices and the floating bars blur (${os} OS)`, async () => {
     const { page, close } = await openGlass({ os })
     try {
-      for (const [selector, pseudo] of [...FROSTED.map((s) => [s]), ...BARS.map((s) => [s, '::before'])]) {
+      // The layer of a dialog only blurs: what it changed would show in a color of the app.
+      assert.equal(await style(page, '.modal-card', 'backdropFilter', '::before'), 'blur(24px)')
+      assert.ok((await alpha(page, '.modal-card')) < 1, 'the dialog is translucent')
+      for (const [selector, pseudo] of [...FROSTED.filter((s) => s !== '.modal-card').map((s) => [s]), ...BARS.map((s) => [s, '::before'])]) {
         const filter = await style(page, selector, 'backdropFilter', pseudo)
         assert.match(filter, /blur\(24px\)/, `${selector}: ${filter}`)
         assert.match(filter, /saturate\(1\.6\)/, selector)

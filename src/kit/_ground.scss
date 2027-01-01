@@ -1,0 +1,17 @@
+// Where something else than the page or a card is behind a control: a color, or a part of
+// the page in the other mode. What is translucent or has no fill would take the color of
+// that, under text that was made for the page. There it gets a solid ground.
+
+// Bulma's colors. One that the app adds ($custom-colors) cannot be told from a size.
+$_colors: ":is(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger, .is-white, .is-light, .is-dark, .is-black)";
+$colored: ".hero#{$_colors}, .notification#{$_colors}, [class*=has-background-]";
+$_modes: "[data-theme]:not(:root), .theme-light:not(:root), .theme-dark:not(:root)";
+
+// Added to a selector: only on a color, and there or in a part with a mode of its own.
+$on-color: ":where(:is(#{$colored}) *)";
+$on-other: ":where(:is(#{$colored}, #{$_modes}) *, #{$_modes})";
+// Buefy: in a notification every link has the color of its text, also one with a fill. As
+// heavy as that rule.
+$link-in-notice: ".notification a:not(.button):not(.dropdown-item)#{$on-color}";
+// The outermost elements that lie on such a ground.
+$outermost: ":is(#{$colored}) > *, #{$_modes}";

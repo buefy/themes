@@ -1,5 +1,6 @@
 // Buttons, pagination and tags.
 
+@use "../ground";
 @use "../select";
 
 // A fill of the default button or tag can be translucent, one of a color class never is,
@@ -46,12 +47,24 @@ $_pages-off: ".pagination-previous.is-disabled, .pagination-next.is-disabled, .p
   }
   // In a navbar with a color, which would shine through, on the color of the page. Both
   // values exist only there, see _navigation.scss.
-  .button#{$_flat}:where(:not(#{$_colors})) {
+  .button#{$_flat}:where(:not(#{$_colors}, .is-inverted)) {
     --_buefy-none: hsl(0 0% var(--bulma-navbar-item-color-l) / 0);
     --_buefy-under: hsl(var(--bulma-scheme-h) var(--bulma-scheme-s) calc(var(--bulma-scheme-main-l) + 0 * var(--bulma-navbar-item-color-l)));
     --_buefy-over: linear-gradient(var(--_buefy-fill), var(--_buefy-fill)), linear-gradient(var(--_buefy-none), var(--_buefy-none));
     background-color: var(--_buefy-under, var(--_buefy-fill));
     background-image: var(--_buefy-over, none);
+  }
+  // The same on other colors.
+  .button#{$_flat}:where(:not(#{$_colors}, .is-inverted))#{ground.$on-other} {
+    background-color: var(--bulma-scheme-main);
+    background-image: linear-gradient(var(--_buefy-fill), var(--_buefy-fill));
+  }
+  // Bulma: the text has the color of the fill, which shows only in part here.
+  .button.is-inverted {
+    color: hsl(
+      var(--bulma-button-h) var(--bulma-button-s)
+        calc(var(--bulma-button-background-l) - #{_is-marked(var(--bulma-button-background-l), "(var(--bulma-button-background-l) - var(--bulma-scheme-main-l))")})
+    );
   }
   .button:where(:hover, :active, .is-hovered) {
     --_buefy-opacity: var(--buefy-control-opacity-hover);
@@ -117,6 +130,10 @@ $_pages-off: ".pagination-previous.is-disabled, .pagination-next.is-disabled, .p
     #{$_pages} {
       background-color: #{hsl(0 0% 100% / var(--buefy-control-opacity))};
     }
+    :is(#{$_pages})#{ground.$on-other} {
+      background-color: var(--bulma-scheme-main);
+      background-image: linear-gradient(#{hsl(0 0% 100% / var(--buefy-control-opacity))}, #{hsl(0 0% 100% / var(--buefy-control-opacity))});
+    }
     #{$_pages},
     #{$_pages-off} {
       box-shadow: inset 0 0 0 1px var(--buefy-edge);
@@ -131,6 +148,20 @@ $_pages-off: ".pagination-previous.is-disabled, .pagination-next.is-disabled, .p
     }
     .pagination-link.is-current {
       background-color: transparent;
+    }
+    .pagination-link.is-current#{ground.$on-other} {
+      background-color: var(--bulma-scheme-main);
+    }
+  }
+  @include select.where($looks, "controls.button", outlined) {
+    // Buefy: no fill.
+    :is(#{$_pages})#{ground.$on-other} {
+      background-color: var(--bulma-scheme-main);
+    }
+  }
+  @include select.where($looks, "controls.button", outlined, tonal, glass) {
+    #{ground.$link-in-notice}:where(.pagination *) {
+      color: hsl(var(--bulma-pagination-item-h) var(--bulma-pagination-item-s) var(--bulma-pagination-item-color-l));
     }
   }
   @include select.where($looks, "controls.button", outlined, tonal, glass) {
@@ -276,6 +307,22 @@ $_pages-off: ".pagination-previous.is-disabled, .pagination-next.is-disabled, .p
     .button {
       --bulma-button-text-color: var(--bulma-link-text);
       --bulma-button-text-hover-color: var(--bulma-link-text);
+    }
+  }
+  @include select.where($looks, "controls.button", outlined, tonal, glass) {
+    // In a navbar with a color, the color of its text. See _navigation.scss.
+    .button:where(.navbar *):where(:not(.navbar-dropdown *)) {
+      --bulma-button-text-color: var(--_buefy-own-text, var(--bulma-link-text));
+      --bulma-button-text-hover-color: var(--bulma-button-text-color);
+      --bulma-button-ghost-color: var(--_buefy-own-text, var(--bulma-link-text));
+      --bulma-button-ghost-hover-color: var(--bulma-button-ghost-color);
+    }
+    // No fill and no color of its own, so it has the color of the text around it.
+    .button#{ground.$on-color} {
+      --bulma-button-text-color: currentColor;
+      --bulma-button-text-hover-color: currentColor;
+      --bulma-button-ghost-color: currentColor;
+      --bulma-button-ghost-hover-color: currentColor;
     }
   }
 

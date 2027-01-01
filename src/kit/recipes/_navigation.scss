@@ -1,6 +1,7 @@
 // Navbar, sidebar and side menu.
 
 @use "sass:selector";
+@use "../ground";
 @use "../material";
 @use "../select";
 @use "form";
@@ -42,6 +43,18 @@ $_menu-items: ".menu-list a, .menu-list button, .menu-list .menu-item";
 }
 
 @mixin rules($looks) {
+  // --- side menu on another ground ---
+  @include select.where($looks, "palette.light.surface") {
+    .menu-list#{ground.$on-other} {
+      // Not rounder than one item: a capsule would cut into the first and the last.
+      border-radius: min(var(--buefy-radius-item, var(--bulma-radius)), 1.25rem);
+      background-color: var(--buefy-surface-raised);
+    }
+    #{ground.$link-in-notice}:where(.menu-list *) {
+      color: hsl(var(--bulma-menu-item-h) var(--bulma-menu-item-s) var(--bulma-menu-item-color-l));
+    }
+  }
+
   // --- navbar ---
   // The open menu on a phone is a part of the bar, not a sheet in it. A plain bar has the
   // color of the page: there the shadow of the sheet shows where the menu ends.
@@ -108,6 +121,21 @@ $_menu-items: ".menu-list a, .menu-list button, .menu-list .menu-item";
       @include _chosen();
     }
   }
+  @include select.where($looks, "controls.navbar", surface, plain, inverse, floating) {
+    // Bulma's helper sets the background only.
+    @each $color in ("primary", "link", "info", "success", "warning", "danger", "white", "light", "dark", "black") {
+      #{$_navbar}:where(.has-background-#{$color}) {
+        --bulma-navbar-h: var(--bulma-#{$color}-h);
+        --bulma-navbar-s: var(--bulma-#{$color}-s);
+        --bulma-navbar-item-background-l: var(--bulma-#{$color}-l);
+        --bulma-navbar-item-selected-h: var(--bulma-#{$color}-h);
+        --bulma-navbar-item-selected-s: var(--bulma-#{$color}-s);
+        --bulma-navbar-item-selected-background-l: var(--bulma-#{$color}-l);
+        --bulma-navbar-item-color-l: var(--bulma-#{$color}-invert-l);
+      }
+    }
+  }
+
   @include select.where($looks, "controls.navbar", surface) {
     #{$_navbar} {
       --bulma-navbar-background-color: var(--buefy-surface-raised);
@@ -305,6 +333,9 @@ $_menu-items: ".menu-list a, .menu-list button, .menu-list .menu-item";
     }
     @include _each-menu-item(marker.$active) {
       @include marker.chosen();
+    }
+    #{ground.$link-in-notice}:where(.menu-list *):where(.is-active, .is-selected) {
+      color: var(--buefy-chosen-text);
     }
   }
   @include select.where($looks, "controls.menu", bar) {

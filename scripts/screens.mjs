@@ -21,6 +21,8 @@ import { escapeHtml } from './gallery.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const lib = (file) => readFileSync(path.join(root, 'node_modules', file), 'utf8')
+// BUEFY_DIR=/path/to/buefy takes another version, as the tests do for its CSS.
+const buefy = (file) => readFileSync(path.join(process.env.BUEFY_DIR ?? path.join(root, 'node_modules/buefy'), file), 'utf8')
 
 export const VIEWS = ['overview', 'form', 'dialog']
 
@@ -305,7 +307,7 @@ ${sheets.map((s) => `<style>${s}</style>`).join('\n')}
 ${before}
 <div id="app"></div>
 <script>${lib('vue/dist/vue.global.prod.js')}</script>
-<script>${lib('buefy/dist/buefy.min.js')}</script>
+<script>${buefy('dist/buefy.min.js')}</script>
 <script>(${mountScreen})(${options})</script>
 ${after}
 </body>
