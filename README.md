@@ -187,7 +187,7 @@ html:root:root:root:root:root {
 }
 
 /* dark mode chosen in the app */
-html[data-theme="dark"]:root:root:root:root:root {
+html:is([data-theme="dark"], .theme-dark):root:root:root:root:root {
   --bulma-primary-l: 75%;
   --bulma-primary-invert-l: 10%;
   --bulma-primary-on-scheme-l: 75%;
@@ -195,7 +195,7 @@ html[data-theme="dark"]:root:root:root:root:root {
 
 /* dark mode of the system */
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]):root:root:root:root:root {
+  html:not([data-theme="light"], .theme-light):root:root:root:root:root {
     --bulma-primary-l: 75%;
     --bulma-primary-invert-l: 10%;
     --bulma-primary-on-scheme-l: 75%;

@@ -18,7 +18,9 @@ const SCENARIOS = [
   ['dark OS (system preference)', { os: 'dark' }],
   ['light OS, html data-theme=dark', { os: 'light', htmlAttrs: 'data-theme="dark"' }],
   ['dark OS, html data-theme=light', { os: 'dark', htmlAttrs: 'data-theme="light"' }],
-  ['dark OS, html.theme-dark', { os: 'dark', htmlAttrs: 'class="theme-dark"' }]
+  ['dark OS, html.theme-dark', { os: 'dark', htmlAttrs: 'class="theme-dark"' }],
+  ['light OS, html.theme-dark', { os: 'light', htmlAttrs: 'class="theme-dark"' }],
+  ['dark OS, html.theme-light', { os: 'dark', htmlAttrs: 'class="theme-light"' }]
 ]
 
 async function elevation1(selector, options, theme = 'fluent') {
