@@ -164,20 +164,46 @@ This is tested for all three themes and the root entry, in light, dark and force
 
 No token covers these. Override Bulma's own variables with the same selector. A plain `:root` rule is not enough: `fluent` keeps its accent and corners then, and `glass` its corners.
 
+The accent needs its own values for dark mode, or some text becomes too faint:
+
 ```css
 html:root:root:root:root:root {
-  /* accent: primary, and link the same way with --bulma-link-* */
   --bulma-primary-h: 256deg;
   --bulma-primary-s: 60%;
-  --bulma-primary-l: 59%;
-  --bulma-primary-invert-l: 100%; /* text on filled buttons: 100% is white */
+  --bulma-primary-l: 55%;           /* buttons and other filled parts */
+  --bulma-primary-invert-l: 100%;   /* text on them: 100% is white */
+  --bulma-primary-on-scheme-l: 45%; /* text in this colour on the page */
+
+  /* links and the other parts that use `link` */
+  --bulma-link-h: var(--bulma-primary-h);
+  --bulma-link-s: var(--bulma-primary-s);
+  --bulma-link-l: var(--bulma-primary-l);
+  --bulma-link-invert-l: var(--bulma-primary-invert-l);
+  --bulma-link-on-scheme-l: var(--bulma-primary-on-scheme-l);
 
   --bulma-body-family: Georgia, serif;
-  --bulma-radius: 0.75rem;
+  --bulma-radius: 0.75rem;     /* buttons and fields */
+  --bulma-radius-large: 1rem;  /* boxes, and cards except in elevated */
+}
+
+/* dark mode chosen in the app */
+html[data-theme="dark"]:root:root:root:root:root {
+  --bulma-primary-l: 75%;
+  --bulma-primary-invert-l: 10%;
+  --bulma-primary-on-scheme-l: 75%;
+}
+
+/* dark mode of the system */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):root:root:root:root:root {
+    --bulma-primary-l: 75%;
+    --bulma-primary-invert-l: 10%;
+    --bulma-primary-on-scheme-l: 75%;
+  }
 }
 ```
 
-Check the contrast of your accent in light and dark. The theme doesn't do that for you.
+With these values, text in the accent colour and text on it has at least 4.5:1 contrast in every theme. With another colour, check the contrast in light and dark yourself.
 
 ## Frosted material and accessibility
 
@@ -207,7 +233,7 @@ These are known and intentional for 0.1.0:
 - **Nothing is configurable from Sass in 0.1.0.** On `main`, only the `fluent` accent is. Shadows, motion, the focus ring, frosted materials and surfaces use the CSS tokens above. For the accent, fonts and corners, [override Bulma's variables](#accent-fonts-and-corners).
 - **One standalone theme per page.** Do not import two standalone entries. Use the root entry to switch.
 - **The theme attribute belongs on `<html>`.** Themes are page-wide, not per subtree. Light/dark does work per subtree.
-- **Only light, dark and system modes.** With a `data-theme` name of your own, parts of `fluent` and `glass` follow the light or dark mode of the system instead, and text can become unreadable.
+- **Only light, dark and system modes.** With a `data-theme` name of your own, parts of the themes follow the light or dark mode of the system instead. In `fluent` and `glass`, text can then become unreadable.
 - **Custom colours** (Bulma's `$custom-colors`) are not themed by `fluent`'s generated palette, and `glass` may frost a custom-coloured toast that has not been checked for contrast.
 - **Not themed:** the shadow on Buefy's mobile table cards (it is set inside a media query), the carousel's slide easing, and Bulma's named grey shades, which stay blue-grey under `fluent`.
 - **Plain Buefy's own contrast issues remain.** The audit only fails on issues a theme adds; see the accessibility section.
