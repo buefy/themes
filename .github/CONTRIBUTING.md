@@ -26,7 +26,7 @@ We're fine with contributors using AI tools (Copilot, ChatGPT, Claude, etc.) to 
 - **Do not commit `dist/`**; it is built on demand and ignored by git.
 - Include **screenshots** for visual changes. If the change is intentional, regenerate the baselines with `UPDATE_VISUAL=1 npm run test:visual` and review the images in the diff.
 - If you add, rename or remove a `--buefy-*` token, update the schema in `src/core/_tokens.scss`, the README token table and `CHANGELOG.md`. Tokens are the public API.
-- If you add a new feature, open a suggestion issue first and get it agreed before working on it.
+- The themes are maintenance only. Fixes for serious problems are welcome. New themes and new looks are not planned, so open an issue and get it agreed before working on anything else.
 
 ## Principles
 
@@ -72,7 +72,7 @@ npm run build        # compile src/entries/* to dist/
 npm test             # everything except the consumer tests
 npm run test:consumers
 BROWSER=firefox npm run test:cascade   # the same browser tests in Firefox (npx playwright-core install firefox)
-npm run playground   # then open playground/dist/index.html (THEME=fluent|glass|all)
+npm run playground   # then open playground/dist/index.html (THEME=elevated|fluent|glass|all)
 npm run docs:screenshots   # regenerate docs/images for the README
 ```
 

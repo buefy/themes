@@ -1,8 +1,8 @@
 // Public token schema for @buefy/themes.
 //
 // Every `--buefy-*` custom property a theme may set is listed in $schema.
-// Themes supply values for these tokens only; component mappings (a later
-// milestone) read the tokens. Unknown keys fail the build, so typos and
+// Themes supply values for these tokens only; the component mapping
+// (_mapping.scss) reads them. Unknown keys fail the build, so typos and
 // accidental API growth are caught early.
 
 @use "sass:list";
@@ -11,9 +11,9 @@
 // Token name (without the --buefy- prefix) -> what it controls.
 $schema: (
   "elevation-1": "Resting surfaces: box, card",
-  "elevation-2": "Raised surfaces: navbar, dropdown, datepicker, tooltip",
+  "elevation-2": "Raised surfaces: navbar dropdown, dropdown, datepicker, tooltip",
   "elevation-3": "Transient notices: toast, snackbar, notification",
-  "elevation-4": "Overlays: modal, dialog, sidebar",
+  "elevation-4": "Overlays: modal, sidebar",
   "motion-duration-fast": "Hover and press feedback",
   "motion-duration-normal": "Most state changes",
   "motion-duration-slow": "Entrances of large surfaces",

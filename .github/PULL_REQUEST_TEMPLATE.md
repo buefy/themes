@@ -17,4 +17,4 @@ Fixes #
 
 ## AI Disclosure
 
-- [ ] This PR contains AI-generated code (see [Use of AI](.github/CONTRIBUTING.md#use-of-ai) in CONTRIBUTING.md)
+- [ ] This PR contains AI-generated code (see [Use of AI](https://github.com/buefy/themes/blob/main/.github/CONTRIBUTING.md#use-of-ai) in CONTRIBUTING.md)
