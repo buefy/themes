@@ -11,11 +11,14 @@ here.
 ### Added
 
 - **Sass configuration of the `fluent` accent:** `@use "pkg:@buefy/themes/fluent" with ($accent: …, $accent-dark: …)`, `$accent: none` to keep your own Bulma palette, and `$fluent-accent` / `$fluent-accent-dark` on the root entry. A single `$accent` derives a dark-mode accent that is readable on the dark page, and filled-button text is chosen for contrast. Default output is unchanged.
+- README: how to change the accent, fonts and corners of a theme with Bulma's variables, with a test.
 - README: token reference, how to override a token (`html:root:root:root:root:root`), screenshots.
 - Repository files: `.editorconfig`, issue and pull request templates, `CONTRIBUTING.md`, funding, CodeQL.
 
 ### Changed
 
+- The themes are maintenance only: serious problems get fixed in a 0.1.x version, and no new themes or looks are planned.
+- The manifest describes `--buefy-elevation-2` and `--buefy-elevation-4` like the README: level 2 is for the dropdown of a navbar, not the navbar.
 - Glass contrast tests now include the toast's element opacity (tests only; no CSS change).
 - The real-browser tests also run in Firefox (`BROWSER=firefox npm run test:cascade`, and a CI job). Visual regression and the `prefers-reduced-transparency` tests remain Chromium-only; WebKit is still untested.
 - CI and publish workflows use `actions/*@v7`; Dependabot keeps dependencies and Actions current.

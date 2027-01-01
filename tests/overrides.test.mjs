@@ -3,6 +3,7 @@
 // (so the README's advice cannot quietly become wrong).
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { launch, shutdown, open, style } from './harness.mjs'
 
 before(launch)
@@ -62,4 +63,41 @@ test('a plain :root rule does NOT override (the README says to use the longer se
 test('a :root:root rule works in light but loses to the dark scheme, so it is not recommended', async () => {
   assert.equal(await elevation1(':root:root', { os: 'light' }), MARK)
   assert.notEqual(await elevation1(':root:root', { os: 'dark' }), MARK)
+})
+
+// The README's example for the accent, fonts and corners, which no token covers.
+const BULMA_OVERRIDE = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
+  .split('### Accent, fonts and corners')[1]
+  .match(/```css\n([\s\S]*?)```/)[1]
+
+for (const [theme, attribute] of [['elevated', ''], ['fluent', ''], ['glass', ''], ['all', 'data-buefy-theme="fluent"']]) {
+  test(`README example changes accent, font and corners (${theme})`, async () => {
+    for (const [label, base] of SCENARIOS) {
+      const { page, close } = await open({ theme, ...base, htmlAttrs: `${base.htmlAttrs ?? ''} ${attribute}`.trim() })
+      try {
+        await page.addStyleTag({ content: `* { transition: none !important } ${BULMA_OVERRIDE}` })
+        // hsl(256, 60%, 59%), with room for rounding
+        assert.match(await style(page, '#btn-primary', 'backgroundColor'), /^rgb\(12[0-2], 8[6-8], 21[2-4]\)$/, label)
+        assert.equal(await style(page, '#btn-primary', 'color'), 'rgb(255, 255, 255)', label)
+        assert.equal(await style(page, '#btn-primary', 'borderTopLeftRadius'), '12px', label)
+        assert.match(await style(page, 'body', 'fontFamily'), /^Georgia/, label)
+      } finally {
+        await close()
+      }
+    }
+  })
+}
+
+test('a plain :root rule does NOT change the accent or corners of fluent, or the corners of glass', async () => {
+  const plain = BULMA_OVERRIDE.replace('html:root:root:root:root:root', ':root')
+  for (const [theme, property] of [['fluent', 'backgroundColor'], ['fluent', 'borderTopLeftRadius'], ['glass', 'borderTopLeftRadius']]) {
+    const { page, close } = await open({ theme, os: 'light' })
+    try {
+      const before = await style(page, '#btn-primary', property)
+      await page.addStyleTag({ content: `* { transition: none !important } ${plain}` })
+      assert.equal(await style(page, '#btn-primary', property), before, `${theme} ${property}`)
+    } finally {
+      await close()
+    }
+  }
 })
