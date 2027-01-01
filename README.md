@@ -2,10 +2,10 @@
 
 Official themes for [Buefy](https://buefy.org) (Vue 3, built on Bulma v1). They add elevation, restrained materials, purposeful motion and calmer hierarchy, with no changes to your markup and no runtime JavaScript.
 
-> **Status: maintenance only.** Version 0.1.0 is on npm and stays there. We fix serious problems, such as a theme that breaks with a new Buefy 3 release or text that can't be read. We don't plan new themes or new looks.
+> **Status: maintenance only.** Version 0.1.0 is on npm and stays there. Serious problems, such as a theme that breaks with a new Buefy 3 release or text that can't be read, get fixed in a 0.1.x version. We don't plan new themes or new looks.
 >
-> - Works with Buefy 3.1.0 and later 3.x versions. Its tests pass with 3.1.0 and 3.6.0-rc.2, in Chromium.
-> - Needs Buefy's normal Bulma styles. The themes won't work with the planned adapters for Tailwind and other CSS frameworks.
+> - Made for Buefy 3.1.0 and later 3.x versions, and tested with 3.1.0 and 3.6.0-rc.2.
+> - Needs Buefy's normal Bulma styles. The themes are not made for Buefy with another CSS framework, such as Tailwind.
 > - To give Buefy your own colors, fonts and corners, you don't need this package. See [Change the Look](https://buefy.org/documentation/change-the-look) in Buefy's docs.
 >
 > See also [CHANGELOG.md](CHANGELOG.md) and the [limitations](#limitations).
@@ -183,7 +183,7 @@ Run the browser tests in Firefox yourself with `BROWSER=firefox npm run test:cas
 
 These are known and intentional for 0.1.0:
 
-- **Nothing is configurable from Sass in 0.1.0.** On `main`, only the `fluent` accent is. Everything else is customised through the CSS tokens above.
+- **Nothing is configurable from Sass in 0.1.0.** On `main`, only the `fluent` accent is. Shadows, motion, the focus ring, frosted materials and surfaces use the CSS tokens above. For the accent, fonts and corners, override Bulma's `--bulma-*` variables yourself.
 - **One standalone theme per page.** Do not import two standalone entries. Use the root entry to switch.
 - **The theme attribute belongs on `<html>`.** Themes are page-wide, not per subtree. Light/dark does work per subtree.
 - **Custom colours** (Bulma's `$custom-colors`) are not themed by `fluent`'s generated palette, and `glass` may frost a custom-coloured toast that has not been checked for contrast.
