@@ -1,7 +1,7 @@
-// Forced colors (Windows contrast themes). Buefy has rules of its own from 3.10 on. Before
+// Forced colors (Windows contrast themes). Buefy has rules of its own from 3.6 on. Before
 // that the kit adds the most important ones; after that it must change nothing.
 //
-//   BUEFY_DIR=/path/to/buefy-3.10 npm run test:forced
+//   BUEFY_DIR=/path/to/buefy-3.6 npm run test:forced
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import postcss from 'postcss'
@@ -84,7 +84,7 @@ for (const theme of themeNames) {
     })
   }
 
-  test(`${theme}: changes nothing where Buefy has the rules`, { skip: !buefyHasRules && 'NOT CHECKED: the installed Buefy has no rules for forced colors. Set BUEFY_DIR to a build of Buefy 3.10 or later' }, async () => {
+  test(`${theme}: changes nothing where Buefy has the rules`, { skip: !buefyHasRules && 'NOT CHECKED: the installed Buefy has no rules for forced colors. Set BUEFY_DIR to a build of Buefy 3.6 or later' }, async () => {
     // The theme without the kit's rules for forced colors: what is left has no !important
     // and concerns frosted surfaces only.
     const without = postcss.parse(themeCss(theme))

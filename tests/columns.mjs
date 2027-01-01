@@ -45,7 +45,7 @@ export const seen = (page, selector, pseudo) =>
   page.evaluate(
     ([s, ps]) => {
       const parse = (value) => {
-        // Buefy 3.10 mixes some borders in oklab: a canvas turns those into rgb.
+        // Buefy 3.6 mixes some borders in oklab: a canvas turns those into rgb.
         const modern = value.match(/okl(ab|ch)\([^)]+\)/)
         if (modern) {
           const context = new OffscreenCanvas(1, 1).getContext('2d')

@@ -2,7 +2,7 @@
 //
 // The browser replaces the colors and removes shadows and background images, so what is
 // chosen, checked or active disappears where only a fill shows it, and surfaces lose their
-// edge. Buefy has rules for this from 3.10 on. Until the peer range starts there, this file
+// edge. Buefy has rules for this from 3.6 on. Until the peer range starts there, this file
 // has the most important of them, with Buefy's selectors and values: together with a Buefy
 // that has them, they change nothing (tests/forced.test.mjs). Delete it then.
 //

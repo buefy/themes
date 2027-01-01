@@ -30,7 +30,7 @@ const BODY = `<nav class="navbar"><a class="navbar-item is-active" href="#1">One
   ${each((c) => `<article class="message ${c}"><div class="message-body">x</div></article><div class="notification ${c} is-light">x</div>`)} ${dialog}
   <div class="dropdown is-active"><div class="dropdown-menu" style="position: static"><div class="dropdown-content"><a class="dropdown-item is-active" href="#1">One</a><a class="dropdown-item is-hovered" href="#2">Two</a></div></div></div>
   <div class="notices" style="position: static"><div class="toast">x</div><div class="toast is-danger">x</div><div class="snackbar"><div class="text">x</div><div class="action"><button class="button">Undo</button></div></div></div>
-  <button class="button is-primary" id="keyboard">Focus</button> <i style="background: var(--buefy-surface-overlay)">x</i>`
+  <button class="button is-primary" id="keyboard">Focus</button> <i style="background: var(--buefy-surface-overlay)">x</i> <i style="background: var(--bulma-scheme-main)">x</i>`
 const html = (sheets, attrs = '') =>
   `<!doctype html><html lang="en" ${attrs}><head>${[buefyCss, ...sheets].map((s) => `<style>${s}</style>`).join('')}<style id="look"></style><style>*, ::before, ::after { transition: none !important; animation: none !important }</style></head><body>${BODY}</body></html>`
 
