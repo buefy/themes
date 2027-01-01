@@ -2,7 +2,13 @@
 
 Official themes for [Buefy](https://buefy.org) (Vue 3, built on Bulma v1). They add elevation, restrained materials, purposeful motion and calmer hierarchy, with no changes to your markup and no runtime JavaScript.
 
-> **Status: 0.1.0, not yet published to npm.** All three themes and the multi-theme entry are implemented and tested. See [CHANGELOG.md](CHANGELOG.md) and the [limitations](#limitations).
+> **Status: maintenance only.** Version 0.1.0 is on npm and stays there. We fix serious problems, such as a theme that breaks with a new Buefy 3 release or text that can't be read. We don't plan new themes or new looks.
+>
+> - Works with Buefy 3.1.0 and later 3.x versions. Its tests pass with 3.1.0 and 3.6.0-rc.2, in Chromium.
+> - Needs Buefy's normal Bulma styles. The themes won't work with the planned adapters for Tailwind and other CSS frameworks.
+> - To give Buefy your own colors, fonts and corners, you don't need this package. See [Change the Look](https://buefy.org/documentation/change-the-look) in Buefy's docs.
+>
+> See also [CHANGELOG.md](CHANGELOG.md) and the [limitations](#limitations).
 
 ## Usage
 
@@ -54,6 +60,8 @@ Tests verify that the root entry renders **exactly** like the matching standalon
 The Sass route imports Bulma's mixins, so it needs `bulma` installed (an optional peer dependency).
 
 #### Configuring the accent
+
+> This setting is not in 0.1.0 on npm. It is only in the source code on `main`.
 
 `fluent` generates its blue accent with Bulma's own palette mixins at build time, so the accent is a Sass setting rather than a CSS variable (changing only a lightness in CSS would leave Bulma's derived shades and text colours stale).
 
@@ -175,7 +183,7 @@ Run the browser tests in Firefox yourself with `BROWSER=firefox npm run test:cas
 
 These are known and intentional for 0.1.0:
 
-- **Only the `fluent` accent is configurable from Sass.** Everything else is customised through the CSS tokens above. There is no Sass setting for fonts, radii or the glass tint yet.
+- **Nothing is configurable from Sass in 0.1.0.** On `main`, only the `fluent` accent is. Everything else is customised through the CSS tokens above.
 - **One standalone theme per page.** Do not import two standalone entries. Use the root entry to switch.
 - **The theme attribute belongs on `<html>`.** Themes are page-wide, not per subtree. Light/dark does work per subtree.
 - **Custom colours** (Bulma's `$custom-colors`) are not themed by `fluent`'s generated palette, and `glass` may frost a custom-coloured toast that has not been checked for contrast.
