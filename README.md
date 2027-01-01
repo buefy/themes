@@ -132,7 +132,7 @@ import manifest from '@buefy/themes/manifest' with { type: 'json' }
 | `@buefy/themes/compact` | Dense and exact, for data that people work with all day: 13px text, 28px controls, 29px rows, grid lines instead of shadows, ink instead of an accent colour, a dark navbar in both modes and nearly square corners. On touch screens controls are 36px. **Available now.** |
 | `@buefy/themes` | All four themes, inactive until `<html data-buefy-theme="…">` is set. |
 
-CSS sizes (unminified / gzipped): `elevated` 74.5 KB / 10.4 KB, `fluent` 78.3 KB / 10.6 KB, `glass` 88.0 KB / 11.9 KB, `compact` 83.9 KB / 11.2 KB, all four 274.5 KB / 26.8 KB. Exact figures for each build are in the manifest, and CI enforces a budget (`size-budget.json`) so growth has to be deliberate.
+CSS sizes (unminified / gzipped): `elevated` 82.2 KB / 10.9 KB, `fluent` 85.9 KB / 11.2 KB, `glass` 97.1 KB / 12.8 KB, `compact` 91.0 KB / 11.8 KB, all four 283.5 KB / 27.4 KB. Exact figures for each build are in the manifest, and CI enforces a budget (`size-budget.json`) so growth has to be deliberate.
 
 ## Screenshots
 
@@ -274,6 +274,17 @@ Set it on `:root`, in any stylesheet:
 
 This is tested for all four themes and the root entry, in light, dark and forced light/dark. An override applies to both colour schemes, so set the dark value yourself under `[data-theme="dark"]` (and an `@media (prefers-color-scheme: dark)` block) if the two should differ. A forced-dark or forced-light subtree (`data-theme` on an inner element) sets its own tokens and is not reached by a root override.
 
+The navbar of `compact` is such a part: it is dark on a light page. To change it along with the page, name it too:
+
+```css
+:root,
+.navbar {
+  --buefy-accent-h: 256;
+  --buefy-accent-s: 60;
+  --buefy-accent-l: 59;
+}
+```
+
 Bulma's variables (`--bulma-radius`, `--bulma-box-shadow`, …) and ordinary rules for Buefy's classes win over the theme too, with the selectors Buefy uses, when they come after the theme. The selector that 0.1.0 needed (`html:root:root:root:root:root`) still works.
 
 ### Light and dark
@@ -306,7 +317,9 @@ Run the browser tests in Firefox yourself with `BROWSER=firefox npm run test:cas
 
 These are known and intentional:
 
-- **Coloured navbars** (`<nav class="navbar is-primary">` and the other colours, also those of `$custom-colors`) have the theme's colour and sizes, and in `glass` they float. Their items are marked as in Bulma, not in the way of the theme.
+- **`fluent`, `glass` and `compact` change what `1rem` is**, in the whole app. Their text is 14px, 15px and 13px, and Bulma sets the text size on `<html>`. So a width of `10rem` in your own CSS becomes 140px, 150px or 130px, and so do other libraries that use `rem`. To keep 16px, set `:root { --bulma-body-size: 1em }`. Text and controls of the theme are then larger as well.
+- **Coloured navbars** (`<nav class="navbar is-primary">` and the other colours, also those of `$custom-colors`) have the theme's colour and sizes, and in `glass` they float. Their items are marked as in Bulma, not in the way of the theme. The same goes for a navbar with one of Bulma's helpers, such as `has-background-info`.
+- **On a colour**, that is in a hero or notification with a colour or in an element with a `has-background-*` class, translucent parts of `glass` and `elevated` are solid, and tables, side menus and pages of a pagination have a fill. The themes know Bulma's own colours there, not those of `$custom-colors` or a background from your own CSS. Use `is-light` or a box of your own there, and check the contrast.
 - **Buefy's text colour helpers** keep Bulma's fixed colours, which can be hard to read in dark mode. The exceptions are `has-text-grey`, which is the theme's muted text colour, and `has-text-danger` in glass, which is as light or dark as an error message.
 - **From Sass, only the accent of `fluent` is configurable.** Everything else is customised through the CSS tokens above and Bulma's variables.
 - **Load the theme after Buefy.** Before it, only the tokens apply, and Buefy's own values win over the rest.
