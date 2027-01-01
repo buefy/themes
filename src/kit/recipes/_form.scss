@@ -70,7 +70,7 @@ $_switch: '.switch input[type="checkbox"]';
     #{selector.append($_fields, $_enabled)} {
       border-block-end-color: var(--_buefy-line, #{_strong()});
     }
-    // Buefy 3.10 sets the border color of these with more weight; the line follows it.
+    // Buefy 3.6 sets the border color of these with more weight; the line follows it.
     .input#{$_own-edge}#{$_enabled},
     .textarea#{$_own-edge}#{$_enabled},
     .select#{$_own-edge} select#{$_enabled} {
@@ -213,10 +213,14 @@ $_switch: '.switch input[type="checkbox"]';
     // Buefy moves the thumb by its own width, which fits one proportion only.
     #{$_switch}:checked + .check:before {
       background-color: var(--_buefy-thumb-on);
+    }
+    // The second selector is as heavy as Buefy's rule for pages from right to left. Before
+    // 3.6 that rule also moved the thumb in a part from left to right.
+    #{$_switch}:checked + .check:before,
+    [dir="rtl"] #{$_switch}:checked + .check:before {
       transform: translate3d(calc(var(--buefy-switch-width) - var(--buefy-switch-height)), 0, 0);
     }
-    // As heavy as Buefy's rule for this.
-    [dir="rtl"] #{$_switch}:checked + .check:before {
+    [dir="rtl"] .switch#{select.$rtl} input[type="checkbox"]:checked + .check:before {
       transform: translate3d(calc(var(--buefy-switch-height) - var(--buefy-switch-width)), 0, 0);
     }
     #{$_switch}:focus-visible + .check {

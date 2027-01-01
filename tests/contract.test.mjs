@@ -146,9 +146,12 @@ function indexBuefy() {
     rule.walkDecls((d) => props.push(d.prop))
     props.forEach((p) => allProps.add(p))
     for (const sel of rule.selectors) {
-      const key = normalize(sel)
-      if (!bySelector.has(key)) bySelector.set(key, new Set())
-      props.forEach((p) => bySelector.get(key).add(p))
+      // Also without :where(), which ours are compared without. Buefy 3.6 has it in its
+      // rules for pages from right to left.
+      for (const key of new Set([normalize(sel), stripWhere(normalize(sel))])) {
+        if (!bySelector.has(key)) bySelector.set(key, new Set())
+        props.forEach((p) => bySelector.get(key).add(p))
+      }
     }
   })
   const classes = new Set([...bySelector.keys()].flatMap((s) => s.match(/\.[a-z][\w-]*/gi) ?? []))

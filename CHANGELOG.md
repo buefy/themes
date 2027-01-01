@@ -23,6 +23,7 @@ here.
 
 ### Fixed
 
+- A part from left to right on a page from right to left: the thumb of a switch and the marker of a selected row are on the right side.
 - Full screen dialogs have no round corners that show the page behind them.
 - Dropdown items and side menu items no longer paint an opaque block on a frosted or gray surface.
 - The shadow of a modal card follows its round corners, and the head of a dialog no longer casts a shadow on its body.

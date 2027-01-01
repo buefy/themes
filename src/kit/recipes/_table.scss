@@ -147,7 +147,7 @@ $_card-row: "tr:not(.detail):not(.is-empty):not(.table-footer) td";
     .table tr:where(.is-selected) td:where(:first-child) {
       box-shadow: inset var(--buefy-marker-width, 3px) 0 0 var(--bulma-primary-on-scheme);
     }
-    .table:where([dir="rtl"] *) tr:where(.is-selected) td:where(:first-child) {
+    .table#{select.$rtl} tr:where(.is-selected) td:where(:first-child) {
       box-shadow: inset calc(-1 * var(--buefy-marker-width, 3px)) 0 0 var(--bulma-primary-on-scheme);
     }
   }

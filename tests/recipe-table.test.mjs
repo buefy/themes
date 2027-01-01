@@ -90,6 +90,21 @@ test('from right to left, lines and marker change sides', async () => {
   }
 })
 
+test('in a part with another direction, the marker is where a row of that part starts', async () => {
+  const table = (id) => `<table class="table"><tbody><tr class="is-selected"><td id="${id}">x</td></tr></tbody></table>`
+  const nested = `${table('rtl')}<div dir="ltr">${table('ltr')}<div dir="rtl">${table('inner')}</div></div>`
+  const { page, close } = await openColumn('compact', 'light', nested, { dir: 'rtl' })
+  try {
+    await computes(page, [
+      ['#rtl', 'boxShadow', /-2px 0px 0px 0px inset$/],
+      ['#ltr', 'boxShadow', / 2px 0px 0px 0px inset$/],
+      ['#inner', 'boxShadow', /-2px 0px 0px 0px inset$/]
+    ])
+  } finally {
+    await close()
+  }
+})
+
 test("an app's own colors for a table win", async () => {
   const app = '.table { --bulma-table-row-active-background-color: rgb(1, 2, 3); --bulma-table-striped-row-even-background-color: rgb(4, 5, 6) }'
   for (const look of LOOKS) {

@@ -22,7 +22,7 @@ const BODY = `<div class="card"><div class="card-content">
   ${['checkbox', 'radio', 'switch'].map((t) => check(t, `${t}-on`, true) + check(t, `${t}-off`, false) + COLORS.map((c) => check(t, `${t}-${c}`, true, `is-${c}`)).join('')).join('')}
   ${check('switch', 'switch-passive', false, 'is-danger-passive')}
 </div></div>`
-// What Buefy does from 3.10 on, in the shape of its rules: single classes with a variable.
+// What Buefy does from 3.6 on, in the shape of its rules: single classes with a variable.
 const STRONGER = `.control, .input, .textarea { --bulma-input-border-l: 59% } .select { --bulma-input-border-l: 59% } .b-radio { --bulma-radio-border-color: hsl(0, 0%, 59%) }`
 
 for (const [look, mode] of EACH) {
@@ -146,6 +146,21 @@ test('the thumb of a switch goes just as far to the left on a page from right to
       }
     }
     assert.ok(x[0] > 5 && Math.abs(x[0] + x[1]) < 0.1, `${look}: ${x}`)
+  }
+})
+
+test('in a part with another direction, the thumb of a switch goes the way of that part', async () => {
+  const on = (id) => `<label class="switch is-rounded"><input type="checkbox" checked><span class="check" id="${id}"></span></label>`
+  const nested = `${on('rtl')}<div dir="ltr">${on('ltr')}<div dir="rtl">${on('inner')}</div></div>`
+  for (const look of LOOKS) {
+    const { page, close, css } = await openColumn(look, 'light', nested, { dir: 'rtl' })
+    try {
+      const x = []
+      for (const id of ['rtl', 'ltr', 'inner']) x.push(await page.evaluate((m) => new DOMMatrix(m).e, await css(`#${id}`, 'transform', '::before')))
+      assert.ok(x[1] > 5 && Math.abs(x[0] + x[1]) < 0.1 && x[2] === x[0], `${look}: ${x}`)
+    } finally {
+      await close()
+    }
   }
 })
 

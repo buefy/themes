@@ -5,6 +5,13 @@
 @use "sass:string";
 @use "scope";
 
+// Added to a selector: only where the nearest dir is rtl, also in a part with a direction of
+// its own, two levels deep. Buefy 3.6 has the same condition. It adds no weight.
+$_rtl: '[dir="rtl"]';
+$_ltr: '[dir="rtl"] [dir="ltr"]';
+$_inner: '[dir="rtl"] [dir="ltr"] [dir="rtl"]';
+$rtl: ":where(:where(#{$_rtl}, #{$_rtl} *):not(#{$_ltr}, #{$_ltr} *), #{$_inner}, #{$_inner} *)";
+
 // Map keys that are numbers.
 $_numbers: ("1": 1, "2": 2, "3": 3, "4": 4);
 
