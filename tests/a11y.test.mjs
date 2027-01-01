@@ -1,8 +1,8 @@
 // axe-core audit of the component gallery (WCAG 2.0/2.1/2.2 A and AA rules).
 //
 // Plain Buefy is audited first. A theme must introduce NO violation that plain
-// Buefy does not already have, in light and dark, so we only ever fail on what
-// a theme changed. Baseline issues are printed so they stay visible.
+// Buefy does not already have, in light and dark, and may not lower a contrast that
+// is too low in plain Buefy, so we only ever fail on what a theme changed. Baseline issues are printed so they stay visible.
 //
 // The colourful #backdrop-demo section is audited with every rule except
 // colour-contrast: axe cannot see through a backdrop-filter, so contrast over
@@ -38,7 +38,8 @@ async function audit(options) {
           v.nodes.map((n) => ({
             rule: v.id,
             target: n.target.join(' '),
-            detail: (n.any[0] ?? n.all[0] ?? n.none[0])?.message ?? v.help
+            detail: (n.any[0] ?? n.all[0] ?? n.none[0])?.message ?? v.help,
+            contrast: n.any[0]?.data?.contrastRatio
           }))
         )
 
@@ -65,10 +66,15 @@ async function audit(options) {
 
 const key = (v) => `${v.rule} @ ${v.target}`
 
+// What is new, and what plain Buefy has too but with more contrast.
+function worse(baseline, violations) {
+  const before = new Map(baseline.map((v) => [key(v), v]))
+  return violations.filter((v) => !before.has(key(v)) || v.contrast < before.get(key(v)).contrast - 0.05)
+}
+
 for (const os of SCHEMES) {
   test(`axe: themes add no accessibility violations beyond plain Buefy (${os})`, async () => {
     const baseline = await audit({ os })
-    const baselineKeys = new Set(baseline.map(key))
     if (baseline.length) {
       console.log(`# plain Buefy (${os}) already has ${baseline.length} violation(s):`)
       for (const v of baseline) console.log(`#   ${key(v)}: ${v.detail}`)
@@ -76,13 +82,19 @@ for (const os of SCHEMES) {
 
     const introduced = []
     for (const { label, options } of THEMES) {
-      for (const v of await audit({ ...options, os })) {
-        if (!baselineKeys.has(key(v))) introduced.push(`${label}: ${key(v)}: ${v.detail}`)
-      }
+      for (const v of worse(baseline, await audit({ ...options, os }))) introduced.push(`${label}: ${key(v)}: ${v.detail}`)
     }
     assert.deepEqual(introduced, [], 'a theme introduced violations that plain Buefy does not have')
   })
 }
+
+test('a contrast that is lower than in plain Buefy counts, one that is as low does not', () => {
+  const low = (contrast) => ({ rule: 'color-contrast', target: '.panel-heading', contrast })
+  assert.deepEqual(worse([low(2.1)], [low(1.4)]), [low(1.4)])
+  assert.deepEqual(worse([low(2.1)], [low(2.1)]), [])
+  assert.deepEqual(worse([low(2.1)], [low(3.2)]), [])
+  assert.deepEqual(worse([], [low(3.2)]), [low(3.2)])
+})
 
 test('axe: the audit actually detects problems (guard against a vacuous pass)', async () => {
   const { page, close } = await openGallery({})
